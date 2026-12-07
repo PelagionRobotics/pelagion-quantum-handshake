@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 452" width="960" height="452" role="img" aria-labelledby="title desc">
+<title id="title">One deployment, three observers</title>
+<desc id="desc">Four clients reach one NGINX terminator: pqtls-check, a browser and a partner service negotiate hybrid key exchange, and an older batch job negotiates classical key exchange. pqtls-check saw only its own handshake. pqtls-collector saw every request the terminator logged, hybrid and classical. In a separate test run, the pq_tls_server fixture saw the client under test.</desc>
+<style>.t{font-family:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif}.m{font-family:"Cascadia Code","JetBrains Mono","SF Mono",ui-monospace,Menlo,Consolas,monospace}.rl{font-size:12.5px;font-weight:600;letter-spacing:.12em;fill:#7f8d99}</style>
+<defs><marker id="ah-line" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L9 5L0 9z" fill="#a3b1bd"/></marker><marker id="ah-conn" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L9 5L0 9z" fill="#5fd3a5"/></marker><marker id="ah-nginx" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L9 5L0 9z" fill="#f2c46d"/></marker><marker id="ah-source" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L9 5L0 9z" fill="#8e93e3"/></marker><marker id="ah-dim" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L9 5L0 9z" fill="#7f8d99"/></marker></defs>
+<rect x=".5" y=".5" width="959" height="451" rx="12" fill="#0f1a24" stroke="#24364a"/>
+<text class="t rl" x="32" y="34">ONE DEPLOYMENT</text>
+<rect x="470" y="140" width="180" height="100" rx="10" fill="#1d2c3a" stroke="#f2c46d" stroke-width="1.5"/>
+<text class="t" x="560" y="187" font-size="17" fill="#eef3f7" text-anchor="middle" font-weight="600">NGINX</text>
+<text class="t" x="560" y="207" font-size="13.5" fill="#a3b1bd" text-anchor="middle">TLS terminator</text>
+<rect x="790" y="166" width="138" height="48" rx="10" fill="#1d2c3a" stroke="#a3b1bd" stroke-width="1.5"/>
+<text class="t" x="859" y="196" font-size="17" fill="#eef3f7" text-anchor="middle" font-weight="600">Service</text>
+<path d="M650 190 L786 190" fill="none" stroke="#a3b1bd" stroke-width="2" stroke-linejoin="round" marker-end="url(#ah-line)"/>
+<path d="M212 150 L470 178" stroke="#a3b1bd" stroke-width="1.8"/>
+<rect x="32" y="128" width="180" height="44" rx="10" fill="#1d2c3a" stroke="#a3b1bd" stroke-width="1.5"/>
+<text class="t" x="122" y="156" font-size="16" fill="#eef3f7" text-anchor="middle" font-weight="600">Browser</text>
+<text class="t" x="228" y="145.3" font-size="13.5" fill="#a3b1bd" text-anchor="start">hybrid</text>
+<path d="M212 210 L470 196" stroke="#a3b1bd" stroke-width="1.8"/>
+<rect x="32" y="188" width="180" height="44" rx="10" fill="#1d2c3a" stroke="#a3b1bd" stroke-width="1.5"/>
+<text class="t" x="122" y="216" font-size="16" fill="#eef3f7" text-anchor="middle" font-weight="600">Partner service</text>
+<text class="t" x="228" y="198.8" font-size="13.5" fill="#a3b1bd" text-anchor="start">hybrid</text>
+<path d="M212 270 L470 214" stroke="#a3b1bd" stroke-width="1.8"/>
+<rect x="32" y="248" width="180" height="44" rx="10" fill="#1d2c3a" stroke="#a3b1bd" stroke-width="1.5"/>
+<text class="t" x="122" y="276" font-size="16" fill="#eef3f7" text-anchor="middle" font-weight="600">Older batch job</text>
+<text class="t" x="228" y="252.3" font-size="13.5" fill="#a3b1bd" text-anchor="start" font-style="italic">classical</text>
+<path d="M186 64 L470 160" stroke="#5fd3a5" stroke-width="3" stroke-linecap="round"/>
+<rect x="56.7" y="47" width="130.6" height="34" rx="17.0" fill="#5fd3a5" fill-opacity=".13" stroke="#5fd3a5" stroke-width="1.5"/>
+<text class="m" x="122" y="69.1" font-size="15" fill="#eef3f7" text-anchor="middle" font-weight="600">pqtls-check</text>
+<text class="t" x="336" y="92" font-size="14" fill="#eef3f7" text-anchor="middle">saw: its own handshake</text>
+<path d="M560 270 L560 240" stroke="#f2c46d" stroke-width="2" stroke-dasharray="1.5 5" stroke-linecap="round"/>
+<circle cx="560" cy="240" r="5.5" fill="#0f1a24" stroke="#f2c46d" stroke-width="2.2"/>
+<rect x="476.4" y="270" width="167.2" height="34" rx="17.0" fill="#f2c46d" fill-opacity=".13" stroke="#f2c46d" stroke-width="1.5"/>
+<text class="m" x="560" y="292.1" font-size="15" fill="#eef3f7" text-anchor="middle" font-weight="600">pqtls-collector</text>
+<text class="t" x="662" y="283" font-size="14" fill="#eef3f7" text-anchor="start">saw: every request logged here,</text>
+<text class="t" x="662" y="303" font-size="14" fill="#eef3f7" text-anchor="start">hybrid and classical</text>
+<text class="t rl" x="32" y="346">IN A TEST RUN</text>
+<rect x="32" y="362" width="180" height="44" rx="10" fill="#1d2c3a" stroke="#a3b1bd" stroke-width="1.5"/>
+<text class="t" x="122" y="390" font-size="16" fill="#eef3f7" text-anchor="middle" font-weight="600">Your HTTP client</text>
+<path d="M212 384 L420 384" stroke="#5fd3a5" stroke-width="3" stroke-linecap="round"/>
+<rect x="420" y="362" width="160" height="44" rx="10" fill="#1d2c3a" stroke="#a3b1bd" stroke-width="1.5"/>
+<text class="t" x="500" y="390" font-size="16" fill="#eef3f7" text-anchor="middle" font-weight="600">Test listener</text>
+<path d="M316 340 L316 384" stroke="#5fd3a5" stroke-width="2" stroke-dasharray="1.5 5" stroke-linecap="round"/>
+<circle cx="316" cy="384" r="5.5" fill="#0f1a24" stroke="#5fd3a5" stroke-width="2.2"/>
+<rect x="241.5" y="306" width="148.9" height="34" rx="17.0" fill="#5fd3a5" fill-opacity=".13" stroke="#5fd3a5" stroke-width="1.5"/>
+<text class="m" x="316" y="328.1" font-size="15" fill="#eef3f7" text-anchor="middle" font-weight="600">pq_tls_server</text>
+<text class="t" x="596" y="389" font-size="14" fill="#eef3f7" text-anchor="start">saw: the client under test</text>
+<text class="t" x="825" y="436.5" font-size="13" fill="#a3b1bd" text-anchor="start">NGINX terminator</text>
+<circle cx="815" cy="432" r="5" fill="#f2c46d"/>
+<text class="t" x="684.1" y="436.5" font-size="13" fill="#a3b1bd" text-anchor="start">a TLS connection</text>
+<circle cx="674.1" cy="432" r="5" fill="#5fd3a5"/>
+<text class="t" x="652.1" y="436.5" font-size="13" fill="#a3b1bd" text-anchor="end">Observes</text>
+</svg>

@@ -6,6 +6,8 @@ PQ-TLS exists because a team can enable hybrid TLS, see one successful probe, an
 
 Every result should let the reader name the observer and the connection it saw. A fixture records the application client under test. An endpoint probe records the probe’s own handshake. A collector counts logged requests at one NGINX terminator. Requests on the same connection can contribute several records. A CDN in front of an origin adds a separate TLS leg.
 
+![Diagram: on one deployment, pqtls-check sees only its own handshake, pqtls-collector sees every request the NGINX terminator logs, including a classical client, and the pq_tls_server fixture sees the client under test in a test run.](assets/diagrams/observers.svg)
+
 ### Let the source suggest where to measure
 
 Static discovery finds declarations and client calls without executing the application. The operator supplies deployment origins, because a checkout may serve multiple environments. Keep the original file and line attached to the measured origin. Thirty routes through one configured listener can share the same probe result.
