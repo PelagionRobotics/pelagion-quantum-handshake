@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 424" width="960" height="424" role="img" aria-labelledby="title desc">
+<title id="title">Where the evidence goes</title>
+<desc id="desc">An event runner or CI job starts the pq_tls_server fixture, pqtls-check and pqtls-drift. They write Prometheus snapshots, which reach Prometheus through a textfile collector or a Pushgateway. pqtls-collector runs beside NGINX and Prometheus scrapes it directly. Prometheus feeds the Grafana dashboard and evaluates alert rules for Alertmanager, which can notify Slack. Separately, pqtls-report turns the snapshots, exit codes and JSON outputs into an HTML and JSON deployment report.</desc>
+<style>.t{font-family:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif}.m{font-family:"Cascadia Code","JetBrains Mono","SF Mono",ui-monospace,Menlo,Consolas,monospace}.rl{font-size:12.5px;font-weight:600;letter-spacing:.12em;fill:#7f8d99}</style>
+<defs><marker id="ah-line" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L9 5L0 9z" fill="#a3b1bd"/></marker><marker id="ah-conn" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L9 5L0 9z" fill="#5fd3a5"/></marker><marker id="ah-nginx" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L9 5L0 9z" fill="#f2c46d"/></marker><marker id="ah-source" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L9 5L0 9z" fill="#8e93e3"/></marker><marker id="ah-dim" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L9 5L0 9z" fill="#7f8d99"/></marker></defs>
+<rect x=".5" y=".5" width="959" height="423" rx="12" fill="#0f1a24" stroke="#24364a"/>
+<text class="t rl" x="32" y="34">PRODUCERS</text>
+<text class="t rl" x="640" y="34">MONITORING</text>
+<rect x="32" y="112" width="160" height="62" rx="10" fill="#1d2c3a" stroke="#a3b1bd" stroke-width="1.5"/>
+<text class="t" x="112" y="140" font-size="17" fill="#eef3f7" text-anchor="middle" font-weight="600">Event runner</text>
+<text class="t" x="112" y="160" font-size="13.5" fill="#a3b1bd" text-anchor="middle">or a CI job</text>
+<rect x="255.5" y="63" width="148.9" height="34" rx="17.0" fill="#5fd3a5" fill-opacity=".13" stroke="#5fd3a5" stroke-width="1.5"/>
+<text class="m" x="330" y="85.1" font-size="15" fill="#eef3f7" text-anchor="middle" font-weight="600">pq_tls_server</text>
+<rect x="264.7" y="126" width="130.6" height="34" rx="17.0" fill="#5fd3a5" fill-opacity=".13" stroke="#5fd3a5" stroke-width="1.5"/>
+<text class="m" x="330" y="148.1" font-size="15" fill="#eef3f7" text-anchor="middle" font-weight="600">pqtls-check</text>
+<rect x="264.7" y="189" width="130.6" height="34" rx="17.0" fill="#f2c46d" fill-opacity=".13" stroke="#f2c46d" stroke-width="1.5"/>
+<text class="m" x="330" y="211.1" font-size="15" fill="#eef3f7" text-anchor="middle" font-weight="600">pqtls-drift</text>
+<path d="M192 127.2 L251.5 80" fill="none" stroke="#a3b1bd" stroke-width="2" stroke-linejoin="round" marker-end="url(#ah-line)"/>
+<path d="M192 143 L260.7 143" fill="none" stroke="#a3b1bd" stroke-width="2" stroke-linejoin="round" marker-end="url(#ah-line)"/>
+<path d="M192 158.8 L260.7 206" fill="none" stroke="#a3b1bd" stroke-width="2" stroke-linejoin="round" marker-end="url(#ah-line)"/>
+<rect x="456.7" y="113" width="166.5" height="60" rx="8" fill="#1d2c3a" stroke="#24364a" stroke-width="1.2"/>
+<path d="M470.7 134h9l5 5v13h-14z" fill="none" stroke="#a3b1bd" stroke-width="1.3" stroke-linejoin="round"/><path d="M479.7 134v5h5" fill="none" stroke="#a3b1bd" stroke-width="1.3" stroke-linejoin="round"/>
+<text class="t" x="492.7" y="133" font-size="14" fill="#eef3f7" text-anchor="start">metric snapshots</text>
+<text class="t" x="492.7" y="150" font-size="12.5" fill="#a3b1bd" text-anchor="start">textfile collector</text>
+<text class="t" x="492.7" y="167" font-size="12.5" fill="#a3b1bd" text-anchor="start">or Pushgateway</text>
+<path d="M404.5 80 L436 80 L436 143 L452.7 143" fill="none" stroke="#a3b1bd" stroke-width="2" stroke-linejoin="round"/>
+<path d="M395.3 143 L436 143 L436 143 L452.7 143" fill="none" stroke="#a3b1bd" stroke-width="2" stroke-linejoin="round" marker-end="url(#ah-line)"/>
+<path d="M395.3 206 L436 206 L436 143 L452.7 143" fill="none" stroke="#a3b1bd" stroke-width="2" stroke-linejoin="round"/>
+<rect x="32" y="270" width="160" height="50" rx="10" fill="#1d2c3a" stroke="#f2c46d" stroke-width="1.5"/>
+<text class="t" x="112" y="292" font-size="17" fill="#eef3f7" text-anchor="middle" font-weight="600">NGINX</text>
+<text class="t" x="112" y="312" font-size="13.5" fill="#a3b1bd" text-anchor="middle">access log</text>
+<path d="M192 295 L248 295" fill="none" stroke="#a3b1bd" stroke-width="2" stroke-linejoin="round" marker-end="url(#ah-line)"/>
+<rect x="246.4" y="278" width="167.2" height="34" rx="17.0" fill="#f2c46d" fill-opacity=".13" stroke="#f2c46d" stroke-width="1.5"/>
+<text class="m" x="330" y="300.1" font-size="15" fill="#eef3f7" text-anchor="middle" font-weight="600">pqtls-collector</text>
+<text class="t" x="330" y="336" font-size="13" fill="#a3b1bd" text-anchor="middle">runs continuously</text>
+<rect x="634" y="116" width="156" height="56" rx="10" fill="#1d2c3a" stroke="#a3b1bd" stroke-width="1.5"/>
+<text class="t" x="712" y="141" font-size="17" fill="#eef3f7" text-anchor="middle" font-weight="600">Prometheus</text>
+<text class="t" x="712" y="161" font-size="13.5" fill="#a3b1bd" text-anchor="middle">scrapes, evaluates rules</text>
+<path d="M623.3 143 L630 143" fill="none" stroke="#a3b1bd" stroke-width="2" stroke-linejoin="round" marker-end="url(#ah-line)"/>
+<path d="M414 295 L710 295 L710 176" fill="none" stroke="#a3b1bd" stroke-width="2" stroke-linejoin="round" marker-end="url(#ah-line)"/>
+<rect x="816" y="56" width="112" height="48" rx="10" fill="#1d2c3a" stroke="#a3b1bd" stroke-width="1.5"/>
+<text class="t" x="872" y="86" font-size="16" fill="#eef3f7" text-anchor="middle" font-weight="600">Grafana</text>
+<rect x="816" y="150" width="112" height="48" rx="10" fill="#1d2c3a" stroke="#a3b1bd" stroke-width="1.5"/>
+<text class="t" x="872" y="180" font-size="15" fill="#eef3f7" text-anchor="middle" font-weight="600">Alertmanager</text>
+<rect x="816" y="232" width="112" height="48" rx="10" fill="#1d2c3a" stroke="#a3b1bd" stroke-width="1.5"/>
+<text class="t" x="872" y="253" font-size="15" fill="#eef3f7" text-anchor="middle" font-weight="600">Slack</text>
+<text class="t" x="872" y="273" font-size="13.5" fill="#a3b1bd" text-anchor="middle">optional</text>
+<path d="M790 132 L802 132 L802 80 L812 80" fill="none" stroke="#a3b1bd" stroke-width="2" stroke-linejoin="round" marker-end="url(#ah-line)"/>
+<path d="M790 160 L802 160 L802 174 L812 174" fill="none" stroke="#a3b1bd" stroke-width="2" stroke-linejoin="round" marker-end="url(#ah-line)"/>
+<path d="M872 198 L872 228" fill="none" stroke="#a3b1bd" stroke-width="2" stroke-linejoin="round" marker-end="url(#ah-line)"/>
+<text class="t rl" x="32" y="380">DEPLOYMENT REPORT</text>
+<rect x="419.1" y="360" width="241.8" height="34" rx="8" fill="#1d2c3a" stroke="#24364a" stroke-width="1.2"/>
+<path d="M433.1 368h9l5 5v13h-14z" fill="none" stroke="#a3b1bd" stroke-width="1.3" stroke-linejoin="round"/><path d="M442.1 368v5h5" fill="none" stroke="#a3b1bd" stroke-width="1.3" stroke-linejoin="round"/>
+<text class="t" x="455.1" y="382" font-size="14" fill="#eef3f7" text-anchor="start">pqtls-report: HTML and JSON</text>
+<path d="M470 173 L470 356" fill="none" stroke="#7f8d99" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#ah-dim)"/>
+<text class="t" x="482" y="262" font-size="13" fill="#a3b1bd" text-anchor="start">snapshots, exit codes, JSON</text>
+<path d="M330 312 L330 377 L420 377" fill="none" stroke="#7f8d99" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#ah-dim)"/>
+<text class="t" x="342" y="402" font-size="13" fill="#a3b1bd" text-anchor="start">one captured scrape</text>
+</svg>

@@ -5,7 +5,7 @@ Paths below start at the extracted release root. The Python and Rust tooling sha
 | Path | Contents and responsibility |
 |---|---|
 | `README.md`, `docs/` | Project overview, documentation index, philosophy, architecture, first-run guide and repository navigation. |
-| `mkdocs.yml`, `docs/mkdocs/`, `docs/assets/`, `.github/workflows/docs-site.yml` | HTML documentation site: configuration, build hook, landing page, theme overrides, language picker, Quick help script, flag icons, artwork, pinned build tools and the GitHub Pages workflow. The build output `site/` is ignored. |
+| `mkdocs.yml`, `docs/mkdocs/`, `docs/assets/`, `.github/workflows/docs-site.yml` | HTML documentation site: configuration, build hook, landing page, theme overrides, language picker, Quick help script, flag icons, artwork, pinned build tools and the GitHub Pages workflow. The README banner and the documentation diagrams are hand-written SVG files in `docs/assets/` and `docs/assets/diagrams/`. The build output `site/` is ignored. |
 | `ROADMAP.md`, `LIMITATIONS.md`, `CONTRIBUTING.md`, `SECURITY.md`, `LICENSE`, `CITATION.cff` | Direction, release boundaries, development process, vulnerability reporting, redistribution terms and how to cite the project. |
 | `.github/ISSUE_TEMPLATE/`, `.github/pull_request_template.md`, `.github/dependabot.yml` | Issue forms for bugs, accessibility barriers and feature requests, links for private security reports and the documentation, the pull request checklist, and weekly update proposals for the pinned GitHub Actions. |
 | `.github/workflows/tests.yml`, `pytest-pqtls/conftest.py` | Continuous integration for the Python suite on Python 3.15 and 3.10 and for the Rust collector, and the test setting that skips or requires the hybrid TLS tests. |

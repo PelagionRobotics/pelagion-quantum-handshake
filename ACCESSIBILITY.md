@@ -21,6 +21,8 @@ For a combined scan, use `pqtls-scan-check --no-progress` with the repository an
 - **Save output.** In a POSIX shell, run `pqtls-scan --no-progress . > inventory.json`. Open the resulting file in your preferred editor. Redirecting standard output alone can leave progress visible on an interactive standard error stream.
 - **Terminal settings.** Progress is automatically suppressed when standard error is redirected, when the `CI` environment variable has a nonempty value, or when `TERM=dumb`. There is no automatic check for an operating-system reduced-motion preference in version 0.9.1.
 
+The banner at the top of the README animates once, for under four seconds, and stays still when your system asks for reduced motion. Each diagram in the documentation sits next to a table, list or paragraph that carries the same information.
+
 ## Read results without a dashboard
 
 Endpoint results are written as words. **Hybrid** means the probe negotiated the target hybrid key-exchange group. **Classical** means it negotiated a recognized classical group. **Inconclusive** means the check could not establish either outcome. Read the accompanying `reason` and `group` for details. An unresolved source finding is a mapping issue and has its own field.

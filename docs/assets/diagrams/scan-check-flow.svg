@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 404" width="960" height="404" role="img" aria-labelledby="title desc">
+<title id="title">From a declaration to a verified handshake</title>
+<desc id="desc">pqtls-scan-check runs four steps. 1: the scanner finds two routes and one billing call in the orders service, each with file and line or environment key. 2: the deployment configuration maps both routes to the orders origin and the billing call to the billing origin. 3: the probe checks each distinct origin once. 4: one JSON report holds the findings and the endpoint results, and its exit code can gate CI. A finding with no mapping stays unresolved and keeps its reason.</desc>
+<style>.t{font-family:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif}.m{font-family:"Cascadia Code","JetBrains Mono","SF Mono",ui-monospace,Menlo,Consolas,monospace}.rl{font-size:12.5px;font-weight:600;letter-spacing:.12em;fill:#7f8d99}</style>
+<defs><marker id="ah-line" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L9 5L0 9z" fill="#a3b1bd"/></marker><marker id="ah-conn" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L9 5L0 9z" fill="#5fd3a5"/></marker><marker id="ah-nginx" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L9 5L0 9z" fill="#f2c46d"/></marker><marker id="ah-source" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L9 5L0 9z" fill="#8e93e3"/></marker><marker id="ah-dim" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L9 5L0 9z" fill="#7f8d99"/></marker></defs>
+<rect x=".5" y=".5" width="959" height="403" rx="12" fill="#0f1a24" stroke="#24364a"/>
+<rect x="391.8" y="18" width="176.4" height="34" rx="17.0" fill="#a3b1bd" fill-opacity=".13" stroke="#a3b1bd" stroke-width="1.5"/>
+<text class="m" x="480" y="40.1" font-size="15" fill="#eef3f7" text-anchor="middle" font-weight="600">pqtls-scan-check</text>
+<path d="M40 80 V72 H920 V80" fill="none" stroke="#7f8d99" stroke-width="1.2"/>
+<path d="M480 52 V72" stroke="#7f8d99" stroke-width="1.2"/>
+<circle cx="43" cy="106" r="11" fill="none" stroke="#a3b1bd" stroke-width="1.3"/>
+<text class="t" x="43" y="110.5" font-size="13" fill="#eef3f7" text-anchor="middle" font-weight="600">1</text>
+<text class="t" x="62" y="111" font-size="15" fill="#eef3f7" text-anchor="start" font-weight="600">Scan the source</text>
+<circle cx="293" cy="106" r="11" fill="none" stroke="#a3b1bd" stroke-width="1.3"/>
+<text class="t" x="293" y="110.5" font-size="13" fill="#eef3f7" text-anchor="middle" font-weight="600">2</text>
+<text class="t" x="312" y="111" font-size="15" fill="#eef3f7" text-anchor="start" font-weight="600">Map to origins</text>
+<circle cx="523" cy="106" r="11" fill="none" stroke="#a3b1bd" stroke-width="1.3"/>
+<text class="t" x="523" y="110.5" font-size="13" fill="#eef3f7" text-anchor="middle" font-weight="600">3</text>
+<text class="t" x="542" y="111" font-size="15" fill="#eef3f7" text-anchor="start" font-weight="600">Probe each origin once</text>
+<circle cx="753" cy="106" r="11" fill="none" stroke="#a3b1bd" stroke-width="1.3"/>
+<text class="t" x="753" y="110.5" font-size="13" fill="#eef3f7" text-anchor="middle" font-weight="600">4</text>
+<text class="t" x="772" y="111" font-size="15" fill="#eef3f7" text-anchor="start" font-weight="600">Write one report</text>
+<rect x="32" y="128" width="200" height="164" rx="10" fill="#1d2c3a" stroke="#8e93e3" stroke-width="1.5"/>
+<text class="t" x="132" y="152" font-size="15" fill="#eef3f7" text-anchor="middle" font-weight="600">orders service</text>
+<rect x="46" y="164" width="172" height="32" rx="6" fill="#0f1a24" stroke="#24364a"/>
+<text class="t" x="58" y="185" font-size="14" fill="#eef3f7" text-anchor="start">route</text>
+<text class="m" x="206" y="185" font-size="13" fill="#a3b1bd" text-anchor="end">file:line</text>
+<rect x="46" y="206" width="172" height="32" rx="6" fill="#0f1a24" stroke="#24364a"/>
+<text class="t" x="58" y="227" font-size="14" fill="#eef3f7" text-anchor="start">route</text>
+<text class="m" x="206" y="227" font-size="13" fill="#a3b1bd" text-anchor="end">file:line</text>
+<rect x="46" y="248" width="172" height="32" rx="6" fill="#0f1a24" stroke="#24364a"/>
+<text class="t" x="58" y="269" font-size="14" fill="#eef3f7" text-anchor="start">billing call</text>
+<text class="m" x="206" y="269" font-size="13" fill="#a3b1bd" text-anchor="end">env key</text>
+<rect x="292.7" y="128" width="158.7" height="34" rx="8" fill="#1d2c3a" stroke="#24364a" stroke-width="1.2"/>
+<path d="M306.7 136h9l5 5v13h-14z" fill="none" stroke="#a3b1bd" stroke-width="1.3" stroke-linejoin="round"/><path d="M315.7 136v5h5" fill="none" stroke="#a3b1bd" stroke-width="1.3" stroke-linejoin="round"/>
+<text class="t" x="328.7" y="150" font-size="14" fill="#eef3f7" text-anchor="start">deployment.json</text>
+<rect x="282" y="180" width="180" height="40" rx="10" fill="#1d2c3a" stroke="#a3b1bd" stroke-width="1.5"/>
+<text class="t" x="372" y="206" font-size="15" fill="#eef3f7" text-anchor="middle" font-weight="600">orders origin</text>
+<rect x="282" y="236" width="180" height="40" rx="10" fill="#1d2c3a" stroke="#a3b1bd" stroke-width="1.5"/>
+<text class="t" x="372" y="262" font-size="15" fill="#eef3f7" text-anchor="middle" font-weight="600">billing origin</text>
+<path d="M218 180 L250 180 L278 197" fill="none" stroke="#a3b1bd" stroke-width="2" stroke-linejoin="round" marker-end="url(#ah-line)"/>
+<path d="M218 222 L250 222 L278 203" fill="none" stroke="#a3b1bd" stroke-width="2" stroke-linejoin="round" marker-end="url(#ah-line)"/>
+<path d="M218 264 L250 264 L250 256 L278 256" fill="none" stroke="#a3b1bd" stroke-width="2" stroke-linejoin="round" marker-end="url(#ah-line)"/>
+<path d="M462 200 L548 200" stroke="#5fd3a5" stroke-width="3" stroke-linecap="round"/>
+<circle cx="505" cy="200" r="5.5" fill="#0f1a24" stroke="#5fd3a5" stroke-width="2.2"/>
+<rect x="550.7" y="183" width="130.6" height="34" rx="17.0" fill="#5fd3a5" fill-opacity=".13" stroke="#5fd3a5" stroke-width="1.5"/>
+<text class="m" x="616" y="205.1" font-size="15" fill="#eef3f7" text-anchor="middle" font-weight="600">pqtls-check</text>
+<path d="M462 256 L548 256" stroke="#5fd3a5" stroke-width="3" stroke-linecap="round"/>
+<circle cx="505" cy="256" r="5.5" fill="#0f1a24" stroke="#5fd3a5" stroke-width="2.2"/>
+<rect x="550.7" y="239" width="130.6" height="34" rx="17.0" fill="#5fd3a5" fill-opacity=".13" stroke="#5fd3a5" stroke-width="1.5"/>
+<text class="m" x="616" y="261.1" font-size="15" fill="#eef3f7" text-anchor="middle" font-weight="600">pqtls-check</text>
+<rect x="770.5" y="205" width="131" height="34" rx="8" fill="#1d2c3a" stroke="#24364a" stroke-width="1.2"/>
+<path d="M784.5 213h9l5 5v13h-14z" fill="none" stroke="#a3b1bd" stroke-width="1.3" stroke-linejoin="round"/><path d="M793.5 213v5h5" fill="none" stroke="#a3b1bd" stroke-width="1.3" stroke-linejoin="round"/>
+<text class="t" x="806.5" y="227" font-size="14" fill="#eef3f7" text-anchor="start">checks.json</text>
+<path d="M684 200 L720 200 L720 222 L775 222" fill="none" stroke="#a3b1bd" stroke-width="2" stroke-linejoin="round" marker-end="url(#ah-line)"/>
+<path d="M684 256 L720 256 L720 226" fill="none" stroke="#a3b1bd" stroke-width="2" stroke-linejoin="round"/>
+<rect x="772.1" y="268" width="127.9" height="34" rx="8" fill="#1d2c3a" stroke="#24364a" stroke-width="1.2"/>
+<path d="M786.1 276h9l5 5v13h-14z" fill="none" stroke="#a3b1bd" stroke-width="1.3" stroke-linejoin="round"/><path d="M795.1 276v5h5" fill="none" stroke="#a3b1bd" stroke-width="1.3" stroke-linejoin="round"/>
+<text class="t" x="808.1" y="290" font-size="14" fill="#eef3f7" text-anchor="start">CI exit code</text>
+<path d="M836 239 L836 264" fill="none" stroke="#a3b1bd" stroke-width="2" stroke-linejoin="round" marker-end="url(#ah-line)"/>
+<rect x="282" y="316" width="402" height="52" rx="10" fill="none" stroke="#a3b1bd" stroke-width="1.4" stroke-dasharray="6 4"/>
+<text class="t" x="483" y="338" font-size="14" fill="#eef3f7" text-anchor="middle" font-weight="600">No mapping for a finding?</text>
+<text class="t" x="483" y="357" font-size="13.5" fill="#a3b1bd" text-anchor="middle">It stays unresolved and keeps its reason.</text>
+<path d="M140 292 L140 342 L278 342" fill="none" stroke="#7f8d99" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#ah-dim)"/>
+<path d="M684 342 L752 342 L752 234 L773 234" fill="none" stroke="#7f8d99" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#ah-dim)"/>
+</svg>

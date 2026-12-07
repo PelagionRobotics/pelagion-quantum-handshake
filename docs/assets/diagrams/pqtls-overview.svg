@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 372" width="960" height="372" role="img" aria-labelledby="title desc">
+<title id="title">PQ-TLS at a glance</title>
+<desc id="desc">The request path runs from source code to the application client, over a TLS handshake, to the NGINX terminator and the service. pqtls-scan reads the source code. The pq_tls_server pytest fixture observes the client under test. pqtls-check observes its own handshake. pqtls-drift checks NGINX configuration and policy, and pqtls-collector counts the requests NGINX logs. The evidence is JSON, SARIF and CBOM files, CI gates, Prometheus metrics with Grafana and alerts, and an HTML and JSON deployment report.</desc>
+<style>.t{font-family:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif}.m{font-family:"Cascadia Code","JetBrains Mono","SF Mono",ui-monospace,Menlo,Consolas,monospace}.rl{font-size:12.5px;font-weight:600;letter-spacing:.12em;fill:#7f8d99}</style>
+<defs><marker id="ah-line" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L9 5L0 9z" fill="#a3b1bd"/></marker><marker id="ah-conn" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L9 5L0 9z" fill="#5fd3a5"/></marker><marker id="ah-nginx" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L9 5L0 9z" fill="#f2c46d"/></marker><marker id="ah-source" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L9 5L0 9z" fill="#8e93e3"/></marker><marker id="ah-dim" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L9 5L0 9z" fill="#7f8d99"/></marker></defs>
+<rect x=".5" y=".5" width="959" height="371" rx="12" fill="#0f1a24" stroke="#24364a"/>
+<text class="t rl" x="32" y="38">WHERE A REQUEST GOES</text>
+<text class="t" x="825" y="37.5" font-size="13" fill="#a3b1bd" text-anchor="start">NGINX terminator</text>
+<circle cx="815" cy="33" r="5" fill="#f2c46d"/>
+<text class="t" x="684.1" y="37.5" font-size="13" fill="#a3b1bd" text-anchor="start">a TLS connection</text>
+<circle cx="674.1" cy="33" r="5" fill="#5fd3a5"/>
+<text class="t" x="569.4" y="37.5" font-size="13" fill="#a3b1bd" text-anchor="start">source code</text>
+<circle cx="559.4" cy="33" r="5" fill="#8e93e3"/>
+<text class="t" x="537.4" y="37.5" font-size="13" fill="#a3b1bd" text-anchor="end">Observes</text>
+<rect x="32" y="52" width="160" height="62" rx="10" fill="#1d2c3a" stroke="#8e93e3" stroke-width="1.5"/>
+<text class="t" x="112" y="80" font-size="17" fill="#eef3f7" text-anchor="middle" font-weight="600">Source code</text>
+<text class="t" x="112" y="100" font-size="13.5" fill="#a3b1bd" text-anchor="middle">your repository</text>
+<path d="M192 83 L232 83" fill="none" stroke="#a3b1bd" stroke-width="2" stroke-linejoin="round" marker-end="url(#ah-line)"/>
+<rect x="236" y="52" width="174" height="62" rx="10" fill="#1d2c3a" stroke="#a3b1bd" stroke-width="1.5"/>
+<text class="t" x="323" y="80" font-size="17" fill="#eef3f7" text-anchor="middle" font-weight="600">Application client</text>
+<text class="t" x="323" y="100" font-size="13.5" fill="#a3b1bd" text-anchor="middle">your HTTP client</text>
+<path d="M410 83 L586 83" stroke="#5fd3a5" stroke-width="3" stroke-linecap="round"/>
+<text class="t" x="498" y="71" font-size="14" fill="#a3b1bd" text-anchor="middle">TLS handshake</text>
+<rect x="586" y="52" width="184" height="62" rx="10" fill="#1d2c3a" stroke="#f2c46d" stroke-width="1.5"/>
+<text class="t" x="678" y="80" font-size="17" fill="#eef3f7" text-anchor="middle" font-weight="600">NGINX</text>
+<text class="t" x="678" y="100" font-size="13.5" fill="#a3b1bd" text-anchor="middle">TLS terminator</text>
+<path d="M770 83 L804 83" fill="none" stroke="#a3b1bd" stroke-width="2" stroke-linejoin="round" marker-end="url(#ah-line)"/>
+<rect x="808" y="52" width="120" height="62" rx="10" fill="#1d2c3a" stroke="#a3b1bd" stroke-width="1.5"/>
+<text class="t" x="868" y="80" font-size="17" fill="#eef3f7" text-anchor="middle" font-weight="600">Service</text>
+<text class="t" x="868" y="100" font-size="13.5" fill="#a3b1bd" text-anchor="middle">your application</text>
+<path d="M112 182 L112 114" stroke="#8e93e3" stroke-width="2" stroke-dasharray="1.5 5" stroke-linecap="round"/>
+<circle cx="112" cy="114" r="5.5" fill="#0f1a24" stroke="#8e93e3" stroke-width="2.2"/>
+<path d="M323 182 L323 114" stroke="#5fd3a5" stroke-width="2" stroke-dasharray="1.5 5" stroke-linecap="round"/>
+<circle cx="323" cy="114" r="5.5" fill="#0f1a24" stroke="#5fd3a5" stroke-width="2.2"/>
+<path d="M498 182 L498 83" stroke="#5fd3a5" stroke-width="2" stroke-dasharray="1.5 5" stroke-linecap="round"/>
+<circle cx="498" cy="83" r="5.5" fill="#0f1a24" stroke="#5fd3a5" stroke-width="2.2"/>
+<path d="M660 182 L650 114" stroke="#f2c46d" stroke-width="2" stroke-dasharray="1.5 5" stroke-linecap="round"/>
+<circle cx="650" cy="114" r="5.5" fill="#0f1a24" stroke="#f2c46d" stroke-width="2.2"/>
+<path d="M850 182 L738 114" stroke="#f2c46d" stroke-width="2" stroke-dasharray="1.5 5" stroke-linecap="round"/>
+<circle cx="738" cy="114" r="5.5" fill="#0f1a24" stroke="#f2c46d" stroke-width="2.2"/>
+<rect x="51.2" y="182" width="121.5" height="34" rx="17.0" fill="#8e93e3" fill-opacity=".13" stroke="#8e93e3" stroke-width="1.5"/>
+<text class="m" x="112" y="204.1" font-size="15" fill="#eef3f7" text-anchor="middle" font-weight="600">pqtls-scan</text>
+<text class="t" x="112" y="238" font-size="14" fill="#a3b1bd" text-anchor="middle">routes and clients</text>
+<rect x="248.5" y="182" width="148.9" height="34" rx="17.0" fill="#5fd3a5" fill-opacity=".13" stroke="#5fd3a5" stroke-width="1.5"/>
+<text class="m" x="323" y="204.1" font-size="15" fill="#eef3f7" text-anchor="middle" font-weight="600">pq_tls_server</text>
+<text class="t" x="323" y="238" font-size="14" fill="#a3b1bd" text-anchor="middle">client under test</text>
+<rect x="432.7" y="182" width="130.6" height="34" rx="17.0" fill="#5fd3a5" fill-opacity=".13" stroke="#5fd3a5" stroke-width="1.5"/>
+<text class="m" x="498" y="204.1" font-size="15" fill="#eef3f7" text-anchor="middle" font-weight="600">pqtls-check</text>
+<text class="t" x="498" y="238" font-size="14" fill="#a3b1bd" text-anchor="middle">its own handshake</text>
+<rect x="594.7" y="182" width="130.6" height="34" rx="17.0" fill="#f2c46d" fill-opacity=".13" stroke="#f2c46d" stroke-width="1.5"/>
+<text class="m" x="660" y="204.1" font-size="15" fill="#eef3f7" text-anchor="middle" font-weight="600">pqtls-drift</text>
+<text class="t" x="660" y="238" font-size="14" fill="#a3b1bd" text-anchor="middle">config and policy</text>
+<rect x="766.4" y="182" width="167.2" height="34" rx="17.0" fill="#f2c46d" fill-opacity=".13" stroke="#f2c46d" stroke-width="1.5"/>
+<text class="m" x="850" y="204.1" font-size="15" fill="#eef3f7" text-anchor="middle" font-weight="600">pqtls-collector</text>
+<text class="t" x="850" y="238" font-size="14" fill="#a3b1bd" text-anchor="middle">live request counts</text>
+<text class="t rl" x="32" y="282">EVIDENCE YOU KEEP</text>
+<rect x="91.4" y="298" width="179.1" height="34" rx="8" fill="#1d2c3a" stroke="#24364a" stroke-width="1.2"/>
+<path d="M105.4 306h9l5 5v13h-14z" fill="none" stroke="#a3b1bd" stroke-width="1.3" stroke-linejoin="round"/><path d="M114.4 306v5h5" fill="none" stroke="#a3b1bd" stroke-width="1.3" stroke-linejoin="round"/>
+<text class="t" x="127.4" y="320" font-size="14" fill="#eef3f7" text-anchor="start">JSON · SARIF · CBOM</text>
+<rect x="288.5" y="298" width="96" height="34" rx="8" fill="#1d2c3a" stroke="#24364a" stroke-width="1.2"/>
+<path d="M302.5 306h9l5 5v13h-14z" fill="none" stroke="#a3b1bd" stroke-width="1.3" stroke-linejoin="round"/><path d="M311.5 306v5h5" fill="none" stroke="#a3b1bd" stroke-width="1.3" stroke-linejoin="round"/>
+<text class="t" x="324.5" y="320" font-size="14" fill="#eef3f7" text-anchor="start">CI gate</text>
+<rect x="402.5" y="298" width="250.2" height="34" rx="8" fill="#1d2c3a" stroke="#24364a" stroke-width="1.2"/>
+<path d="M416.5 306h9l5 5v13h-14z" fill="none" stroke="#a3b1bd" stroke-width="1.3" stroke-linejoin="round"/><path d="M425.5 306v5h5" fill="none" stroke="#a3b1bd" stroke-width="1.3" stroke-linejoin="round"/>
+<text class="t" x="438.5" y="320" font-size="14" fill="#eef3f7" text-anchor="start">Prometheus · Grafana · alerts</text>
+<rect x="670.7" y="298" width="197.9" height="34" rx="8" fill="#1d2c3a" stroke="#24364a" stroke-width="1.2"/>
+<path d="M684.7 306h9l5 5v13h-14z" fill="none" stroke="#a3b1bd" stroke-width="1.3" stroke-linejoin="round"/><path d="M693.7 306v5h5" fill="none" stroke="#a3b1bd" stroke-width="1.3" stroke-linejoin="round"/>
+<text class="t" x="706.7" y="320" font-size="14" fill="#eef3f7" text-anchor="start">HTML and JSON report</text>
+</svg>
