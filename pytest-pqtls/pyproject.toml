@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=77.0.3"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pytest-pqtls"
+version = "0.10.0"
+license = "MIT"
+license-files = ["LICENSE"]
+description = "Local pytest fixture for checking negotiated TLS 1.3 hybrid key exchange"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = ["pytest>=8", "trustme>=1.2,<2"]
+
+[project.optional-dependencies]
+test = ["httpx>=0.27,<1", "pytest-xdist>=3,<4"]
+
+[project.entry-points.pytest11]
+pqtls = "pytest_pqtls.plugin"
+
+[project.scripts]
+pqtls-scan = "pytest_pqtls.discovery.scan:main"
+pqtls-scan-check = "pytest_pqtls.discovery.workflow:main"
+pqtls-report = "pytest_pqtls.reporting:main"
+pqtls-run = "pytest_pqtls.runner:main"
+pqtls-drift = "pytest_pqtls.drift:main"
+pqtls-check = "pytest_pqtls.probe:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

@@ -1,0 +1,92 @@
+rule_files:
+  - pqtls.rules.yml
+evaluation_interval: 1m
+tests:
+  - interval: 1m
+    input_series:
+      - series: 'pqtls_last_run_timestamp_seconds{service="api",environment="staging",check="deployed_endpoint"}'
+        values: '0+60x12'
+      - series: 'pqtls_last_run_observations{service="api",environment="staging",check="deployed_endpoint",result="classical"}'
+        values: '0 1 1 0 0 0'
+      - series: 'pqtls_last_run_observations{service="api",environment="staging",check="deployed_endpoint",result="inconclusive"}'
+        values: '0 0 0 1 0 0'
+    alert_rule_test:
+      - eval_time: 2m
+        alertname: PQTLSClassicalObserved
+        exp_alerts:
+          - exp_labels: {service: api, environment: staging, check: deployed_endpoint, severity: warning}
+            exp_annotations: {summary: 'Classical key exchange observed for api (deployed_endpoint)'}
+      - {eval_time: 2m, alertname: PQTLSCheckInconclusive, exp_alerts: []}
+      - {eval_time: 3m, alertname: PQTLSClassicalObserved, exp_alerts: []}
+      - eval_time: 3m
+        alertname: PQTLSCheckInconclusive
+        exp_alerts:
+          - exp_labels: {service: api, environment: staging, check: deployed_endpoint, severity: warning}
+            exp_annotations: {summary: 'Check the probe or test evidence for api'}
+      - {eval_time: 4m, alertname: PQTLSCheckInconclusive, exp_alerts: []}
+  - interval: 1m
+    input_series:
+      - series: 'pqtls_last_run_timestamp_seconds{service="api",environment="staging",check="deployed_endpoint"}'
+        values: '0+60x6'
+      - series: 'pqtls_last_run_observations{service="api",environment="staging",check="deployed_endpoint",result="hybrid"}'
+        values: '1 1 1 0 1 1'
+      - series: 'pqtls_last_run_observations{service="api",environment="staging",check="deployed_endpoint",result="classical"}'
+        values: '0 0 0 1 0 0'
+      - series: 'pqtls_last_run_observations{service="api",environment="staging",check="deployed_endpoint",result="inconclusive"}'
+        values: '0x6'
+    alert_rule_test:
+      - eval_time: 3m
+        alertname: PQTLSHybridRegression
+        exp_alerts:
+          - exp_labels: {service: api, environment: staging, check: deployed_endpoint, severity: high}
+            exp_annotations: {summary: 'Previously verified hybrid, now seeing classical for api'}
+      - {eval_time: 3m, alertname: PQTLSClassicalObserved, exp_alerts: []}
+      - {eval_time: 4m, alertname: PQTLSHybridRegression, exp_alerts: []}
+  - interval: 1m
+    input_series:
+      - series: 'pqtls_expected_check{service="api",environment="staging",check="deployed_endpoint"}'
+        values: '1x45'
+      - series: 'pqtls_last_run_timestamp_seconds{service="api",environment="staging",check="deployed_endpoint"}'
+        values: '0x45'
+      - series: 'pqtls_last_run_observations{service="api",environment="staging",check="deployed_endpoint",result="classical"}'
+        values: '1x45'
+    alert_rule_test:
+      - {eval_time: 25m, alertname: PQTLSCheckMissing, exp_alerts: []}
+      - {eval_time: 36m, alertname: PQTLSClassicalObserved, exp_alerts: []}
+      - eval_time: 36m
+        alertname: PQTLSCheckMissing
+        exp_alerts:
+          - exp_labels: {service: api, environment: staging, check: deployed_endpoint, severity: warning}
+            exp_annotations: {summary: 'No fresh TLS measurement for api (deployed_endpoint)'}
+  - interval: 1m
+    input_series:
+      - series: 'pqtls_expected_check{service="worker",environment="ci",check="client_fixture"}'
+        values: '1x10'
+    alert_rule_test:
+      - eval_time: 6m
+        alertname: PQTLSCheckMissing
+        exp_alerts:
+          - exp_labels: {service: worker, environment: ci, check: client_fixture, severity: warning}
+            exp_annotations: {summary: 'No fresh TLS measurement for worker (client_fixture)'}
+  - interval: 1m
+    input_series:
+      - series: 'pqtls_last_run_timestamp_seconds{service="api",environment="staging",check="policy_drift"}'
+        values: '0x45'
+      - series: 'pqtls_policy_drift_state{service="api",environment="staging",check="policy_drift",dimension="disk",result="drift"}'
+        values: '0 1 1 0 1x40'
+      - series: 'pqtls_policy_drift_state{service="api",environment="staging",check="policy_drift",dimension="runtime",result="inconclusive"}'
+        values: '0 1 1 0 1x40'
+    alert_rule_test:
+      - eval_time: 2m
+        alertname: PQTLSPolicyDrift
+        exp_alerts:
+          - exp_labels: {service: api, environment: staging, check: policy_drift, dimension: disk, result: drift, severity: high}
+            exp_annotations: {summary: 'Approved TLS policy differs on disk for api'}
+      - eval_time: 2m
+        alertname: PQTLSPolicyDriftInconclusive
+        exp_alerts:
+          - exp_labels: {service: api, environment: staging, check: policy_drift, dimension: runtime, result: inconclusive, severity: warning}
+            exp_annotations: {summary: 'TLS policy drift check lacks runtime evidence for api'}
+      - {eval_time: 3m, alertname: PQTLSPolicyDrift, exp_alerts: []}
+      - {eval_time: 3m, alertname: PQTLSPolicyDriftInconclusive, exp_alerts: []}
+      - {eval_time: 32m, alertname: PQTLSPolicyDrift, exp_alerts: []}

@@ -1,0 +1,133 @@
+{
+  "service": "uploads-api",
+  "environment": "staging",
+  "deployment": "local-visibility-check",
+  "generated": "2026-12-04 03:41:11 UTC",
+  "max_age": 1800,
+  "sections": [
+    {
+      "key": "probe",
+      "title": "Deployed endpoint",
+      "state": "Hybrid",
+      "rows": [
+        [
+          "hybrid",
+          1
+        ],
+        [
+          "classical",
+          0
+        ],
+        [
+          "inconclusive",
+          0
+        ],
+        [
+          "group",
+          "X25519MLKEM768"
+        ],
+        [
+          "reason",
+          "negotiated"
+        ],
+        [
+          "process exit",
+          0
+        ],
+        [
+          "snapshot UTC",
+          "2026-12-04 03:41:11 UTC"
+        ]
+      ],
+      "message": "Certificate- and hostname-verified handshake from the probe path when negotiation succeeds."
+    },
+    {
+      "key": "fixture",
+      "title": "Application fixture",
+      "state": "Hybrid",
+      "rows": [
+        [
+          "hybrid",
+          1
+        ],
+        [
+          "classical",
+          0
+        ],
+        [
+          "inconclusive",
+          0
+        ],
+        [
+          "process exit",
+          0
+        ],
+        [
+          "snapshot UTC",
+          "2026-12-04 03:41:10 UTC"
+        ]
+      ],
+      "message": "Completed test-run observations. Counts accompany the original pytest exit."
+    },
+    {
+      "key": "drift",
+      "title": "Policy drift",
+      "state": "Match",
+      "rows": [
+        [
+          "disk",
+          "match"
+        ],
+        [
+          "runtime",
+          "match"
+        ],
+        [
+          "process exit",
+          0
+        ],
+        [
+          "snapshot UTC",
+          "2026-12-04 03:41:11 UTC"
+        ]
+      ],
+      "message": "Disk fingerprint and sampled fresh TLS offers against the approved policy."
+    },
+    {
+      "key": "collector",
+      "title": "Live NGINX traffic",
+      "state": "Observed",
+      "rows": [
+        [
+          "hybrid",
+          2
+        ],
+        [
+          "classical",
+          1
+        ],
+        [
+          "missing",
+          0
+        ],
+        [
+          "unknown",
+          0
+        ],
+        [
+          "invalid records",
+          0
+        ],
+        [
+          "source up",
+          1
+        ],
+        [
+          "snapshot UTC",
+          "2026-12-04 03:41:10 UTC"
+        ]
+      ],
+      "message": "Cumulative requests since collector start. Source up is the last file-poll result."
+    }
+  ]
+}

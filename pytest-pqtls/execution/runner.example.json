@@ -1,0 +1,34 @@
+{
+  "retry": {
+    "retries": 2, "delay": 0.25, "factor": 2, "cap": 4, "jitter": 0.2,
+    "reason_limits": {"dns": 1}
+  },
+  "check_types": {
+    "drift": {"operations": {"config": {"retries": 0}}}
+  },
+  "targets": {
+    "client-fixture": {
+      "kind": "fixture",
+      "args": ["../examples/test_upload.py"],
+      "retry": {"operations": {"helper_start": {"retries": 1}}},
+      "deadline": 60
+    },
+    "api-edge": {
+      "kind": "probe",
+      "args": ["https://api.example.test", "--timeout", "3", "--require-hybrid"],
+      "retry": {"reason_limits": {"timeout": 1}},
+      "deadline": 20
+    },
+    "nginx-policy": {
+      "kind": "drift",
+      "args": ["--baseline", "approved.json", "--config", "/etc/nginx/nginx.conf", "--timeout", "3"],
+      "retry": {"operations": {"classical_only": {"retries": 1}}},
+      "deadline": 45
+    }
+  },
+  "events": {
+    "ci.test": ["client-fixture"],
+    "deployment.finished": ["api-edge"],
+    "nginx.reloaded": ["api-edge", "nginx-policy"]
+  }
+}

@@ -1,0 +1,113 @@
+evaluation_interval: 1m
+rule_files: []
+tests:
+- input_series:
+  - series: pqtls_last_run_timestamp_seconds{check="client_fixture",environment="staging",service="uploads-api"}
+    values: 2380+0x40
+  - series: pqtls_expected_check{check="client_fixture",environment="staging",service="uploads-api"}
+    values: 1+0x40
+  - series: pqtls_last_run_timestamp_seconds{check="deployed_endpoint",environment="staging",service="uploads-api"}
+    values: 2380+0x40
+  - series: pqtls_expected_check{check="deployed_endpoint",environment="staging",service="uploads-api"}
+    values: 1+0x40
+  - series: pqtls_last_run_timestamp_seconds{check="policy_drift",environment="staging",service="uploads-api"}
+    values: 2380+0x40
+  - series: pqtls_expected_check{check="policy_drift",environment="staging",service="uploads-api"}
+    values: 1+0x40
+  - series: pqtls_expected_check{check="late",environment="staging",service="uploads-api"}
+    values: 1+0x40
+  - series: pqtls_expected_check{check="future",environment="staging",service="uploads-api"}
+    values: 1+0x40
+  - series: pqtls_expected_check{check="missing",environment="staging",service="uploads-api"}
+    values: 1+0x40
+  - series: pqtls_last_run_timestamp_seconds{check="late",environment="staging",service="uploads-api"}
+    values: 100+0x40
+  - series: pqtls_last_run_timestamp_seconds{check="future",environment="staging",service="uploads-api"}
+    values: 2600+0x40
+  - series: pqtls_last_run_observations{check="client_fixture",environment="staging",result="hybrid",service="uploads-api"}
+    values: 2+0x40
+  - series: pqtls_last_run_observations{check="client_fixture",environment="staging",result="hybrid",service="other-api"}
+    values: 50+0x40
+  - series: pqtls_last_run_timestamp_seconds{check="client_fixture",environment="staging",service="other-api"}
+    values: 2380+0x40
+  - series: pqtls_last_run_observations{check="deployed_endpoint",environment="staging",result="hybrid",service="uploads-api"}
+    values: 1+0x40
+  - series: pqtls_last_run_observations{check="deployed_endpoint",environment="staging",result="hybrid",service="other-api"}
+    values: 50+0x40
+  - series: pqtls_last_run_timestamp_seconds{check="deployed_endpoint",environment="staging",service="other-api"}
+    values: 2380+0x40
+  - series: pqtls_policy_drift_state{check="policy_drift",dimension="disk",environment="staging",result="match",service="uploads-api"}
+    values: 1+0x40
+  - series: pqtls_policy_drift_state{check="policy_drift",dimension="runtime",environment="staging",result="match",service="uploads-api"}
+    values: 1+0x40
+  - series: pqtls_live_requests_total{class="classical",environment="staging",service="uploads-api"}
+    values: 0+2x40
+  - series: pqtls_live_requests_total{class="hybrid",environment="staging",service="uploads-api"}
+    values: 0+8x40
+  - series: pqtls_live_log_source_up{environment="staging",service="uploads-api"}
+    values: 1+0x40
+  - series: up{environment="staging",job="pqtls-collector",service="uploads-api"}
+    values: 1+0x40
+  interval: 1m
+  promql_expr_test:
+  - eval_time: 40m
+    exp_samples:
+    - labels: '{}'
+      value: 2
+    expr: sum(pqtls_last_run_observations{service=~"uploads-api",environment=~"staging",service!="",environment!="",check="client_fixture"}
+      and on(service,environment,check,job,instance) ((pqtls_last_run_timestamp_seconds{service=~"uploads-api",environment=~"staging",service!="",environment!=""}
+      >= time() - 1800) and on(service,environment,check,job,instance) (pqtls_last_run_timestamp_seconds{service=~"uploads-api",environment=~"staging",service!="",environment!=""}
+      <= time())))
+  - eval_time: 40m
+    exp_samples:
+    - labels: '{}'
+      value: 1
+    expr: sum(pqtls_last_run_observations{service=~"uploads-api",environment=~"staging",service!="",environment!="",check="deployed_endpoint"}
+      and on(service,environment,check,job,instance) ((pqtls_last_run_timestamp_seconds{service=~"uploads-api",environment=~"staging",service!="",environment!=""}
+      >= time() - 1800) and on(service,environment,check,job,instance) (pqtls_last_run_timestamp_seconds{service=~"uploads-api",environment=~"staging",service!="",environment!=""}
+      <= time())))
+  - eval_time: 40m
+    exp_samples:
+    - labels: '{}'
+      value: 2
+    expr: sum((pqtls_policy_drift_state{service=~"uploads-api",environment=~"staging",service!="",environment!=""}
+      == 1) and on(service,environment,check,job,instance) ((pqtls_last_run_timestamp_seconds{service=~"uploads-api",environment=~"staging",service!="",environment!=""}
+      >= time() - 1800) and on(service,environment,check,job,instance) (pqtls_last_run_timestamp_seconds{service=~"uploads-api",environment=~"staging",service!="",environment!=""}
+      <= time())))
+  - eval_time: 40m
+    exp_samples:
+    - labels: '{}'
+      value: 3
+    expr: count((time() - pqtls_last_run_timestamp_seconds{service=~"uploads-api",environment=~"staging",service!="",environment!=""})
+      == 20)
+  - eval_time: 40m
+    exp_samples:
+    - labels: '{}'
+      value: 100
+    expr: sum(increase(pqtls_live_requests_total{service=~"uploads-api",environment=~"staging",service!="",environment!=""}[10m]))
+  - eval_time: 40m
+    exp_samples:
+    - labels: '{}'
+      value: 20
+    expr: sum((100 * sum without(class) (increase(pqtls_live_requests_total{service=~"uploads-api",environment=~"staging",service!="",environment!="",class="classical"}[10m]))
+      / sum without(class) (increase(pqtls_live_requests_total{service=~"uploads-api",environment=~"staging",service!="",environment!="",class=~"hybrid|classical"}[10m])))
+      and (sum without(class) (increase(pqtls_live_requests_total{service=~"uploads-api",environment=~"staging",service!="",environment!="",class=~"hybrid|classical"}[10m]))
+      > 0))
+  - eval_time: 40m
+    exp_samples:
+    - labels: '{}'
+      value: 1
+    expr: sum(pqtls_live_log_source_up{service=~"uploads-api",environment=~"staging",service!="",environment!=""})
+  - eval_time: 40m
+    exp_samples:
+    - labels: '{}'
+      value: 1
+    expr: sum(up{job="pqtls-collector",service=~"uploads-api",environment=~"staging",service!="",environment!=""})
+  - eval_time: 40m
+    exp_samples:
+    - labels: '{}'
+      value: 3
+    expr: sum((pqtls_expected_check{service=~"uploads-api",environment=~"staging",service!="",environment!=""}
+      == 1) unless on(service,environment,check) ((pqtls_last_run_timestamp_seconds{service=~"uploads-api",environment=~"staging",service!="",environment!=""}
+      >= time() - 1800) and on(service,environment,check,job,instance) (pqtls_last_run_timestamp_seconds{service=~"uploads-api",environment=~"staging",service!="",environment!=""}
+      <= time())))

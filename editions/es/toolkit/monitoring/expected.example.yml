@@ -1,0 +1,9 @@
+groups:
+  - name: pqtls-inventory
+    rules:
+      - record: pqtls_expected_check
+        expr: vector(1)
+        labels:
+          service: uploads-api
+          environment: staging
+          check: deployed_endpoint

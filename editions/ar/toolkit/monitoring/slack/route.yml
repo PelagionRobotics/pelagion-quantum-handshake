@@ -1,0 +1,9 @@
+# Merge this list item into route.routes before existing matching siblings.
+- receiver: pqtls-slack
+  matchers:
+    - 'alertname=~"^(PQTLS|PqTlsLive).+$"'
+  group_by: [alertname, service, environment, check, job, instance, dimension]
+  group_wait: 30s
+  group_interval: 5m
+  repeat_interval: 4h
+  continue: true

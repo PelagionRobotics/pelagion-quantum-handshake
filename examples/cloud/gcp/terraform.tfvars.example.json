@@ -1,0 +1,6 @@
+{
+  "project_id": "replace-with-staging-project",
+  "hostname": "edge-staging.example.org",
+  "bucket_name": "replace-with-a-globally-unique-empty-bucket",
+  "prefix": "pqtls-staging"
+}

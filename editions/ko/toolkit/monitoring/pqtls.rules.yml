@@ -1,0 +1,65 @@
+groups:
+  - name: pqtls
+    interval: 1m
+    rules:
+      - record: pqtls:recent_check
+        expr: |
+          max by (service, environment, check) (pqtls_last_run_timestamp_seconds)
+            > time() - 1800
+      - record: pqtls:verified_hybrid
+        expr: |
+          (max by (service, environment, check) (pqtls_last_run_observations{result="hybrid"}) > 0)
+            and on (service, environment, check)
+              (max by (service, environment, check) (pqtls_last_run_observations{result="classical"}) == 0)
+            and on (service, environment, check)
+              (max by (service, environment, check) (pqtls_last_run_observations{result="inconclusive"}) == 0)
+            and on (service, environment, check) pqtls:recent_check
+      - alert: PQTLSHybridRegression
+        expr: |
+          (max by (service, environment, check) (pqtls_last_run_observations{result="classical"}) > 0)
+            and on (service, environment, check) pqtls:recent_check
+            and on (service, environment, check) max_over_time(pqtls:verified_hybrid[24h] offset 1m)
+        labels:
+          severity: high
+        annotations:
+          summary: 'Previously verified hybrid, now seeing classical for {{ $labels.service }}'
+      - alert: PQTLSClassicalObserved
+        expr: |
+          (max by (service, environment, check) (pqtls_last_run_observations{result="classical"}) > 0)
+            and on (service, environment, check) pqtls:recent_check
+            unless on (service, environment, check) max_over_time(pqtls:verified_hybrid[24h] offset 1m)
+        labels:
+          severity: warning
+        annotations:
+          summary: 'Classical key exchange observed for {{ $labels.service }} ({{ $labels.check }})'
+      - alert: PQTLSCheckInconclusive
+        expr: |
+          (max by (service, environment, check) (pqtls_last_run_observations{result="inconclusive"}) > 0)
+            and on (service, environment, check) pqtls:recent_check
+        labels:
+          severity: warning
+        annotations:
+          summary: 'Check the probe or test evidence for {{ $labels.service }}'
+      - alert: PQTLSCheckMissing
+        expr: |
+          (pqtls_expected_check == 1)
+            unless on (service, environment, check) pqtls:recent_check
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: 'No fresh TLS measurement for {{ $labels.service }} ({{ $labels.check }})'
+      - alert: PQTLSPolicyDrift
+        expr: |
+          (pqtls_policy_drift_state{result="drift"} == 1)
+            and on (service, environment, check) pqtls:recent_check
+        labels: {severity: high}
+        annotations:
+          summary: 'Approved TLS policy differs on {{ $labels.dimension }} for {{ $labels.service }}'
+      - alert: PQTLSPolicyDriftInconclusive
+        expr: |
+          (pqtls_policy_drift_state{result="inconclusive"} == 1)
+            and on (service, environment, check) pqtls:recent_check
+        labels: {severity: warning}
+        annotations:
+          summary: 'TLS policy drift check lacks {{ $labels.dimension }} evidence for {{ $labels.service }}'

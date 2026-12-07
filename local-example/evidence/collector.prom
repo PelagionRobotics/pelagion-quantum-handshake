@@ -1,0 +1,12 @@
+# HELP pqtls_live_requests_total HTTPS access-log requests by negotiated key exchange class.
+# TYPE pqtls_live_requests_total counter
+pqtls_live_requests_total{class="hybrid"} 2
+pqtls_live_requests_total{class="classical"} 1
+pqtls_live_requests_total{class="missing"} 0
+pqtls_live_requests_total{class="unknown"} 0
+# HELP pqtls_live_invalid_records_total Invalid or oversized completed log records.
+# TYPE pqtls_live_invalid_records_total counter
+pqtls_live_invalid_records_total 0
+# HELP pqtls_live_log_source_up Last file poll could read the configured source.
+# TYPE pqtls_live_log_source_up gauge
+pqtls_live_log_source_up 1

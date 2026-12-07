@@ -1,0 +1,11 @@
+# HELP pqtls_last_run_observations Number of observations per outcome in the latest run.
+# TYPE pqtls_last_run_observations gauge
+pqtls_last_run_observations{service="uploads-api",environment="staging",check="deployed_endpoint",result="hybrid"} 1
+pqtls_last_run_observations{service="uploads-api",environment="staging",check="deployed_endpoint",result="classical"} 0
+pqtls_last_run_observations{service="uploads-api",environment="staging",check="deployed_endpoint",result="inconclusive"} 0
+# HELP pqtls_last_run_timestamp_seconds Unix time at completion of the latest run.
+# TYPE pqtls_last_run_timestamp_seconds gauge
+pqtls_last_run_timestamp_seconds{service="uploads-api",environment="staging",check="deployed_endpoint"} 1796355671.041028
+# HELP pqtls_last_run_duration_seconds Elapsed time of the endpoint probe or pytest session.
+# TYPE pqtls_last_run_duration_seconds gauge
+pqtls_last_run_duration_seconds{service="uploads-api",environment="staging",check="deployed_endpoint"} 0.007314

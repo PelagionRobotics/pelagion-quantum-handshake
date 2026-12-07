@@ -1,0 +1,209 @@
+# HTML documentation site for PQ-TLS.
+# Build: see "Browse the documentation as HTML" in docs/README.md.
+
+site_name: PQ-TLS
+site_description: Verify your migration to hybrid post-quantum TLS, from source code to live traffic.
+# Shown in each page's author meta tag, the footer and the landing page.
+site_author: Hirad Emamialagha
+# Published by .github/workflows/docs-site.yml once the repository is public.
+site_url: https://pelagionrobotics.github.io/pelagion-quantum-handshake/
+copyright: Created and maintained by Hirad Emamialagha. PQ-TLS is MIT-licensed. Archived editions and dependency notices keep their own terms.
+
+# docs/mkdocs/hooks.py widens docs_dir to the repository root after MkDocs
+# validates the config, so every Markdown file in the repository is built.
+docs_dir: docs
+site_dir: site
+use_directory_urls: false
+hooks:
+  - docs/mkdocs/hooks.py
+
+# Paths are relative to the repository root. MkDocs already skips dotfiles,
+# so .agents/ and .github/ are re-included because the guides link to them.
+exclude_docs: |
+  /site/
+  /CLAUDE.md
+  /docs/mkdocs/*.py
+  /docs/mkdocs/overrides/
+  __pycache__/
+  !/.agents/
+  !/.github/
+
+theme:
+  name: material
+  custom_dir: docs/mkdocs/overrides
+  language: en
+  logo: docs/assets/pqtls-mark.svg
+  favicon: docs/assets/pqtls-mark.svg
+  # System fonts: the pages load nothing from Google Fonts.
+  font: false
+  # Light by default. Readers who prefer dark can switch, and the choice is
+  # remembered in their browser.
+  palette:
+    - scheme: default
+      primary: white
+      accent: custom
+      toggle:
+        icon: material/weather-night
+        name: Switch to dark mode
+    - scheme: slate
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/weather-sunny
+        name: Switch to light mode
+  # Top tabs for the main sections, breadcrumbs, and collapsible groups in
+  # the sidebar (no navigation.sections), so each page shows little at once.
+  features:
+    - navigation.tabs
+    - navigation.path
+    - navigation.tracking
+    - navigation.top
+    - navigation.footer
+    - search.suggest
+    - search.highlight
+    - search.share
+    - toc.follow
+    - content.code.copy
+
+extra:
+  # A plain footer link. repo_url would make every page query the GitHub API.
+  social:
+    - icon: fontawesome/brands/github
+      link: https://github.com/PelagionRobotics/pelagion-quantum-handshake
+      name: Source repository on GitHub
+  # Archived field guide editions, for the header language picker and the
+  # flag tiles. Flags only decorate: the language name carries the meaning.
+  # English uses the United Kingdom flag and Arabic the United Arab Emirates
+  # flag; change docs/assets/flags/<code>.svg to use another.
+  editions:
+    - {code: en, native: English, english: English}
+    - {code: ar, native: "العربية", english: Arabic, dir: rtl}
+    - {code: de, native: Deutsch, english: German}
+    - {code: es, native: Español, english: Spanish}
+    - {code: fr, native: Français, english: French}
+    - {code: hi, native: "हिन्दी", english: Hindi}
+    - {code: ja, native: "日本語", english: Japanese}
+    - {code: ko, native: "한국어", english: Korean}
+    - {code: nl, native: Nederlands, english: Dutch}
+    - {code: pt-BR, native: Português do Brasil, english: Portuguese (Brazil)}
+    - {code: ru, native: "Русский", english: Russian}
+    - {code: uk, native: "Українська", english: Ukrainian}
+    - {code: zh-Hans, native: "简体中文", english: Chinese (Simplified)}
+
+extra_css:
+  - docs/assets/site.css
+
+# Language picker behavior and the Quick help assistant. No network requests.
+extra_javascript:
+  - docs/assets/site.js
+
+plugins:
+  - search
+  # The privacy plugin stores the external scripts Material references in the
+  # built site, so pages make no requests to other hosts. Together with the
+  # offline plugin, search and navigation work when the folder is opened from
+  # disk. Fetched files are cached in .cache/, which Git ignores.
+  - privacy:
+      # No page has a Mermaid diagram, so the 3.5 MB library stays out.
+      assets_exclude:
+        - unpkg.com/mermaid@*
+  - offline
+
+markdown_extensions:
+  - toc:
+      permalink: true
+      # GitHub-style heading anchors, so existing #links keep working.
+      slugify: !!python/object/apply:pymdownx.slugs.slugify
+        kwds:
+          case: lower
+  - tables
+  # Numbered steps split by code blocks keep their numbers, as on GitHub.
+  - sane_lists
+  - admonition
+  - attr_list
+  - md_in_html
+  - pymdownx.highlight:
+      anchor_linenums: false
+  - pymdownx.inlinehilite
+  - pymdownx.superfences
+  - pymdownx.magiclink
+  # Material icons as inline SVG, used by the landing page cards.
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
+  - pymdownx.tasklist:
+      custom_checkbox: true
+
+validation:
+  nav:
+    omitted_files: info
+    not_found: warn
+  links:
+    not_found: warn
+    anchors: warn
+    absolute_links: info
+    unrecognized_links: warn
+
+# Pages outside the navigation stay reachable through their links.
+not_in_nav: |
+  /**
+
+# Navigation follows the reader's journey: start, learn, use, verify,
+# contribute. Labels say what a page helps you do.
+nav:
+  - Home: docs/mkdocs/index.md
+  - Start:
+      - What PQ-TLS is: README.md
+      - Your first scan: docs/first-run.md
+      - All guides: docs/README.md
+  - Learn:
+      - Why it works this way: docs/philosophy.md
+      - How data flows: docs/architecture.md
+      - What results prove: LIMITATIONS.md
+      - Roadmap: ROADMAP.md
+      - Accessibility: ACCESSIBILITY.md
+      - Repository map: docs/repository.md
+  - Guides:
+      - Scan your source code:
+          - Discovery and combined checks: pytest-pqtls/discovery/README.md
+          - Cluster inventory: pytest-pqtls/discovery/cluster-inventory.md
+          - Packet capture evidence: pytest-pqtls/discovery/PCAP.md
+          - Local MCP tools: pytest-pqtls/discovery/MCP.md
+          - ACVP known-answer controls: pytest-pqtls/discovery/conformance.md
+      - Test your application client: pytest-pqtls/README.md
+      - Probe an endpoint: pytest-pqtls/monitoring/README.md
+      - Configure NGINX: pytest-pqtls/nginx/README.md
+      - Detect policy drift: pytest-pqtls/nginx/DRIFT.md
+      - Count live traffic: pytest-pqtls/collector/README.md
+      - Run checks on events: pytest-pqtls/execution/README.md
+      - Add checks to CI: pytest-pqtls/ci/README.md
+      - Dashboards and reports: pytest-pqtls/visibility/README.md
+      - Slack alerts: pytest-pqtls/monitoring/slack/README.md
+      - SSH evidence: pytest-pqtls/protocols/README.md
+      - Cloud examples (archive):
+          - Overview: examples/cloud/README.md
+          - AWS: examples/cloud/aws/README.md
+          - Google Cloud: examples/cloud/gcp/README.md
+          - Azure: examples/cloud/azure/README.md
+          - Archived verification: examples/cloud/VERIFICATION.md
+  - Evidence:
+      - 0.10.0 test evidence: docs/milestones/m02f2dc0b/test-evidence.md
+      - 0.10.0 release inventory: docs/milestones/m02f2dc0b/release-inventory.md
+      - 0.10.0 plan and log: docs/milestones/m02f2dc0b/todo.md
+      - Earlier releases:
+          - 0.9.1 release checks: verification/0.9.1.md
+          - 0.9.0 discovery verification: verification/discovery.md
+          - Earlier integration evidence: verification/verification.md
+          - Source audit: verification/source-audit.md
+          - Editorial review: verification/final-editorial.md
+          - Supervisor review: verification/final-supervisor.md
+  - Contribute:
+      - How to contribute: CONTRIBUTING.md
+      - Coding-agent workflows: AGENTS.md
+      - Runtime requirements: pytest-pqtls/TESTING.md
+      - Capability requirements: docs/capability-requirements.md
+      - Development queue: docs/development-queue.md
+      - Test debt backlog: docs/test-debt-backlog.md
+      - Local setup record: docs/local-setup.md
+      - 0.9.1 onboarding handoff: docs/agent-handoff.md
+  - Languages: editions/README.md

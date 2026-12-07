@@ -1,0 +1,1 @@
+{"status": "match", "disk": {"status": "match", "reason": "baseline_matches"}, "runtime": {"status": "match", "peer": "127.0.0.1", "probes": {"hybrid_capable": {"outcome": "accepted", "group": "X25519MLKEM768", "version": "TLSv1.3", "status": "match"}, "classical_only": {"outcome": "accepted", "group": "x25519", "version": "TLSv1.3", "status": "match"}}}}

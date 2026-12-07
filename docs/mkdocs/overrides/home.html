@@ -1,0 +1,48 @@
+{#- Landing page layout: a full-width introduction above the page content.
+    docs/mkdocs/index.md selects it with "template: home.html". -#}
+{% extends "main.html" %}
+
+{% block tabs %}
+  {{ super() }}
+  <section class="pq-hero" aria-labelledby="pq-hero-title">
+    <div class="md-grid pq-hero__inner">
+      <div class="pq-hero__copy">
+        <p class="pq-hero__eyebrow">Hybrid TLS verification</p>
+        <h1 id="pq-hero-title">Verify your migration to hybrid <span class="pq-nowrap">post-quantum</span> TLS</h1>
+        <p class="pq-hero__lead">
+          Find the connections your code depends on, check what your endpoints
+          negotiate, and count what clients actually use, with evidence you can
+          show a reviewer.
+        </p>
+        <div class="pq-hero__actions">
+          <a href="#try-it-on-the-example-service" class="pq-btn pq-btn--primary">Try the example scan</a>
+          <a href="{{ 'docs/index.html' | url }}" class="pq-btn">Browse all guides</a>
+        </div>
+        {% if config.extra.editions %}
+          <p class="pq-hero__langs">
+            <span class="pq-hero__flags" aria-hidden="true">
+              {%- for e in config.extra.editions -%}
+                <img class="pq-flag" src="{{ ('docs/assets/flags/' ~ e.code ~ '.svg') | url }}" alt="" width="20" height="15">
+              {%- endfor -%}
+            </span>
+            <a href="#read-it-in-your-language">Read the field guide in {{ config.extra.editions | length }} languages</a>
+          </p>
+        {% endif %}
+        <ul class="pq-hero__facts" aria-label="Release facts">
+          <li>Version {{ config.extra.pqtls_version }}</li>
+          {% if config.extra.pqtls_python %}<li>{{ config.extra.pqtls_python }}</li>{% endif %}
+          <li>X25519MLKEM768</li>
+          <li>MIT license</li>
+          {% if config.site_author %}<li>By {{ config.site_author }}</li>{% endif %}
+        </ul>
+      </div>
+      <img class="pq-hero__art" src="{{ 'docs/assets/hero-waves.svg' | url }}" alt="" width="560" height="320">
+    </div>
+  </section>
+{% endblock %}
+
+{#- The introduction holds the page heading, so render the content without the
+    heading that Material would otherwise add. -#}
+{% block content %}
+  {{ page.content }}
+{% endblock %}

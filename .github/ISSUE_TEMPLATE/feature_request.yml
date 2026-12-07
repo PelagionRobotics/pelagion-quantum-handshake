@@ -1,0 +1,23 @@
+name: Feature or coverage request
+description: Ask PQ-TLS to answer a new question or cover another framework, client or server.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: question
+    attributes:
+      label: What do you need to know?
+      description: The question a result should answer, for example "Which of our gRPC clients negotiate hybrid key exchange?"
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Where would it be observed?
+      description: Source code, one TLS connection, a terminator's logs or something else. Name the framework, HTTP client or server if relevant.
+    validations:
+      required: true
+  - type: textarea
+    id: today
+    attributes:
+      label: What do you do today?
+      description: Optional. Your current workaround or the tool you use instead.

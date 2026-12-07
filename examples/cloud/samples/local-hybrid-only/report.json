@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "profile": "existing",
+  "origin": "https://localhost:36881",
+  "peer_ip": "127.0.0.1",
+  "provenance": "Local loopback demonstration",
+  "scope": "Client to the selected TLS termination point",
+  "server_identity_on_success": "Certificate chain and hostname verified",
+  "started_utc": "2026-12-04T04:13:08.953+00:00",
+  "completed_utc": "2026-12-04T04:13:08.959+00:00",
+  "expectation": "hybrid-only",
+  "verdict": "match",
+  "exit_code": 0,
+  "offers": [
+    {
+      "offer": "mixed",
+      "offered_groups": "X25519MLKEM768:X25519:P-256:P-384",
+      "started_utc": "2026-12-04T04:13:08.953+00:00",
+      "completed_utc": "2026-12-04T04:13:08.956+00:00",
+      "outcome": "accepted",
+      "group": "X25519MLKEM768",
+      "version": "TLSv1.3"
+    },
+    {
+      "offer": "hybrid_only",
+      "offered_groups": "X25519MLKEM768",
+      "started_utc": "2026-12-04T04:13:08.956+00:00",
+      "completed_utc": "2026-12-04T04:13:08.959+00:00",
+      "outcome": "accepted",
+      "group": "X25519MLKEM768",
+      "version": "TLSv1.3"
+    },
+    {
+      "offer": "classical_only",
+      "offered_groups": "X25519:P-256:P-384",
+      "started_utc": "2026-12-04T04:13:08.959+00:00",
+      "completed_utc": "2026-12-04T04:13:08.959+00:00",
+      "outcome": "rejected",
+      "reason": "SSLV3_ALERT_HANDSHAKE_FAILURE"
+    }
+  ],
+  "provider_log_evidence": "Not collected by this probe"
+}

@@ -1,0 +1,11 @@
+# HELP pqtls_policy_drift_state Latest approved-policy check by dimension and outcome.
+# TYPE pqtls_policy_drift_state gauge
+pqtls_policy_drift_state{service="uploads-api",environment="staging",check="policy_drift",dimension="disk",result="match"} 1
+pqtls_policy_drift_state{service="uploads-api",environment="staging",check="policy_drift",dimension="disk",result="drift"} 0
+pqtls_policy_drift_state{service="uploads-api",environment="staging",check="policy_drift",dimension="disk",result="inconclusive"} 0
+pqtls_policy_drift_state{service="uploads-api",environment="staging",check="policy_drift",dimension="runtime",result="match"} 1
+pqtls_policy_drift_state{service="uploads-api",environment="staging",check="policy_drift",dimension="runtime",result="drift"} 0
+pqtls_policy_drift_state{service="uploads-api",environment="staging",check="policy_drift",dimension="runtime",result="inconclusive"} 0
+# HELP pqtls_last_run_timestamp_seconds Unix time at completion of the latest run.
+# TYPE pqtls_last_run_timestamp_seconds gauge
+pqtls_last_run_timestamp_seconds{service="uploads-api",environment="staging",check="policy_drift"} 1796355671.181782

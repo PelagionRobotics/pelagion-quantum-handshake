@@ -1,0 +1,61 @@
+name: PQ-TLS offline PR check
+description: Compare offline discovery findings without running candidate code
+inputs:
+  python:
+    description: Absolute path to trusted Python with the reviewed PQ-TLS build installed
+    required: true
+  baseline-root:
+    description: Absolute path to the inert trusted baseline checkout
+    required: true
+  candidate-root:
+    description: Absolute path to the inert candidate checkout
+    required: true
+  output-dir:
+    description: Existing trusted directory outside both checkouts for a fresh SARIF artifact
+    required: true
+outputs:
+  sarif_path:
+    description: Local candidate SARIF path, empty if no artifact could be recovered
+    value: ${{ steps.compare.outputs.sarif_path }}
+  verdict:
+    description: "0: complete/no new gated findings; 1: new gated findings; 2: incomplete"
+    value: ${{ steps.compare.outputs.verdict }}
+runs:
+  using: composite
+  steps:
+    - id: compare
+      shell: bash
+      env:
+        PQTLS_GATE_PYTHON: ${{ inputs.python }}
+        PQTLS_GATE_BASELINE: ${{ inputs.baseline-root }}
+        PQTLS_GATE_CANDIDATE: ${{ inputs.candidate-root }}
+        PQTLS_GATE_OUTPUT: ${{ inputs.output-dir }}
+      run: |
+        code=2
+        # The runner gives each step a fresh output file. Never accept old records.
+        if [[ -f "$GITHUB_OUTPUT" && ! -s "$GITHUB_OUTPUT" && "$PQTLS_GATE_PYTHON" == /* ]] &&
+            cd -- "$RUNNER_TEMP"; then
+          status=0
+          "$PQTLS_GATE_PYTHON" -I -m pytest_pqtls.pr_gate \
+            --baseline-root="$PQTLS_GATE_BASELINE" --candidate-root="$PQTLS_GATE_CANDIDATE" \
+            --output-dir="$PQTLS_GATE_OUTPUT" --github-output="$GITHUB_OUTPUT" || status=$?
+          if [[ "$status" == 0 || "$status" == 1 ]]; then
+            artifact=
+            while IFS= read -r record; do
+              case "$record" in sarif_path=*) artifact=${record#sarif_path=} ;; esac
+            done < "$GITHUB_OUTPUT"
+            if [[ "$artifact" == /* && -f "$artifact" && -s "$artifact" ]] &&
+                grep -Fxq -- "producer_completed=$status:$artifact" "$GITHUB_OUTPUT"; then
+              code=$status
+            fi
+          fi
+        else
+          printf 'sarif_path=\n' >> "$GITHUB_OUTPUT"
+        fi
+        printf 'verdict=%s\n' "$code" >> "$GITHUB_OUTPUT"
+    - name: Apply verdict after recording outputs
+      shell: bash
+      env:
+        PQTLS_GATE_VERDICT: ${{ steps.compare.outputs.verdict }}
+      run: |
+        case "$PQTLS_GATE_VERDICT" in 0|1|2) exit "$PQTLS_GATE_VERDICT" ;; *) exit 2 ;; esac

@@ -1,0 +1,439 @@
+{
+  "schema_version": 1,
+  "task": "m02f2dc0b-P1-T24",
+  "candidate": {
+    "source_revision": "a2180efcae2a7c6df5e69be36ff7a877975bee714ebd3b9065b367915a62e51f",
+    "milestone_base_revision": "7fcfaac8d892a69e002c60ef17e21938bff0a29bde5f71f413140ad655a1e828",
+    "source_path": "pytest-pqtls/pyproject.toml",
+    "name": "pytest-pqtls",
+    "version": "0.9.1",
+    "license": "MIT",
+    "requires_python": ">=3.10",
+    "runtime_roots": ["pytest>=8", "trustme>=1.2,<2"],
+    "test_extra": ["httpx>=0.27,<1", "pytest-xdist>=3,<4"],
+    "pytest11": {"pqtls": "pytest_pqtls.plugin"}
+  },
+  "scope": {
+    "evidence_kind": "installed_runtime_graph_and_dependency_wheel_inspection",
+    "boundary": "Candidate source metadata, two RC editable core observations, separately inspected dependency archives and one Windows 3.10 scratch diagnostic install. RC installed license statuses reflect the default terms alone; matching an installed license file does not establish wheel identity or apply an exception. Test/build-only dependencies go to m02f2dc0b-P1-T25.",
+    "editable_metadata_boundary": "The original editable pip metadata still lists the archived reports extra from kickoff; neither current source nor the diagnostic wheel declares it. This audit changes no dependency metadata.",
+    "hash_boundary": "Installed license-file digests are not wheel or package digests. Base-executable digests identify only the observed interpreter binaries, not distribution archives or linked libraries. The standalone OpenSSL digests describe a separate scratch verification operand.",
+    "release_wheel_lock": "not produced",
+    "candidate_wheel_build_gate": "m02f2dc0b-P2-T02",
+    "release_candidate_wheel_digest": "not verified",
+    "release_candidate_wheel_and_payload": "not verified",
+    "release_isolated_installed_closure": "not verified",
+    "supported_policy_graph": "not verified",
+    "release_interpreter_support": "not established; review the intended release interpreter separately before any support claim",
+    "linked_binary_artifacts": "The exact CPython-linked OpenSSL and cryptography backend binaries and their licenses are unverified.",
+    "release_closure_gate": "m02f2dc0b-P2-T06",
+    "publication": "separate owner approval required"
+  },
+  "policy": {
+    "allowed_terms": ["MIT", "Apache-2.0"],
+    "status": "no_p1_license_blockers_in_audited_dependency_projections",
+    "replacement_review": "No verified compatible all-policy replacement was identified.",
+    "validation_host_boundary": "The host ruling does not exempt bundled runtimes, other host tools or PQ-TLS dependencies from the exact MIT-or-Apache-2.0 default.",
+    "owner_decisions": {
+      "cpython_host": {
+        "status": "approved",
+        "date": "2026-12-05",
+        "ruling": "externally_supplied_validation_hosts_only",
+        "approved_installations": {
+          "linux_wsl2": "cpython==3.15.0rc2",
+          "windows_offline": "cpython==3.15.0rc3"
+        },
+        "identity_receipt": "owner_approved_hosts"
+      },
+      "exact_package_exceptions": {
+        "status": "approved",
+        "date": "2026-12-05",
+        "ruling": "exact_versions_terms_and_reviewed_wheel_profiles_only",
+        "decision_log": "docs/milestones/m02f2dc0b/todo.md#decisions",
+        "packages": {
+          "pygments==2.21.0": "BSD-2-Clause",
+          "idna==3.21": "BSD-3-Clause",
+          "cffi==2.1.1": "MIT-0",
+          "pycparser==3.12": "BSD-3-Clause",
+          "colorama==0.4.6": "BSD-3-Clause"
+        }
+      },
+      "exact_cp310_core_exceptions": {
+        "status": "approved",
+        "ruling": "python_3_10_core_only_exact_wheels_and_complete_notices",
+        "profiles": ["cp310_linux_compatible", "cp310_windows_compatible"],
+        "clean_install_required": true,
+        "packages": {
+          "pycparser==3.11": "BSD-3-Clause",
+          "typing-extensions==4.16.0": "PSF-2.0",
+          "exceptiongroup==1.3.2": "MIT AND PSF-2.0"
+        }
+      },
+      "cp310_scratch_validation": {
+        "status": "approved",
+        "ruling": "scratch_validation_only_not_bundling_or_release_approval",
+        "windows_host": "cpython==3.10.18",
+        "build_backend": "setuptools==84.2.1"
+      }
+    }
+  },
+  "evidence": {
+    "scoped_graph": ".temp/m02f2dc0b/test-evidence/m02f2dc0b-P1-T24-runtime-graph.txt",
+    "linux_installed_licenses": ".temp/m02f2dc0b/test-evidence/m02f2dc0b-P1-T24-linux-license-files.txt",
+    "windows_installed_licenses": ".temp/m02f2dc0b/test-evidence/m02f2dc0b-P1-T24-windows-license-files.txt",
+    "cpython_psf_exact_text": ".temp/m02f2dc0b/test-evidence/m02f2dc0b-P1-T24-psf-exact-text.txt",
+    "owner_approved_hosts": ".temp/m02f2dc0b/test-evidence/m02f2dc0b-P1-T24-owner-approved-hosts.txt",
+    "section_4_provenance_log": "docs/milestones/m02f2dc0b/todo.md#progress",
+    "raw_receipt_provenance_only": {
+      "linux_wsl2": ".temp/m02f2dc0b/test-evidence/core-dependency-inputs.json",
+      "windows_offline": ".temp/m02f2dc0b/test-evidence/core-dependency-inputs-windows-baseline.json"
+    }
+  },
+  "profiles": {
+    "linux_wsl2": {
+      "platform": "Linux/WSL2",
+      "architecture": "x86_64",
+      "lane": "Group-aware TLS validation lane; the installed observation is separate from the archive inspection.",
+      "observation": "Prepared editable environment; not an installation of a built candidate wheel.",
+      "marker_environment": {
+        "sys_platform": "linux",
+        "platform_python_implementation": "CPython",
+        "implementation_name": "cpython",
+        "python_version": "3.15",
+        "python_full_version": "3.15.0rc2"
+      },
+      "license_receipt": "linux_installed_licenses",
+      "cpython": {
+        "id": "cpython==3.15.0rc2",
+        "base_executable": {
+          "file": "python3.15",
+          "sha256": "64443a4c92573ae2783a6e1a56faad9d2d7cb4675f62bd0fbef1cf33e1b819f9"
+        },
+        "provenance": {
+          "source": "Section 4 uv install on the canonical Linux/WSL2 validation host",
+          "platform": "Linux 6.6.87.2-microsoft-standard-WSL2 x86_64",
+          "install_command": "uv python install --no-bin --no-config --no-progress --color never 3.15.0rc2",
+          "section_4_entries": ["Section 4: WSL2 interpreter", "Section 4: editable install and provenance"]
+        },
+        "terms_present": ["PSF-2.0"],
+        "license_file": "lib/python3.15/LICENSE.txt",
+        "size_bytes": 13804,
+        "sha256": "b0e25a78cffb43f4d92de8b61ccfa1f1f98ecbc22330b54b5251e7b6ba010231",
+        "license_heading": "PYTHON SOFTWARE FOUNDATION LICENSE VERSION 2",
+        "license_heading_receipt": "cpython_psf_exact_text",
+        "upstream_license_reference": "https://docs.python.org/3.15/license.html#python-software-foundation-license-version-2",
+        "status": "approved_external_validation_host_only"
+      },
+      "linked_openssl": {
+        "observation": "CPython ssl.OPENSSL_VERSION",
+        "reported_version": "OpenSSL 3.5.9 29 Sep 2026",
+        "artifact_status": "unverified_version_only"
+      },
+      "status": "dependency_wheels_reviewed_only",
+      "dependency_wheel_license_blockers": []
+    },
+    "windows_offline": {
+      "platform": "Native Windows",
+      "architecture": "AMD64",
+      "lane": "Offline scan, tooling and package checks only; no Windows TLS negotiation claim.",
+      "observation": "Original editable baseline with unchanged runtime roots; not a candidate-wheel install.",
+      "marker_environment": {
+        "sys_platform": "win32",
+        "platform_python_implementation": "CPython",
+        "implementation_name": "cpython",
+        "python_version": "3.15",
+        "python_full_version": "3.15.0rc3"
+      },
+      "license_receipt": "windows_installed_licenses",
+      "cpython": {
+        "id": "cpython==3.15.0rc3",
+        "base_executable": {
+          "file": "python.exe",
+          "sha256": "d112e690fc5866636ceb9a8e0f080dfeb2a55ee38ba6c23581c87a4e698f72a3"
+        },
+        "provenance": {
+          "source": "Existing uv-managed CPython base used by the original Windows offline venv",
+          "section_4_entries": ["Section 4: serialized Windows offline control"],
+          "runtime_receipt": ".temp/m02f2dc0b/test-evidence/section-4-windows-runtime.txt"
+        },
+        "terms_present": ["PSF-2.0"],
+        "license_file": "LICENSE.txt",
+        "size_bytes": 23601,
+        "sha256": "e745807dbaab26bb1050dc9d12e655ca8d946c38d6cb59a593c2d9557830250c",
+        "license_heading": "PYTHON SOFTWARE FOUNDATION LICENSE VERSION 2",
+        "license_heading_receipt": "cpython_psf_exact_text",
+        "upstream_license_reference": "https://docs.python.org/3.15/license.html#python-software-foundation-license-version-2",
+        "status": "approved_external_validation_host_only"
+      },
+      "linked_openssl": {
+        "observation": "CPython ssl.OPENSSL_VERSION",
+        "reported_version": "OpenSSL 3.5.9 29 Sep 2026",
+        "artifact_status": "unverified_version_only"
+      },
+      "status": "dependency_wheels_reviewed_only",
+      "dependency_wheel_license_blockers": []
+    }
+  },
+  "installed_edges": [
+    {"from": "pytest-pqtls", "requirement": "pytest>=8", "marker": null, "resolved": "pytest==9.2.0"},
+    {"from": "pytest-pqtls", "requirement": "trustme<2,>=1.2", "marker": null, "resolved": "trustme==1.2.1"},
+    {"from": "pytest", "requirement": "iniconfig>=2", "marker": null, "resolved": "iniconfig==2.3.1"},
+    {"from": "pytest", "requirement": "packaging>=24", "marker": null, "resolved": "packaging==26.4"},
+    {"from": "pytest", "requirement": "pluggy<2,>=1.6", "marker": null, "resolved": "pluggy==1.7.0"},
+    {"from": "pytest", "requirement": "pygments>=2.15", "marker": null, "resolved": "pygments==2.21.0"},
+    {"from": "pytest", "requirement": "colorama>=0.4", "marker": "sys_platform == \"win32\"", "resolved": "colorama==0.4.6"},
+    {"from": "trustme", "requirement": "cryptography>=3.1", "marker": null, "resolved": "cryptography==51.0.1"},
+    {"from": "trustme", "requirement": "idna>=2.0", "marker": null, "resolved": "idna==3.21"},
+    {
+      "from": "cryptography", "requirement": "cffi>=2.0.0",
+      "marker": "platform_python_implementation != \"PyPy\"", "resolved": "cffi==2.1.1"
+    },
+    {"from": "cffi", "requirement": "pycparser", "marker": "implementation_name != \"PyPy\"", "resolved": "pycparser==3.12"}
+  ],
+  "dependency_wheel_audit": {
+    "provenance": "PyPI release JSON records and files.pythonhosted.org download URLs are recorded per wheel in the hash-pinned inspections. The receipts retain archive metadata, notice and native-member hashes; raw wheels and notice/asset bytes are retained only in ignored scratch. No vendoring or payload change is authorized.",
+    "exception_scope": "Approvals apply only to the matching selected terms, pinned filename and digest, and listed wheel profile. The 3.10 profiles reuse the applicable five-version approvals, including the separately inspected CFFI variants, plus three exact 3.10 core approvals with complete notices. Native-member hashes do not establish embedded library provenance or license compliance.",
+    "receipts": {
+      "cp315": {
+        "path": ".temp/m02f2dc0b/artifacts/t24-wheels.Bvjscg/wheel-inspection.json",
+        "sha256": "4b17fbf116bbaf7ae022965d2e77831ab33309f3f05d4918a80d22e3d955c064"
+      },
+      "cp310": {
+        "path": ".temp/m02f2dc0b/artifacts/t24-wheels.Bvjscg/wheel-inspection-cp310-validated.json",
+        "sha256": "3328cf5abe5f3241f1a613a203084fd488da5afd14713b32a2bb12fcc5f68355"
+      },
+      "cp310_original_export": {
+        "path": ".temp/m02f2dc0b/artifacts/t24-wheels.Bvjscg/wheel-inspection-cp310.json",
+        "sha256": "3b518c30baa33a67ac224770606b620ef004248bdeca657cf20d02453b57a4e7",
+        "status": "retained_for_provenance_only",
+        "normalization": "The original had a trailing literal escaped newline. The normalized copy validated successfully without changing any rows."
+      }
+    },
+    "wheel_groups": {
+      "common": {
+        "idna==3.21": {"filename": "idna-3.21-py3-none-any.whl", "sha256": "387ab0bbea1ee7a196ea5b24eb007bad0242cc3127fe96713939942bc9e720d7"},
+        "iniconfig==2.3.1": {"filename": "iniconfig-2.3.1-py3-none-any.whl", "sha256": "9121e2c1fdb355232495be3194c8dfe87ccc2d5dee45947b78e68f499790d7a7"},
+        "packaging==26.4": {"filename": "packaging-26.4-py3-none-any.whl", "sha256": "81383611a09c1bc0b08b76e0fd5829d7c6824c65b27a6aee339da133f4233ea2"},
+        "pluggy==1.7.0": {"filename": "pluggy-1.7.0-py3-none-any.whl", "sha256": "7dd7b0d8832ba3cb632c306926ded123429211b83641b35dc5c41ad2d34f9bec"},
+        "pygments==2.21.0": {"filename": "pygments-2.21.0-py3-none-any.whl", "sha256": "2363c69b61c4a97c838da3b130dcd6468f4848992b21a82f2a63ec34377137d9"},
+        "pytest==9.2.0": {"filename": "pytest-9.2.0-py3-none-any.whl", "sha256": "07acdcf88ec174f907dc01af70bf52d49b014bbab03faeeade31c96b18c2e588"},
+        "trustme==1.2.1": {"filename": "trustme-1.2.1-py3-none-any.whl", "sha256": "d768e5fc57c86dfc5ec9365102e9b092541cd6954b35d8c1eea01a84f35a762a"}
+      },
+      "windows": {
+        "colorama==0.4.6": {"filename": "colorama-0.4.6-py2.py3-none-any.whl", "sha256": "4f1d9991f5acc0ca119f9d443620b77f9d6b33703e51011c16baf57afb285fc6"}
+      },
+      "cp315": {
+        "pycparser==3.12": {"filename": "pycparser-3.12-py3-none-any.whl", "sha256": "a076f3f489b39b43ed13563a1dafe42447445bec2e294154ec5c57fcdda4c85e"}
+      },
+      "cp310": {
+        "exceptiongroup==1.3.2": {"filename": "exceptiongroup-1.3.2-py3-none-any.whl", "sha256": "41c6a70dfec22050d3d8b43386b059a4dc0bca3f3d40a40971cb206fff1785af"},
+        "pycparser==3.11": {"filename": "pycparser-3.11-py3-none-any.whl", "sha256": "51d5a8ba2be0bbe440b99d2112604c95bbbc3c2748a64260186c541e1729cd80"},
+        "tomli==2.5.0": {"filename": "tomli-2.5.0-py3-none-any.whl", "sha256": "32a7b79ac57a2e83670ce329ccf675798bc5a2094783a63676866b70503f2e2b"},
+        "typing-extensions==4.16.0": {"filename": "typing_extensions-4.16.0-py3-none-any.whl", "sha256": "481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8"}
+      }
+    },
+    "profiles": {
+      "linux_wsl2": {
+        "receipt": "cp315", "receipt_profile": "linux_wsl2", "wheel_count": 10, "wheel_groups": ["common", "cp315"],
+        "native_wheels": {
+          "cffi==2.1.1": {"filename": "cffi-2.1.1-cp315-cp315-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", "sha256": "aeae0e330c9f6acd681f647d46cefd30c29f93e3392882e792e82080c9691399"},
+          "cryptography==51.0.1": {"filename": "cryptography-51.0.1-cp315-abi3.abi3t-manylinux_2_34_x86_64.whl", "sha256": "8a16167d118419d8d0e1a1b9121259f29eed950cb850f09842f917f8e1922e04"}
+        }
+      },
+      "windows_offline": {
+        "receipt": "cp315", "receipt_profile": "windows_offline", "wheel_count": 11, "wheel_groups": ["common", "cp315", "windows"],
+        "native_wheels": {
+          "cffi==2.1.1": {"filename": "cffi-2.1.1-cp315-cp315-win_amd64.whl", "sha256": "e6e8cff14d6fb0be70a09c0bdc58096f501952d04624ebf867e0e56da2df8960"},
+          "cryptography==51.0.1": {"filename": "cryptography-51.0.1-cp315-abi3.abi3t-win_amd64.whl", "sha256": "68713d40dab5766a3549bd8b1d07e9aa0ba268c149cf72e2e6f074f095dc6104"}
+        }
+      },
+      "cp310_linux_compatible": {
+        "receipt": "cp310", "receipt_profile": "cp310_linux_compatible", "wheel_count": 13, "wheel_groups": ["common", "cp310"],
+        "native_wheels": {
+          "cffi==2.1.1": {"filename": "cffi-2.1.1-cp310-cp310-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", "sha256": "194cffa889098ced9976c3fc6340305e43f6303657d298da55366907c05c22d6"},
+          "cryptography==51.0.1": {"filename": "cryptography-51.0.1-cp39-abi3-manylinux_2_34_x86_64.whl", "sha256": "0555f595f0c11827b2560d7f426cb8e7f149647fea4c51c459145864aca46d4c"}
+        }
+      },
+      "cp310_windows_compatible": {
+        "receipt": "cp310", "receipt_profile": "cp310_windows_compatible", "wheel_count": 14, "wheel_groups": ["common", "cp310", "windows"],
+        "native_wheels": {
+          "cffi==2.1.1": {"filename": "cffi-2.1.1-cp310-cp310-win_amd64.whl", "sha256": "a48d62ab9d6f4f98c983223a547af44be6ca3691074c31cecced6facd3ba2dc1"},
+          "cryptography==51.0.1": {"filename": "cryptography-51.0.1-cp39-abi3-win_amd64.whl", "sha256": "f2fba05f966c2b3e7f04b7978ffaf79c6c857d1535b8345968bd81958ff3f89b"}
+        }
+      }
+    },
+    "notice_coverage": {
+      "license_files": "Both CP315 wheel sets match the installed license-file digests below, including all recorded texts for trustme, packaging and cryptography, not just the selected terms. CP310 shared versions have the same license-file digests. Preserve all applicable notices in the final P2 audit.",
+      "additional_files": {
+        "pygments==2.21.0": {"pygments-2.21.0.dist-info/licenses/AUTHORS": "71a83872ad82f57be692cf827e048e2cd51d45169cfa1ea3f28706d97a872c0f"}
+      }
+    },
+    "inactive_requirement": {
+      "from": "cryptography",
+      "requirement": "cffi>=2.1.1",
+      "marker": "python_full_version >= \"3.15\" and platform_python_implementation != \"PyPy\"",
+      "basis": "The stable-version threshold is not met on either 3.15 RC or the 3.10 targets. The separate cffi>=2.0.0 requirement remains active on these CPython profiles."
+    }
+  },
+  "python_3_10_closure": {
+    "status": "audited_dependency_projections_cleared",
+    "basis": "Archive projections used CPython 3.10.0 markers on both targets. The clean scratch install is observed only on external Windows CPython 3.10.18; WSL is metadata-only. Neither result is a release support claim.",
+    "dependency_wheel_license_blockers": [],
+    "rejected_original_pin": {"package": "pycparser==3.12", "requires_python": ">=3.11"},
+    "additional_edges": [
+      {
+        "from": "cryptography", "requirement": "typing-extensions>=4.13.2",
+        "marker": "python_full_version < \"3.11\"", "resolved": "typing-extensions==4.16.0"
+      },
+      {
+        "from": "exceptiongroup", "requirement": "typing-extensions>=4.6.0",
+        "marker": "python_version < \"3.13\"", "resolved": "typing-extensions==4.16.0"
+      },
+      {"from": "pytest", "requirement": "exceptiongroup>=1", "marker": "python_version < \"3.11\"", "resolved": "exceptiongroup==1.3.2"},
+      {"from": "pytest", "requirement": "tomli>=2", "marker": "python_version < \"3.11\"", "resolved": "tomli==2.5.0"}
+    ],
+    "replacement_edge": {
+      "from": "cffi", "requirement": "pycparser", "marker": "implementation_name != \"PyPy\"", "resolved": "pycparser==3.11"
+    },
+    "license_evidence": {
+      "exceptiongroup==1.3.2": {
+        "mit_heading_verified": true, "metadata_expression": null, "selected_terms": "MIT AND PSF-2.0",
+        "license_classifier": "License :: OSI Approved :: MIT License",
+        "license_file": "LICENSE", "sha256": "6e5070d765031e0ad403a1cbf90ae6d19a0228f802e320b7acff460aa72ed47c",
+        "size_bytes": 3704, "whole_notice_required": true
+      },
+      "tomli==2.5.0": {
+        "mit_heading_verified": true, "metadata_expression": "MIT", "selected_terms": "MIT",
+        "license_file": "LICENSE", "sha256": "b80816b0d530b8accb4c2211783790984a6e3b61922c2b5ee92f3372ab2742fe"
+      },
+      "pycparser==3.11": {
+        "requires_python": ">=3.10", "metadata_expression": "BSD-3-Clause", "selected_terms": "BSD-3-Clause",
+        "license_file": "LICENSE", "sha256": "0a9e78156ae8b96caf1b4f11ac2df424b83de29736f9e757630548a6272fdf90",
+        "size_bytes": 1543, "whole_notice_required": true
+      },
+      "typing-extensions==4.16.0": {
+        "metadata_expression": "PSF-2.0", "selected_terms": "PSF-2.0",
+        "license_file": "LICENSE", "sha256": "3b2f81fe21d181c499c59a256c8e1968455d6689d269aa85373bfb6af41da3bf",
+        "size_bytes": 13936, "whole_notice_required": true
+      }
+    },
+    "diagnostic_build": {
+      "scope": "scratch_diagnostic_only_not_final_candidate",
+      "archived_source_revision": "ee58032a137cfdecf98ed7037c74b44bcdd6247c156b554fc216ce405a951b1e",
+      "toolkit_tree": "10df8504c1db601451cb5f3281b738b964e519466b0c32e86c7bad09ec997628",
+      "wheel_version": "0.9.1",
+      "wheel_sha256": "70ffedae192e39f4670a2ac7de366a8da7ed534a14ad5c94859ed94b0c031755",
+      "payload_entries": 39,
+      "record_verified": true,
+      "wheel_metadata": {"license": "MIT", "requires_python": ">=3.10", "extras": ["test"]},
+      "backend": {
+        "id": "setuptools==84.2.1",
+        "wheel_sha256": "ca140b45d5325a9478f880e351484f62fef15f336462e449ca0c03c873d589c2",
+        "retained_license_notice_files": 17,
+        "vendored_notices_included": true,
+        "scope": "scratch_build_only_no_core_or_release_backend_approval"
+      },
+      "venv_changed": false
+    },
+    "validation_results": {
+      "cp310_linux_compatible": {
+        "status": "cross_target_metadata_only", "wheel_count": 13, "active_edges": 14, "runtime_verified": false
+      },
+      "cp310_windows_compatible": {
+        "status": "clean_scratch_diagnostic_install_passed",
+        "exit_code": 0,
+        "interpreter": {
+          "id": "cpython==3.10.18",
+          "provenance": "existing external uv-managed Windows CPython",
+          "base_executable_sha256": "7b10231c6599d3aa0502c1b854076f630ab024d6b3b081ef77266b7baadad407",
+          "complete_license_sha256": "886a0ead2d89030ee62dbff52b04e47ab91998341295bb9c56fb952b4e081c7a",
+          "scope": "scratch_validation_only"
+        },
+        "wheel_lock_json_sha256": "b79f7159d098dc58b858c200eba70f8c5f51cf1ffad6a832c9630e611f50f502",
+        "target": "fresh_empty_scratch",
+        "package_source": "local_wheelhouse_only",
+        "install_flags": ["--ignore-installed", "--only-binary=:all:", "--no-index", "--require-hashes"],
+        "dependency_resolution_enabled": true,
+        "dependency_distributions": 14,
+        "installed_distributions": 15,
+        "active_edges": 15,
+        "all_notices_matched": true,
+        "import_isolation_flags": ["-I", "-S"],
+        "third_party_imports_in_target": 15,
+        "reportlab_absent": true,
+        "orders": {"routes": ["/health", "/orders"], "unresolved": ["ORDER_SERVICE_URL"], "diagnostics": 0}
+      }
+    }
+  },
+  "installed_distributions": {
+    "pytest==9.2.0": {
+      "metadata_expression": "MIT", "terms": "MIT", "license_file": "LICENSE", "status": "eligible",
+      "license_files": {"LICENSE": {"size_bytes": 1091, "sha256": "ca836a5f9ecca3b2f350230faa20a48fb8b145653b5568d784862df864706b9b"}}
+    },
+    "trustme==1.2.1": {
+      "metadata_expression": "MIT OR Apache-2.0", "terms": "MIT", "license_file": "LICENSE.MIT", "status": "eligible",
+      "license_files": {
+        "LICENSE": {"size_bytes": 188, "sha256": "e36d2bdc656b958c04d4493b30c74261a762a7e22f86235bd419c06e3e5ec1a6"},
+        "LICENSE.APACHE2": {"size_bytes": 11560, "sha256": "3ddf9be5c28fe27dad143a5dc76eea25222ad1dd68934a047064e56ed2fa40c5"},
+        "LICENSE.MIT": {"size_bytes": 1066, "sha256": "52d1a471b2cd2feb786c3222d4692a74d8a7a7d5d9785293e49a76c9821c28f7"}
+      }
+    },
+    "iniconfig==2.3.1": {
+      "metadata_expression": "MIT", "terms": "MIT", "license_file": "LICENSE", "status": "eligible",
+      "license_files": {"LICENSE": {"size_bytes": 1098, "sha256": "3409fa91f7ace557894632676656e32264fe5ef7581535725dc9a23774551bd4"}}
+    },
+    "packaging==26.4": {
+      "metadata_expression": "Apache-2.0 OR BSD-2-Clause", "terms": "Apache-2.0", "license_file": "LICENSE.APACHE", "status": "eligible",
+      "license_files": {
+        "LICENSE": {"size_bytes": 197, "sha256": "cad1ef5bd340d73e074ba614d26f7deaca5c7940c3d8c34852e65c4909686c48"},
+        "LICENSE.APACHE": {"size_bytes": 10174, "sha256": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594"},
+        "LICENSE.BSD": {"size_bytes": 1344, "sha256": "b70e7e9b742f1cc6f948b34c16aa39ffece94196364bc88ff0d2180f0028fac5"}
+      }
+    },
+    "pluggy==1.7.0": {
+      "metadata_expression": "MIT", "terms": "MIT", "license_file": "LICENSE", "status": "eligible",
+      "license_files": {"LICENSE": {"size_bytes": 1110, "sha256": "d6b65e6c213a5d0b577911d34d6e5949b9f59d76c238c5071a2f3fc16cfb2606"}}
+    },
+    "pygments==2.21.0": {
+      "metadata_expression": "BSD-2-Clause", "terms": "BSD-2-Clause", "license_file": "LICENSE", "status": "blocked",
+      "license_files": {"LICENSE": {"size_bytes": 1331, "sha256": "a9d66f1d526df02e29dce73436d34e56e8632f46c275bbdffc70569e882f9f17"}}
+    },
+    "idna==3.21": {
+      "metadata_expression": "BSD-3-Clause", "terms": "BSD-3-Clause", "license_file": "LICENSE.md", "status": "blocked",
+      "license_files": {"LICENSE.md": {"size_bytes": 1541, "sha256": "1a9a4f0e3d479a27240ddd59a9137a66ab4a0f9dfdc8ca6188cc0bfd85187f04"}}
+    },
+    "cryptography==51.0.1": {
+      "metadata_expression": "Apache-2.0 OR BSD-3-Clause", "terms": "Apache-2.0", "license_file": "LICENSE.APACHE", "status": "eligible",
+      "license_files": {
+        "LICENSE": {"size_bytes": 197, "sha256": "3e0c7c091a948b82533ba98fd7cbb40432d6f1a9acbf85f5922d2f99a93ae6bb"},
+        "LICENSE.APACHE": {"size_bytes": 11360, "sha256": "aac73b3148f6d1d7111dbca32099f68d26c644c6813ae1e4f05f6579aa2663fe"},
+        "LICENSE.BSD": {"size_bytes": 1532, "sha256": "602c4c7482de6479dd2e9793cda275e5e63d773dacd1eca689232ab7008fb4fb"}
+      }
+    },
+    "cffi==2.1.1": {
+      "metadata_expression": "MIT-0", "terms": "MIT-0", "license_file": "LICENSE", "status": "blocked",
+      "license_files": {"LICENSE": {"size_bytes": 1123, "sha256": "5ba24ddc57067f9249add644c3afc41a5d6dc37e23433ef759d95df370b0af63"}}
+    },
+    "pycparser==3.12": {
+      "metadata_expression": "BSD-3-Clause", "terms": "BSD-3-Clause", "license_file": "LICENSE", "status": "blocked",
+      "license_files": {"LICENSE": {"size_bytes": 1543, "sha256": "0a9e78156ae8b96caf1b4f11ac2df424b83de29736f9e757630548a6272fdf90"}}
+    },
+    "colorama==0.4.6": {
+      "metadata_expression": null, "terms": "BSD-3-Clause", "license_file": "LICENSE.txt", "status": "blocked",
+      "license_files": {"LICENSE.txt": {"size_bytes": 1491, "sha256": "cac35c02686e5d04a5a7140bfb3b36e73aed496656e891102e428886d7930318"}}
+    }
+  },
+  "standalone_openssl_reference": {
+    "scope": "Scratch-only T20/T21 verification operand, not evidence for the CPython-linked or cryptography backend binaries.",
+    "reported_version": "OpenSSL 3.5.9 29 Sep 2026 (Library: OpenSSL 3.5.9 29 Sep 2026)",
+    "reference_sha256": "59ce9f4f7d394b1c7104800dea1c1fceb2ee599029ab7ef59daf6ff54c90d5ee",
+    "build_receipt": ".temp/m02f2dc0b/test-evidence/m02f2dc0b-P1-T20-openssl-build.txt",
+    "source_archive_sha256": "603f5602e2eef00d77fbd429d34dcd5822bb301757a1bc9cdb24c670f1eb859a",
+    "source_license": {
+      "terms": "Apache-2.0", "file": "LICENSE.txt",
+      "sha256": "7d5450cb2d142651b8afa315b5f238efc805dad827d91ba367d8516bc9d49e7a"
+    },
+    "source_receipt": ".temp/m02f2dc0b/test-evidence/m02f2dc0b-P1-T20-openssl-source.txt",
+    "use_receipt": ".temp/m02f2dc0b/test-evidence/m02f2dc0b-P1-T21-reference-precheck.txt"
+  }
+}

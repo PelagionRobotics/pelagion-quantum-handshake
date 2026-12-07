@@ -1,0 +1,11 @@
+[package]
+name = "pqtls-collector"
+version = "0.8.0"
+edition = "2021"
+rust-version = "1.70"
+description = "Read negotiated TLS groups from NGINX HTTP request logs and expose Prometheus metrics"
+publish = false
+license = "MIT"
+
+[profile.release]
+strip = true

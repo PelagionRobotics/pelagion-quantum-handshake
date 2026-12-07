@@ -1,0 +1,10 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>TLS edge evidence</title>
+<style>body{margin:3rem auto;padding:0 1rem;max-width:48rem;color:#203638;font:1rem/1.5 system-ui,sans-serif}h1{line-height:1.15}table{border-collapse:collapse;width:100%}td,th{padding:.5rem;text-align:left;border-bottom:1px solid #bdc9c7;overflow-wrap:anywhere}th{background:#e8f2ef}small{color:#465d60}</style>
+<h1>TLS edge evidence</h1><p>Local loopback demonstration · azure-front-door</p>
+<p><strong>https://localhost:37759</strong><br>Peer 127.0.0.1 · Client to the selected TLS termination point<br>
+2026-12-04T04:13:08.558+00:00</p><p>Expected behavior: compatible. Verdict: <strong>match</strong>.</p>
+<table><thead><tr><th>Client offer</th><th>Outcome</th><th>Negotiated group</th><th>Reason</th></tr></thead><tbody><tr><td>mixed</td><td>accepted</td><td>X25519MLKEM768</td><td>—</td></tr><tr><td>hybrid_only</td><td>accepted</td><td>X25519MLKEM768</td><td>—</td></tr><tr><td>classical_only</td><td>accepted</td><td>x25519</td><td>—</td></tr></tbody></table>
+<p>Certificate chain and hostname verified. Each row used a fresh connection to the same IP.
+A rejection records a TLS alert for that offer. A timeout or certificate error is inconclusive.</p>
+<small>Provider log evidence: Not collected by this probe. Backend TLS and other edge addresses are outside this sample.</small></html>

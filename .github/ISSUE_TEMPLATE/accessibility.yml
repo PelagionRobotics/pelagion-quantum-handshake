@@ -1,0 +1,32 @@
+name: Accessibility barrier
+description: Something in the tools, reports or documentation is hard or impossible to use.
+labels: [accessibility]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        A plain-text description is enough. Screenshots and recordings are optional.
+  - type: textarea
+    id: goal
+    attributes:
+      label: What were you trying to do?
+      description: The command, report, dashboard or page involved.
+    validations:
+      required: true
+  - type: textarea
+    id: barrier
+    attributes:
+      label: What happened?
+      description: What you expected, and what stopped you or made it harder.
+    validations:
+      required: true
+  - type: input
+    id: setup
+    attributes:
+      label: Assistive technology, terminal or browser
+      description: Optional. For example a screen reader, magnifier, voice control or high-contrast setting.
+  - type: input
+    id: version
+    attributes:
+      label: PQ-TLS version
+      placeholder: "0.10.0"
