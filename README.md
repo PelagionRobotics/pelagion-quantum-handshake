@@ -6,6 +6,86 @@ PQ-TLS helps a service team answer three questions during a migration to hybrid 
 
 [Documentation](docs/README.md) · [First run](docs/first-run.md) · [Accessibility](ACCESSIBILITY.md) · [Architecture](docs/architecture.md) · [Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md) · [MIT license](LICENSE)
 
+**Read the field guide in your language.** The 0.8.0 field guide, technical review and toolkit guide come in 13 languages, each in Markdown and PDF. The current documentation is in English.
+
+<table class="pq-readme-langs" markdown="1">
+<tr markdown="1">
+<td markdown="1">
+
+[<img src="docs/assets/flags/en.svg" width="20" height="15" alt="">&nbsp;English](editions/en/paper/hybrid-tls-field-guide.md)
+
+</td>
+<td markdown="1">
+
+[<img src="docs/assets/flags/ar.svg" width="20" height="15" alt="">&nbsp;<span lang="ar" dir="rtl">العربية</span>](editions/ar/paper/hybrid-tls-field-guide.md)
+
+</td>
+<td markdown="1">
+
+[<img src="docs/assets/flags/de.svg" width="20" height="15" alt="">&nbsp;<span lang="de">Deutsch</span>](editions/de/paper/hybrid-tls-field-guide.md)
+
+</td>
+<td markdown="1">
+
+[<img src="docs/assets/flags/es.svg" width="20" height="15" alt="">&nbsp;<span lang="es">Español</span>](editions/es/paper/hybrid-tls-field-guide.md)
+
+</td>
+<td markdown="1">
+
+[<img src="docs/assets/flags/fr.svg" width="20" height="15" alt="">&nbsp;<span lang="fr">Français</span>](editions/fr/paper/hybrid-tls-field-guide.md)
+
+</td>
+</tr>
+<tr markdown="1">
+<td markdown="1">
+
+[<img src="docs/assets/flags/hi.svg" width="20" height="15" alt="">&nbsp;<span lang="hi">हिन्दी</span>](editions/hi/paper/hybrid-tls-field-guide.md)
+
+</td>
+<td markdown="1">
+
+[<img src="docs/assets/flags/ja.svg" width="20" height="15" alt="">&nbsp;<span lang="ja">日本語</span>](editions/ja/paper/hybrid-tls-field-guide.md)
+
+</td>
+<td markdown="1">
+
+[<img src="docs/assets/flags/ko.svg" width="20" height="15" alt="">&nbsp;<span lang="ko">한국어</span>](editions/ko/paper/hybrid-tls-field-guide.md)
+
+</td>
+<td markdown="1">
+
+[<img src="docs/assets/flags/nl.svg" width="20" height="15" alt="">&nbsp;<span lang="nl">Nederlands</span>](editions/nl/paper/hybrid-tls-field-guide.md)
+
+</td>
+<td markdown="1">
+
+[<img src="docs/assets/flags/pt-BR.svg" width="20" height="15" alt="">&nbsp;<span lang="pt-BR">Português do Brasil</span>](editions/pt-BR/paper/hybrid-tls-field-guide.md)
+
+</td>
+</tr>
+<tr markdown="1">
+<td markdown="1">
+
+[<img src="docs/assets/flags/ru.svg" width="20" height="15" alt="">&nbsp;<span lang="ru">Русский</span>](editions/ru/paper/hybrid-tls-field-guide.md)
+
+</td>
+<td markdown="1">
+
+[<img src="docs/assets/flags/uk.svg" width="20" height="15" alt="">&nbsp;<span lang="uk">Українська</span>](editions/uk/paper/hybrid-tls-field-guide.md)
+
+</td>
+<td markdown="1">
+
+[<img src="docs/assets/flags/zh-Hans.svg" width="20" height="15" alt="">&nbsp;<span lang="zh-Hans">简体中文</span>](editions/zh-Hans/paper/hybrid-tls-field-guide.md)
+
+</td>
+<td></td>
+<td></td>
+</tr>
+</table>
+
+[All editions, reviews and PDFs](editions/README.md)
+
 ## What a result tells you
 
 In the archived loopback example, the endpoint probe negotiated **X25519MLKEM768**. The NGINX collector observed **two hybrid requests and one classical request**. The probe described its own connection. The collector described the traffic that reached that listener. [Example deployment report (PDF, local loopback)](local-example/report/report.pdf) · [Underlying run evidence (JSON)](local-example/report/report.json)

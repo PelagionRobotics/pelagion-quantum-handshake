@@ -18,6 +18,49 @@ hide:
 
 [Read the project philosophy](../philosophy.md)
 
+<div class="pq-langband" markdown>
+<div class="pq-langband__head" markdown>
+<div class="pq-langband__art" aria-hidden="true">
+<svg class="pq-langband__globe" viewBox="6 54 308 192" width="308" height="192" focusable="false" aria-hidden="true">
+<defs><linearGradient id="pqlb-rim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" class="pqlb-a"/><stop offset="1" class="pqlb-b"/></linearGradient><linearGradient id="pqlb-teal" x1="0" y1="0" x2="1" y2="0"><stop offset="0" class="pqlb-a" stop-opacity="0"/><stop offset=".3" class="pqlb-a"/><stop offset=".7" class="pqlb-a"/><stop offset="1" class="pqlb-a" stop-opacity="0"/></linearGradient><linearGradient id="pqlb-violet" x1="0" y1="0" x2="1" y2="0"><stop offset="0" class="pqlb-b" stop-opacity="0"/><stop offset=".3" class="pqlb-b"/><stop offset=".7" class="pqlb-b"/><stop offset="1" class="pqlb-b" stop-opacity="0"/></linearGradient><radialGradient id="pqlb-sheen" cx=".34" cy=".28" r=".8"><stop offset="0" class="pqlb-a" stop-opacity=".16"/><stop offset=".55" class="pqlb-b" stop-opacity=".06"/><stop offset="1" class="pqlb-b" stop-opacity="0"/></radialGradient></defs>
+<ellipse cx="160" cy="150" rx="140" ry="40" transform="rotate(-13 160 150)" class="pqlb-orbit" stroke="url(#pqlb-teal)"/>
+<ellipse cx="160" cy="150" rx="128" ry="26.7" transform="rotate(17 160 150)" class="pqlb-orbit" stroke="url(#pqlb-violet)"/>
+<circle cx="160" cy="150" r="92" class="pqlb-globe"/>
+<circle cx="160" cy="150" r="92" fill="url(#pqlb-sheen)"/>
+<path class="pqlb-back" d="M195.7 234.8A46 15.7 0 0 0 159.9 209.1A46 15.7 0 0 0 124.4 234.8M237.9 198.9A79.7 27.3 0 0 0 159.8 166A79.7 27.3 0 0 0 82.1 199M252 149.9A92 31.5 0 0 0 159.6 118.5A92 31.5 0 0 0 68 150.1M237.9 101A79.7 27.3 0 0 0 82.1 101.1M195.6 65.2A46 15.7 0 0 0 124.3 65.2M160 58A92 0 90 0 0 160 150A92 0 90 0 0 160 242M142 59.8A92 43.2 78.8 0 0 117.7 158.7A92 43.2 78.8 0 0 178 240.2M112.9 71A92 74.9 59.4 0 0 95.7 188.4A92 74.9 59.4 0 0 207.1 229M68 150A92 86.5 0 0 0 160 236.5A92 86.5 0 0 0 252 150M113.2 229.2A92 74.9 -59.4 0 0 224.5 188.1A92 74.9 -59.4 0 0 206.8 70.8M142.2 240.3A92 43.2 -78.8 0 0 202.4 158.3A92 43.2 -78.8 0 0 177.8 59.7"/>
+<path class="pqlb-front" d="M124.4 234.8A46 15.7 0 0 0 195.7 234.8M82.1 199A79.7 27.3 0 0 0 237.9 198.9M68 150.1A92 31.5 0 0 0 160.4 181.5A92 31.5 0 0 0 252 149.9M82.1 101.1A79.7 27.3 0 0 0 160.2 134A79.7 27.3 0 0 0 237.9 101M124.3 65.2A46 15.7 0 0 0 160.1 90.9A46 15.7 0 0 0 195.6 65.2M160 242A92 0 90 0 0 160 150A92 0 90 0 0 160 58M178 240.2A92 43.2 78.8 0 0 202.3 141.3A92 43.2 78.8 0 0 142 59.8M207.1 229A92 74.9 59.4 0 0 224.3 111.6A92 74.9 59.4 0 0 112.9 71M252 150A92 86.5 0 0 0 160 63.5A92 86.5 0 0 0 68 150M206.8 70.8A92 74.9 -59.4 0 0 95.5 111.9A92 74.9 -59.4 0 0 113.2 229.2M177.8 59.7A92 43.2 -78.8 0 0 117.6 141.7A92 43.2 -78.8 0 0 142.2 240.3"/>
+<circle cx="160" cy="150" r="92" class="pqlb-rim"/>
+<path class="pqlb-orbit" stroke="url(#pqlb-teal)" d="M296.4 118.5A140 40 -13 0 1 169 189A140 40 -13 0 1 23.6 181.5"/>
+<path class="pqlb-orbit" stroke="url(#pqlb-violet)" d="M282.4 187.4A128 26.7 17 0 1 152.2 175.5A128 26.7 17 0 1 37.6 112.6"/>
+<circle cx="79.2" cy="200.1" r="2.6" class="pqlb-node"/>
+<circle cx="37.4" cy="157.8" r="2.6" class="pqlb-node"/>
+<g class="pqlb-sample" transform="translate(27.2 187.8)"><circle r="17"/><text lang="en" y="1">A</text></g>
+<g class="pqlb-sample" transform="translate(280.1 190.6)"><circle r="17"/><text lang="ru" y="1">Я</text></g>
+<g class="pqlb-sample" transform="translate(236 168)"><circle r="17"/><text lang="ar" y="1">ع</text></g>
+<g class="pqlb-sample" transform="translate(83.4 149.4)"><circle r="17"/><text lang="hi" y="1">अ</text></g>
+<g class="pqlb-sample" transform="translate(169 189)"><circle r="17"/><text lang="zh-Hans" y="1">文</text></g>
+<g class="pqlb-sample" transform="translate(40.8 108.7)"><circle r="17"/><text lang="ja" y="1">あ</text></g>
+<g class="pqlb-sample" transform="translate(289.4 109.5)"><circle r="17"/><text lang="ko" y="1">한</text></g>
+</svg>
+</div>
+<div class="pq-langband__intro" markdown>
+
+<span class="pq-langband__eyebrow">13 languages · Markdown and PDF</span>
+
+## Read it in your language
+
+The field guide, *Verifying hybrid TLS in a running service*, is available in 13 languages, each with a PDF. Choose your language to open its edition. These editions capture the 0.8.0 guidance; the current documentation is in English.
+
+</div>
+</div>
+
+<!-- pq:languages -->
+
+[All editions, technical reviews and toolkit translations](../../editions/README.md)
+{: .pq-langband__more }
+
+</div>
+
 ## How it works
 
 Each tool observes a different point on the path. A result describes only what that point saw.
@@ -270,14 +313,6 @@ Every success has a scope. Open a result to see what it proves and what still ne
 </details>
 
 From the [limitations guide](../../LIMITATIONS.md), which also covers discovery coverage and validation status.
-
-## Read it in your language
-
-The field guide, *Verifying hybrid TLS in a running service*, is available in 13 languages, each with a PDF. These editions capture the 0.8.0 guidance; the current documentation is in English.
-
-<!-- pq:languages -->
-
-[All editions, technical reviews and toolkit translations](../../editions/README.md)
 
 ## Need a hand?
 

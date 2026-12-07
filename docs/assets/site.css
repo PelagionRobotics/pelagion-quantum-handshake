@@ -862,6 +862,226 @@
   font-size: 0.85em;
 }
 
+/* Language band on the home page: globe artwork, introduction and tiles.
+   The globe is inline SVG, so its colors follow the scheme. */
+
+[data-md-color-scheme="default"] {
+  --pq-art-a: #109a74;
+  --pq-art-b: #686ed6;
+  --pq-langband-globe: #ffffff;
+}
+
+[data-md-color-scheme="slate"] {
+  --pq-art-a: var(--pq-teal);
+  --pq-art-b: var(--pq-violet);
+  --pq-langband-globe: #122130;
+}
+
+.md-typeset .pq-langband {
+  margin: 2.6rem 0 1rem;
+  padding: 1.3rem 1.6rem 1.1rem;
+  border: 1px solid var(--pq-border);
+  border-radius: 1rem;
+  background: var(--pq-surface);
+  background:
+    radial-gradient(90% 120% at 0% 0%, color-mix(in srgb, var(--pq-art-a) 10%, transparent), transparent 62%),
+    radial-gradient(80% 120% at 100% 100%, color-mix(in srgb, var(--pq-art-b) 10%, transparent), transparent 60%),
+    var(--pq-surface);
+  box-shadow: var(--pq-shadow);
+}
+
+.pq-langband__head {
+  display: grid;
+  grid-template-columns: minmax(12rem, 16rem) 1fr;
+  gap: 1rem 2rem;
+  align-items: center;
+}
+
+.pq-langband__art svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.md-typeset .pq-langband__eyebrow {
+  display: block;
+  color: var(--md-accent-fg-color);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.md-typeset .pq-langband h2 {
+  margin: 0.25rem 0 0.6rem;
+  font-size: 1.6em;
+}
+
+.md-typeset .pq-langband__intro > p:last-child {
+  margin-bottom: 0;
+}
+
+.md-typeset .pq-langband ul.pq-langs {
+  margin: 1.1rem 0 0.7rem;
+}
+
+.md-typeset .pq-langband .pq-lang-tile {
+  transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s;
+}
+
+.md-typeset .pq-langband .pq-lang-tile:hover,
+.md-typeset .pq-langband .pq-lang-tile:focus-visible {
+  box-shadow: var(--pq-shadow);
+  transform: translateY(-1px);
+}
+
+.md-typeset .pq-langband__more {
+  margin: 0;
+}
+
+.pqlb-a {
+  stop-color: var(--pq-art-a);
+}
+
+.pqlb-b {
+  stop-color: var(--pq-art-b);
+}
+
+.pqlb-globe {
+  fill: var(--pq-langband-globe);
+}
+
+.pqlb-orbit,
+.pqlb-front,
+.pqlb-back,
+.pqlb-rim {
+  fill: none;
+}
+
+.pqlb-orbit {
+  stroke-width: 1.4;
+}
+
+.pqlb-back {
+  stroke: var(--pq-art-b);
+  stroke-opacity: 0.22;
+  stroke-width: 0.8;
+}
+
+.pqlb-front {
+  stroke: var(--pq-art-a);
+  stroke-opacity: 0.5;
+  stroke-width: 1;
+}
+
+.pqlb-rim {
+  stroke: url(#pqlb-rim);
+  stroke-width: 1.6;
+}
+
+.pqlb-node {
+  fill: var(--pq-art-a);
+}
+
+.pqlb-sample circle {
+  fill: var(--md-default-bg-color);
+  stroke: var(--pq-art-b);
+  stroke-opacity: 0.6;
+  stroke-width: 1.1;
+}
+
+.pqlb-sample text {
+  fill: var(--pq-ink);
+  font-family: var(--md-text-font), sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+@media screen and (max-width: 44.984375em) {
+  .md-typeset .pq-langband {
+    padding: 1rem 0.9rem 0.9rem;
+  }
+
+  .pq-langband__head {
+    grid-template-columns: 1fr;
+  }
+
+  .pq-langband__art {
+    width: 100%;
+    max-width: 16rem;
+    margin: 0 auto;
+  }
+
+  .md-typeset .pq-langband h2 {
+    font-size: 1.38em;
+  }
+
+  .md-typeset .pq-langband ul.pq-langs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.45rem;
+  }
+
+  .md-typeset .pq-langband .pq-lang-tile {
+    gap: 0.5rem;
+    padding: 0.55rem 0.6rem;
+  }
+}
+
+/* The README's language table, shown as tiles on the overview page.
+   GitHub renders it as a plain table. */
+
+.md-typeset table.pq-readme-langs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
+  gap: 0.5rem;
+  margin: 1em 0;
+  border: 0;
+}
+
+.md-typeset table.pq-readme-langs tbody,
+.md-typeset table.pq-readme-langs tr {
+  display: contents;
+}
+
+.md-typeset table.pq-readme-langs td {
+  display: block;
+  padding: 0;
+  border: 0;
+}
+
+.md-typeset table.pq-readme-langs td:empty {
+  display: none;
+}
+
+.md-typeset table.pq-readme-langs td p {
+  margin: 0;
+}
+
+.md-typeset table.pq-readme-langs a {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  height: 100%;
+  padding: 0.5rem 0.7rem;
+  border: 1px solid var(--pq-border);
+  border-radius: 0.5rem;
+  background: var(--md-default-bg-color);
+  color: var(--pq-ink);
+  font-weight: 650;
+  line-height: 1.3;
+  text-decoration: none;
+}
+
+.md-typeset table.pq-readme-langs a:hover {
+  border-color: var(--md-accent-fg-color);
+}
+
+.md-typeset table.pq-readme-langs img {
+  flex: none;
+}
+
 /* ---------- Quick help assistant (docs/assets/site.js) ---------- */
 
 .pq-help-toggle {
