@@ -1,8 +1,8 @@
 # Builds the HTML documentation site (mkdocs.yml) on every pull request and
 # push to main. Pushes to main publish it to GitHub Pages, but only while the
-# repository is public: a Pages site is always public on the Team plan, so a
-# private repository never deploys. Turn on Pages once, under Settings > Pages >
-# Build and deployment > Source: GitHub Actions.
+# repository is public, so a private copy never publishes the site. Turn on
+# Pages once, under Settings > Pages > Build and deployment > Source: GitHub
+# Actions, and allow only main under Settings > Environments > github-pages.
 
 name: Documentation site
 

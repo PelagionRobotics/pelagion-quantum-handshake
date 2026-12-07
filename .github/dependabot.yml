@@ -1,0 +1,16 @@
+# Keeps the commit-pinned GitHub Actions in .github/workflows current.
+# Dependabot opens one grouped pull request per week when an action has a new
+# release, and updates both the commit SHA and its version comment. Review it
+# like any other change; the Tests and Documentation site checks run on it.
+
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      github-actions:
+        patterns: ["*"]
+    commit-message:
+      prefix: ci

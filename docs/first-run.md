@@ -4,7 +4,7 @@ Produce an inventory of two FastAPI routes and one outbound HTTPX call. You need
 
 ## Install PQ-TLS
 
-Install from a clone of this repository, or from the reviewed 0.10.0 wheel if you have a copy. Both create the same `.pqtls-0.10` virtual environment that the later steps use.
+Install from a clone of this repository, or from the reviewed 0.10.0 wheel attached to the [v0.10.0 release](https://github.com/PelagionRobotics/pelagion-quantum-handshake/releases/tag/v0.10.0). Both create the same `.pqtls-0.10` virtual environment that the later steps use.
 
 ### Install from a clone of this repository
 
@@ -31,7 +31,7 @@ if ($LASTEXITCODE -ne 0) { throw 'Virtual environment creation failed' }
 
 ### Verify and install the 0.10.0 wheel
 
-Use the reviewed `pytest_pqtls-0.10.0-py3-none-any.whl` and its detached `release-manifest.json`. Run the commands from the directory containing the wheel and choose an unused virtual environment path. The commands verify the wheel’s SHA-256 and let pip resolve dependencies through your configured package index. A fresh pip resolution may select dependency artifacts outside the audited profiles. [Verified wheel and checksums](milestones/m02f2dc0b/release-inventory.md#phase-2-verified-replacement-candidate)
+Download the reviewed `pytest_pqtls-0.10.0-py3-none-any.whl` and its detached `release-manifest.json` from the [v0.10.0 release](https://github.com/PelagionRobotics/pelagion-quantum-handshake/releases/tag/v0.10.0). Run the commands from the directory containing the wheel and choose an unused virtual environment path. The commands verify the wheel’s SHA-256 and let pip resolve dependencies through your configured package index. A fresh pip resolution may select dependency artifacts outside the audited profiles. [Verified wheel and checksums](milestones/m02f2dc0b/release-inventory.md#phase-2-verified-replacement-candidate)
 
 Linux or WSL2
 
@@ -68,7 +68,7 @@ Audited dependency sets exist only for CPython 3.10 and 3.15 on x86-64. Pick the
 
 Obtain each dependency wheel listed for your profile at its recorded filename and SHA-256 and put them in a local `wheelhouse` directory. Keep the project wheel in the current directory, as above. In `audited-requirements.txt`, write one pinned requirement per package with its digest, for example `pytest-pqtls==0.10.0 --hash=sha256:16921ee6d9cbcf149b23bdf485a1f939068e3c5e2342f4165c9c5a3361f6d472`. Use `pytest-pqtls[test]==0.10.0` for a test profile. The manifest’s `validated_dependency_profiles` and `additional_qualified_dependency_profiles` record the exact artifacts. [Audited installation](milestones/m02f2dc0b/release-inventory.md#install-with-the-reviewed-wheel)
 
-The local handoff supplies a checked dependency wheelhouse and a ready-to-use requirements file named `<profile>.pins.txt` for each profile. Copy the file for your profile to `audited-requirements.txt`, or use the manifest to prepare your own copy. [Local audit inputs](milestones/m02f2dc0b/release-inventory.md#install-with-the-reviewed-wheel)
+The release does not include dependency wheels. If you have the maintainer's local handoff, it already contains a checked dependency wheelhouse and a ready-to-use requirements file named `<profile>.pins.txt` for each profile; copy the file for your profile to `audited-requirements.txt`. Otherwise, prepare your own copy from the manifest as described above. [Local audit inputs](milestones/m02f2dc0b/release-inventory.md#install-with-the-reviewed-wheel)
 
 Run the commands from the directory containing the project wheel. Replace `python3` or `python` with the interpreter for your profile. pip finds the project wheel in the current directory and its dependencies in `wheelhouse`.
 

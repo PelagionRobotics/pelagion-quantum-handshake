@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/PelagionRobotics/pelagion-quantum-handshake/security/advisories/new
+    about: Report it privately to the maintainer. Do not open a public issue.
+  - name: Documentation
+    url: https://pelagionrobotics.github.io/pelagion-quantum-handshake/
+    about: Guides, your first scan and how to read a result.
