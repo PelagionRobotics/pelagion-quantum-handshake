@@ -1,0 +1,18 @@
+# Independent multilingual editorial review
+
+**Accepted for packaging.** The automated editorial reviewer reviewed 144 localized Markdown documents across 12 languages on 4 December 2026. Each language supplies the field guide, the technical review, the primary-source note, and all nine toolkit guides, including the dashboard and deployment-report instructions.
+
+## What was verified
+
+- All 144 documents passed the Pandoc structure and invariant checks. Fenced commands match the English source byte for byte. The checks cover Markdown headings, lists, tables, page markers, link destinations, explicit local anchors, and the byte identity of linked configuration examples. The count of inline code literals matched for every document.
+- An independent paragraph and table-cell scan looked for inherited English prose, omitted blocks, and heavily abridged text. Flagged differences were checked against context, including paragraphs combined in the French and Spanish collector guides and information moved between adjacent French validation-table cells. Official reference titles and executable literals may remain in English.
+- All field guides retain the corrected scope of the TLS 1.3 classical-only control, the fixed-SNI verification control, and the separate treatment of resumed sessions. Reference callouts were compared against the English manuscripts for every language. The technical reviews preserve the reproduced inline interruption, the scope of the queue code observation, and the false-success/operational-error distinction. Every edition refers to the actual Grafana dashboard title.
+- Reviewed the migration scope, method and conditions against representative source paragraphs in every language. The field guides distinguish a negotiated group on the observed TLS leg from certificate, identity and module assurance. The technical guides distinguish fixture observations, endpoint checks, configuration drift, request counts and missing evidence.
+- Numeric review included the 24-hour regression lookback, the 30-minute missing-check window and five-minute hold, and the collector threshold above 5% of classified requests for five minutes with a minimum of 100 classified requests per rolling ten minutes. The German missing-check row retains the five-minute hold. French and Spanish use digits for time windows written in words in English. A missing digit in a hybrid group's name was corrected in the French and Spanish collector and validation guides. Named hybrid groups and hexadecimal identifiers are now present with their original spellings across the corpus.
+- Other lexical flags included locale-specific thousands separators, digits in place of number words, dates with numeric months, hyphens joining TLS to a version number, and source titles. The final structure scan recorded 40 documents with informational lexical warnings and zero structural errors.
+
+## Scope of sign-off
+
+This is an AI editorial sign-off for technical meaning, coverage and source fidelity. It includes automated checks for every document and semantic spot checks in each language. Native-speaker certification, independent human proofreading of every sentence and legal or cryptographic certification were outside its scope. The historical review findings keep their original deployment qualifications.
+
+The inventory covers the canonical translation inputs based on the reviewed release and its visibility supplement. Release-version labels and crosslinks added during final assembly are covered by the separate packaging check. The SHA-256 of the UTF-8 manifest listing the 144 language document hashes is `ba8082349ce218b98cf8d6f393c8976d5f756268856372ce8cd4c0385a796147`. Snapshot checked at 2026-12-04T04:03:21+00:00.

@@ -1,0 +1,14 @@
+{#- Every page. Archived editions declare their language and writing direction,
+    so screen readers pronounce them correctly and Arabic reads right to left.
+    docs/mkdocs/hooks.py sets pq_lang and pq_dir for those pages. -#}
+{% extends "base.html" %}
+
+{% block content %}
+  {% if page and page.meta and page.meta.pq_lang %}
+    <div class="md-typeset" lang="{{ page.meta.pq_lang }}" dir="{{ page.meta.pq_dir | d('ltr') }}">
+      {% include "partials/content.html" %}
+    </div>
+  {% else %}
+    {% include "partials/content.html" %}
+  {% endif %}
+{% endblock %}

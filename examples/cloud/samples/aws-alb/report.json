@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "profile": "aws-alb",
+  "origin": "https://localhost:58665",
+  "peer_ip": "127.0.0.1",
+  "provenance": "Local loopback demonstration",
+  "scope": "Client to the selected TLS termination point",
+  "server_identity_on_success": "Certificate chain and hostname verified",
+  "started_utc": "2026-12-04T04:13:07.787+00:00",
+  "completed_utc": "2026-12-04T04:13:07.797+00:00",
+  "expectation": "compatible",
+  "verdict": "match",
+  "exit_code": 0,
+  "offers": [
+    {
+      "offer": "mixed",
+      "offered_groups": "X25519MLKEM768:X25519:P-256:P-384",
+      "started_utc": "2026-12-04T04:13:07.787+00:00",
+      "completed_utc": "2026-12-04T04:13:07.793+00:00",
+      "outcome": "accepted",
+      "group": "X25519MLKEM768",
+      "version": "TLSv1.3"
+    },
+    {
+      "offer": "hybrid_only",
+      "offered_groups": "X25519MLKEM768",
+      "started_utc": "2026-12-04T04:13:07.793+00:00",
+      "completed_utc": "2026-12-04T04:13:07.795+00:00",
+      "outcome": "accepted",
+      "group": "X25519MLKEM768",
+      "version": "TLSv1.3"
+    },
+    {
+      "offer": "classical_only",
+      "offered_groups": "X25519:P-256:P-384",
+      "started_utc": "2026-12-04T04:13:07.795+00:00",
+      "completed_utc": "2026-12-04T04:13:07.797+00:00",
+      "outcome": "accepted",
+      "group": "x25519",
+      "version": "TLSv1.3"
+    }
+  ],
+  "provider_log_evidence": "Not collected by this probe"
+}

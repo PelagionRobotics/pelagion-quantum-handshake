@@ -1,0 +1,152 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "profileName": {
+      "type": "string",
+      "defaultValue": "pqtls-staging"
+    },
+    "endpointName": {
+      "type": "string",
+      "metadata": {
+        "description": "New globally unique Front Door endpoint label"
+      }
+    },
+    "domainName": {
+      "type": "string",
+      "metadata": {
+        "description": "Owned staging subdomain for managed TLS"
+      }
+    },
+    "originHost": {
+      "type": "string",
+      "metadata": {
+        "description": "Your existing HTTPS origin FQDN, with a matching trusted certificate and a healthy HEAD / response"
+      }
+    },
+    "bindDomain": {
+      "type": "bool",
+      "defaultValue": false,
+      "metadata": {
+        "description": "Set true after domain validation to link it to the route."
+      }
+    }
+  },
+  "resources": [
+    {
+      "type": "Microsoft.Cdn/profiles",
+      "apiVersion": "2026-07-01",
+      "name": "[parameters('profileName')]",
+      "location": "global",
+      "sku": {
+        "name": "Standard_AzureFrontDoor"
+      },
+      "properties": {
+        "originResponseTimeoutSeconds": 30
+      }
+    },
+    {
+      "type": "Microsoft.Cdn/profiles/afdEndpoints",
+      "apiVersion": "2026-07-01",
+      "name": "[format('{0}/{1}', parameters('profileName'), parameters('endpointName'))]",
+      "location": "global",
+      "dependsOn": [
+        "[resourceId('Microsoft.Cdn/profiles', parameters('profileName'))]"
+      ],
+      "properties": {
+        "enabledState": "Enabled"
+      }
+    },
+    {
+      "type": "Microsoft.Cdn/profiles/originGroups",
+      "apiVersion": "2026-07-01",
+      "name": "[format('{0}/{1}', parameters('profileName'), 'staging')]",
+      "dependsOn": [
+        "[resourceId('Microsoft.Cdn/profiles', parameters('profileName'))]"
+      ],
+      "properties": {
+        "loadBalancingSettings": {
+          "sampleSize": 4,
+          "successfulSamplesRequired": 3,
+          "additionalLatencyInMilliseconds": 50
+        },
+        "healthProbeSettings": {
+          "probePath": "/",
+          "probeRequestType": "HEAD",
+          "probeProtocol": "Https",
+          "probeIntervalInSeconds": 120
+        }
+      }
+    },
+    {
+      "type": "Microsoft.Cdn/profiles/originGroups/origins",
+      "apiVersion": "2026-07-01",
+      "name": "[format('{0}/{1}/{2}', parameters('profileName'), 'staging', 'app')]",
+      "dependsOn": [
+        "[resourceId('Microsoft.Cdn/profiles/originGroups', parameters('profileName'), 'staging')]"
+      ],
+      "properties": {
+        "hostName": "[parameters('originHost')]",
+        "originHostHeader": "[parameters('originHost')]",
+        "httpPort": 80,
+        "httpsPort": 443,
+        "priority": 1,
+        "weight": 1000,
+        "enabledState": "Enabled",
+        "enforceCertificateNameCheck": true
+      }
+    },
+    {
+      "type": "Microsoft.Cdn/profiles/customDomains",
+      "apiVersion": "2026-07-01",
+      "name": "[format('{0}/{1}', parameters('profileName'), 'staging-domain')]",
+      "dependsOn": [
+        "[resourceId('Microsoft.Cdn/profiles', parameters('profileName'))]"
+      ],
+      "properties": {
+        "hostName": "[parameters('domainName')]",
+        "tlsSettings": {
+          "certificateType": "ManagedCertificate",
+          "cipherSuiteSetType": "TLS12_2023",
+          "serverTlsGroupPolicy": "Standard"
+        }
+      }
+    },
+    {
+      "type": "Microsoft.Cdn/profiles/afdEndpoints/routes",
+      "apiVersion": "2026-07-01",
+      "name": "[format('{0}/{1}/{2}', parameters('profileName'), parameters('endpointName'), 'tls-route')]",
+      "dependsOn": [
+        "[resourceId('Microsoft.Cdn/profiles/afdEndpoints', parameters('profileName'), parameters('endpointName'))]",
+        "[resourceId('Microsoft.Cdn/profiles/originGroups/origins', parameters('profileName'), 'staging', 'app')]",
+        "[resourceId('Microsoft.Cdn/profiles/customDomains', parameters('profileName'), 'staging-domain')]"
+      ],
+      "properties": {
+        "originGroup": {
+          "id": "[resourceId('Microsoft.Cdn/profiles/originGroups', parameters('profileName'), 'staging')]"
+        },
+        "supportedProtocols": [
+          "Https"
+        ],
+        "patternsToMatch": [
+          "/*"
+        ],
+        "forwardingProtocol": "HttpsOnly",
+        "linkToDefaultDomain": "Enabled",
+        "httpsRedirect": "Disabled",
+        "enabledState": "Enabled",
+        "customDomains": "[if(parameters('bindDomain'), createArray(createObject('id', resourceId('Microsoft.Cdn/profiles/customDomains', parameters('profileName'), 'staging-domain'))), json('[]'))]"
+      }
+    }
+  ],
+  "outputs": {
+    "endpointHostname": {
+      "type": "string",
+      "value": "[reference(resourceId('Microsoft.Cdn/profiles/afdEndpoints', parameters('profileName'), parameters('endpointName')), '2026-07-01').hostName]"
+    },
+    "customDomainName": {
+      "type": "string",
+      "value": "[parameters('domainName')]"
+    }
+  }
+}

@@ -1,0 +1,420 @@
+{
+  "uid": "pqtls-overview",
+  "title": "TLS migration evidence",
+  "description": "Observed TLS outcomes, policy drift, live traffic and evidence health.",
+  "schemaVersion": 39,
+  "version": 1,
+  "timezone": "utc",
+  "editable": false,
+  "tags": [
+    "pqtls",
+    "tls"
+  ],
+  "time": {
+    "from": "now-6h",
+    "to": "now"
+  },
+  "refresh": "30s",
+  "templating": {
+    "list": [
+      {
+        "name": "service",
+        "label": "Service",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "pqtls-prom"
+        },
+        "query": {
+          "query": "label_values({service!=\"\"}, service)",
+          "refId": "var-service"
+        },
+        "definition": "label_values({service!=\"\"}, service)",
+        "refresh": 1,
+        "sort": 1,
+        "multi": true,
+        "includeAll": true,
+        "allValue": ".*",
+        "current": {
+          "selected": false,
+          "text": "All",
+          "value": "$__all"
+        },
+        "options": []
+      },
+      {
+        "name": "environment",
+        "label": "Environment",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "pqtls-prom"
+        },
+        "query": {
+          "query": "label_values({service=~\"${service:regex}\",environment!=\"\"}, environment)",
+          "refId": "var-environment"
+        },
+        "definition": "label_values({service=~\"${service:regex}\",environment!=\"\"}, environment)",
+        "refresh": 1,
+        "sort": 1,
+        "multi": true,
+        "includeAll": true,
+        "allValue": ".*",
+        "current": {
+          "selected": false,
+          "text": "All",
+          "value": "$__all"
+        },
+        "options": []
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "Application fixture outcomes",
+      "description": "Recent raw observation counts by result. Series stop after 30 minutes without fresh evidence. Verify original process status in the deployment report.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "pqtls-prom"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "pqtls-prom"
+          },
+          "refId": "A",
+          "expr": "pqtls_last_run_observations{service=~\"${service:regex}\",environment=~\"${environment:regex}\",service!=\"\",environment!=\"\",check=\"client_fixture\"} and on(service,environment,check,job,instance) ((pqtls_last_run_timestamp_seconds{service=~\"${service:regex}\",environment=~\"${environment:regex}\",service!=\"\",environment!=\"\"} >= time() - 1800) and on(service,environment,check,job,instance) (pqtls_last_run_timestamp_seconds{service=~\"${service:regex}\",environment=~\"${environment:regex}\",service!=\"\",environment!=\"\"} <= time()))",
+          "legendFormat": "{{service}} / {{environment}} / {{instance}} / {{result}}",
+          "instant": false,
+          "range": true,
+          "format": "time_series"
+        }
+      ],
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 0,
+        "y": 0
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "Deployed endpoint outcomes",
+      "description": "Recent raw observation counts by result. Series stop after 30 minutes without fresh evidence. Verify original process status in the deployment report.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "pqtls-prom"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "pqtls-prom"
+          },
+          "refId": "A",
+          "expr": "pqtls_last_run_observations{service=~\"${service:regex}\",environment=~\"${environment:regex}\",service!=\"\",environment!=\"\",check=\"deployed_endpoint\"} and on(service,environment,check,job,instance) ((pqtls_last_run_timestamp_seconds{service=~\"${service:regex}\",environment=~\"${environment:regex}\",service!=\"\",environment!=\"\"} >= time() - 1800) and on(service,environment,check,job,instance) (pqtls_last_run_timestamp_seconds{service=~\"${service:regex}\",environment=~\"${environment:regex}\",service!=\"\",environment!=\"\"} <= time()))",
+          "legendFormat": "{{service}} / {{environment}} / {{instance}} / {{result}}",
+          "instant": false,
+          "range": true,
+          "format": "time_series"
+        }
+      ],
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 12,
+        "y": 0
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "id": 3,
+      "type": "table",
+      "title": "Policy drift by dimension",
+      "description": "Latest fresh active state. A runtime match applies to the sampled offers. An empty table means no recent evidence.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "pqtls-prom"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "pqtls-prom"
+          },
+          "refId": "A",
+          "expr": "(pqtls_policy_drift_state{service=~\"${service:regex}\",environment=~\"${environment:regex}\",service!=\"\",environment!=\"\"} == 1) and on(service,environment,check,job,instance) ((pqtls_last_run_timestamp_seconds{service=~\"${service:regex}\",environment=~\"${environment:regex}\",service!=\"\",environment!=\"\"} >= time() - 1800) and on(service,environment,check,job,instance) (pqtls_last_run_timestamp_seconds{service=~\"${service:regex}\",environment=~\"${environment:regex}\",service!=\"\",environment!=\"\"} <= time()))",
+          "legendFormat": "{{service}} / {{environment}} / {{instance}} / {{dimension}} / {{result}}",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        }
+      ],
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 0,
+        "y": 9
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "options": {}
+    },
+    {
+      "id": 4,
+      "type": "timeseries",
+      "title": "Evidence age (seconds)",
+      "description": "Time since the actual observed check completed. Above 1800 seconds is stale. Negative age signals a clock mismatch.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "pqtls-prom"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "pqtls-prom"
+          },
+          "refId": "A",
+          "expr": "time() - pqtls_last_run_timestamp_seconds{service=~\"${service:regex}\",environment=~\"${environment:regex}\",service!=\"\",environment!=\"\"}",
+          "legendFormat": "{{service}} / {{environment}} / {{instance}} / {{check}}",
+          "instant": false,
+          "range": true,
+          "format": "time_series"
+        }
+      ],
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 12,
+        "y": 9
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "Logged HTTPS requests (10 minutes)",
+      "description": "Estimated counter increase, split by observed group. Includes missing and unknown. Empty data and no observed traffic have different meanings.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "pqtls-prom"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "pqtls-prom"
+          },
+          "refId": "A",
+          "expr": "increase(pqtls_live_requests_total{service=~\"${service:regex}\",environment=~\"${environment:regex}\",service!=\"\",environment!=\"\"}[10m])",
+          "legendFormat": "{{service}} / {{environment}} / {{instance}} / {{class}}",
+          "instant": false,
+          "range": true,
+          "format": "time_series"
+        }
+      ],
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 0,
+        "y": 18
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "id": 6,
+      "type": "timeseries",
+      "title": "Classical share of classified requests (%)",
+      "description": "A zero classified denominator produces no result. Inspect the raw classified volume, unknowns and scrape health.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "pqtls-prom"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "pqtls-prom"
+          },
+          "refId": "A",
+          "expr": "(100 * sum without(class) (increase(pqtls_live_requests_total{service=~\"${service:regex}\",environment=~\"${environment:regex}\",service!=\"\",environment!=\"\",class=\"classical\"}[10m])) / sum without(class) (increase(pqtls_live_requests_total{service=~\"${service:regex}\",environment=~\"${environment:regex}\",service!=\"\",environment!=\"\",class=~\"hybrid|classical\"}[10m]))) and (sum without(class) (increase(pqtls_live_requests_total{service=~\"${service:regex}\",environment=~\"${environment:regex}\",service!=\"\",environment!=\"\",class=~\"hybrid|classical\"}[10m])) > 0)",
+          "legendFormat": "{{service}} / {{environment}} / {{instance}}",
+          "instant": false,
+          "range": true,
+          "format": "time_series"
+        }
+      ],
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 12,
+        "y": 18
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "id": 7,
+      "type": "timeseries",
+      "title": "Collector source and scrape health",
+      "description": "1 = up; 0 = down. A target removed from discovery can disappear. Source health reflects the previous file poll; independently verify the live log advances.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "pqtls-prom"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "pqtls-prom"
+          },
+          "refId": "A",
+          "expr": "pqtls_live_log_source_up{service=~\"${service:regex}\",environment=~\"${environment:regex}\",service!=\"\",environment!=\"\"}",
+          "legendFormat": "{{service}} / {{environment}} / {{instance}} / source",
+          "instant": false,
+          "range": true,
+          "format": "time_series"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "pqtls-prom"
+          },
+          "refId": "B",
+          "expr": "up{job=\"pqtls-collector\",service=~\"${service:regex}\",environment=~\"${environment:regex}\",service!=\"\",environment!=\"\"}",
+          "legendFormat": "{{service}} / {{environment}} / {{instance}} / scrape",
+          "instant": false,
+          "range": true,
+          "format": "time_series"
+        }
+      ],
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 0,
+        "y": 27
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "id": 8,
+      "type": "table",
+      "title": "Missing, stale or future evidence",
+      "description": "Requires an expected-check inventory for each service/environment/check. The expected gauge remains present for a check without fresh evidence.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "pqtls-prom"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "pqtls-prom"
+          },
+          "refId": "A",
+          "expr": "(pqtls_expected_check{service=~\"${service:regex}\",environment=~\"${environment:regex}\",service!=\"\",environment!=\"\"} == 1) unless on(service,environment,check) ((pqtls_last_run_timestamp_seconds{service=~\"${service:regex}\",environment=~\"${environment:regex}\",service!=\"\",environment!=\"\"} >= time() - 1800) and on(service,environment,check,job,instance) (pqtls_last_run_timestamp_seconds{service=~\"${service:regex}\",environment=~\"${environment:regex}\",service!=\"\",environment!=\"\"} <= time()))",
+          "legendFormat": "{{service}} / {{environment}} / {{instance}} / {{check}}",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        }
+      ],
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 12,
+        "y": 27
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "options": {}
+    }
+  ]
+}

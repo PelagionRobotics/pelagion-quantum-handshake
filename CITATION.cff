@@ -1,0 +1,23 @@
+# Citation metadata. GitHub shows it as "Cite this repository".
+# Update version with each release.
+cff-version: 1.2.0
+message: "If you use PQ-TLS in your work, please cite it as below."
+title: "PQ-TLS: hybrid post-quantum TLS verification toolkit"
+type: software
+authors:
+  - given-names: Hirad
+    family-names: Emamialagha
+version: 0.10.0
+license: MIT
+repository-code: "https://github.com/PelagionRobotics/pelagion-quantum-handshake"
+abstract: >-
+  PQ-TLS finds the connections an application's source depends on, checks
+  which key exchange group a TLS endpoint negotiates, and counts hybrid and
+  classical requests at an NGINX terminator, with evidence a reviewer can
+  check.
+keywords:
+  - post-quantum cryptography
+  - hybrid key exchange
+  - TLS
+  - X25519MLKEM768
+  - pytest

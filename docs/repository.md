@@ -1,0 +1,26 @@
+# Repository map
+
+Paths below start at the extracted release root. The Python and Rust tooling share the `pytest-pqtls/` project directory.
+
+| Path | Contents and responsibility |
+|---|---|
+| `README.md`, `docs/` | Project overview, documentation index, philosophy, architecture, first-run guide and repository navigation. |
+| `mkdocs.yml`, `docs/mkdocs/`, `docs/assets/`, `.github/workflows/docs-site.yml` | HTML documentation site: configuration, build hook, landing page, theme overrides, language picker, Quick help script, flag icons, artwork, pinned build tools and the GitHub Pages workflow. The build output `site/` is ignored. |
+| `ROADMAP.md`, `LIMITATIONS.md`, `CONTRIBUTING.md`, `SECURITY.md`, `LICENSE`, `CITATION.cff` | Direction, release boundaries, development process, vulnerability reporting, redistribution terms and how to cite the project. |
+| `.github/ISSUE_TEMPLATE/`, `.github/pull_request_template.md` | Issue forms for bugs, accessibility barriers and feature requests, and the pull request checklist. |
+| `.github/workflows/tests.yml`, `pytest-pqtls/conftest.py` | Continuous integration for the Python suite on Python 3.15 and 3.10 and for the Rust collector, and the test setting that skips or requires the hybrid TLS tests. |
+| `pytest-pqtls/pyproject.toml`, `pytest-pqtls/dist/` | Python package metadata, six CLI entry points and installable wheels. Use the wheel matching the release; 0.8.0 is retained for archived edition instructions. |
+| `pytest-pqtls/src/pytest_pqtls/discovery/` | Source traversal, Python and Spring recognition, finding records, origin mapping, scan-and-check orchestration, terminal presentation. |
+| `pytest-pqtls/src/pytest_pqtls/` | Fixture plugin and TLS helper, endpoint probe, drift checker, metrics, runner, retries, job queue and reports. |
+| `pytest-pqtls/tests/`, `pytest-pqtls/examples/` | Python regression suites, the upload fixture example and the small orders service used in the first-run guide. |
+| [`examples/cloud/`](../examples/cloud/README.md) | AWS, Google Cloud and Azure templates, offline validation and original loopback samples. The companion retains its vendored 0.8.0 wheel. |
+| `pytest-pqtls/discovery/`, `pytest-pqtls/execution/` | User-facing CLI references and sample deployment/runner configuration. |
+| `pytest-pqtls/collector/` | Rust crate, tests, log formats and alert rules. Build the collector from source. |
+| `pytest-pqtls/nginx/` | Optional TLS policy profiles, drift guide and local integration tests. |
+| `pytest-pqtls/monitoring/`, `pytest-pqtls/visibility/`, `pytest-pqtls/ci/` | Prometheus and Slack configuration, Grafana dashboard and Compose stack, GitLab job template. |
+| `local-example/` | Captured loopback evidence and the HTML, JSON and PDF reports generated from it. |
+| `verification/`, `SHA256SUMS` | Versioned test and editorial evidence, dashboard query cases and the original 0.9.1 archive manifest. |
+| `editions/` | Thirteen archived documentation editions. Each has Markdown, PDF and configuration companions. |
+| `AGENTS.md`, `CLAUDE.md`, `.agents/`, `.claude/`, `.codex/`, `.cloud/` | Agent instructions and navigation for explanation, demo, integration and development. |
+
+**Example change.** To add support for another FastAPI declaration, start in `discovery/python_source.py` under the Python source tree. Add positive and negative source examples in `tests/test_discovery.py`, update the coverage table in the discovery guide, then exercise the installed `pqtls-scan` command. [Contributing](../CONTRIBUTING.md)

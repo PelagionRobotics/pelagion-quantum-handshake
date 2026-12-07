@@ -1,0 +1,59 @@
+{
+  "editions": {
+    "ar": {
+      "pairs": 12,
+      "pages": 48
+    },
+    "de": {
+      "pairs": 12,
+      "pages": 44
+    },
+    "en": {
+      "pairs": 12,
+      "pages": 39
+    },
+    "es": {
+      "pairs": 12,
+      "pages": 41
+    },
+    "fr": {
+      "pairs": 12,
+      "pages": 41
+    },
+    "hi": {
+      "pairs": 12,
+      "pages": 39
+    },
+    "ja": {
+      "pairs": 12,
+      "pages": 42
+    },
+    "ko": {
+      "pairs": 12,
+      "pages": 39
+    },
+    "nl": {
+      "pairs": 12,
+      "pages": 44
+    },
+    "pt-BR": {
+      "pairs": 12,
+      "pages": 42
+    },
+    "ru": {
+      "pairs": 12,
+      "pages": 46
+    },
+    "uk": {
+      "pairs": 12,
+      "pages": 44
+    },
+    "zh-Hans": {
+      "pairs": 12,
+      "pages": 32
+    }
+  },
+  "markdown_manifest_sha256": "0e3f10cbed95dbde648e8a57424de0b1d0f2a064d03e15b3572cca7da6ddb612",
+  "pdf_manifest_sha256": "98cde8a69b05e9a75df51bc92ce3c1022354d1d218f27b77b0cc40dcb2ae1987",
+  "errors": []
+}

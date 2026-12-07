@@ -1,0 +1,54 @@
+name: Bug report
+description: A command, fixture or report behaved differently from its guide.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. For a security vulnerability, do not use this form: open the **Security** tab and select **Report a vulnerability**.
+        Remove hostnames, tokens and other private details from anything you paste.
+  - type: input
+    id: version
+    attributes:
+      label: PQ-TLS version
+      placeholder: "0.10.0"
+    validations:
+      required: true
+  - type: textarea
+    id: command
+    attributes:
+      label: What did you run?
+      description: The command, pytest test or configuration, and the directory you ran it from.
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened?
+      description: Include the JSON result or error message.
+    validations:
+      required: true
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      options:
+        - Linux
+        - WSL2
+        - Windows
+        - macOS
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: runtime
+    attributes:
+      label: Python and OpenSSL versions
+      description: "Output of: python -c \"import ssl, sys; print(sys.version, ssl.OPENSSL_VERSION)\""

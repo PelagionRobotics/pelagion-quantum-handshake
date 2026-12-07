@@ -1,0 +1,12 @@
+groups:
+  - name: pqtls-expected-local
+    rules:
+      - record: pqtls_expected_check
+        expr: vector(1)
+        labels: {service: uploads-api, environment: staging, check: client_fixture}
+      - record: pqtls_expected_check
+        expr: vector(1)
+        labels: {service: uploads-api, environment: staging, check: deployed_endpoint}
+      - record: pqtls_expected_check
+        expr: vector(1)
+        labels: {service: uploads-api, environment: staging, check: policy_drift}

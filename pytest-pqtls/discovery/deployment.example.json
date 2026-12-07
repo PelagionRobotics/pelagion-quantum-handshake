@@ -1,0 +1,6 @@
+{
+  "targets": [
+    {"origin": "https://orders.example.com", "route_roots": ["services/orders"]},
+    {"origin": "https://billing.example.com", "env_keys": ["BILLING_URL"]}
+  ]
+}

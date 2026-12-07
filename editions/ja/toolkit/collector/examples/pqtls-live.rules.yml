@@ -1,0 +1,31 @@
+groups:
+  - name: pqtls-live
+    rules:
+      - record: pqtls_live:requests_10m
+        expr: sum without (class) (increase(pqtls_live_requests_total[10m]))
+      - record: pqtls_live:classical_share_10m
+        expr: sum without (class) (increase(pqtls_live_requests_total{class="classical"}[10m])) / sum without (class) (increase(pqtls_live_requests_total{class=~"classical|hybrid"}[10m]))
+      - alert: PqTlsLiveClassicalShareHigh
+        expr: (pqtls_live:classical_share_10m > 0.05) and (sum without (class) (increase(pqtls_live_requests_total{class=~"hybrid|classical"}[10m])) >= 100)
+        for: 5m
+        annotations:
+          summary: Over 5% of classified HTTPS requests used a classical group.
+      - alert: PqTlsLiveGroupEvidenceMissing
+        expr: (sum without (class) (increase(pqtls_live_requests_total{class=~"missing|unknown"}[10m])) / pqtls_live:requests_10m > 0.10) and (pqtls_live:requests_10m >= 100)
+        for: 5m
+        annotations:
+          summary: Over 10% of HTTPS requests have a missing or unrecognized group.
+      - alert: PqTlsLiveLogUnavailable
+        expr: pqtls_live_log_source_up == 0
+        for: 2m
+        annotations:
+          summary: The collector cannot read its configured log.
+      - alert: PqTlsLiveScrapeFailed
+        expr: up{job="pqtls-collector"} == 0
+        for: 2m
+        annotations:
+          summary: Prometheus cannot scrape the configured TLS log collector.
+      - alert: PqTlsLiveInvalidRecords
+        expr: increase(pqtls_live_invalid_records_total[10m]) > 0
+        annotations:
+          summary: The TLS log contains malformed or oversized records.

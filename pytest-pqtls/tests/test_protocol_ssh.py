@@ -1,0 +1,240 @@
+"""Project-authored synthetic SSH evidence; no live peer or private credentials."""
+
+import base64
+import hashlib
+import json
+import struct
+
+from cryptography.hazmat.primitives import hashes
+from cryptography.hazmat.primitives.asymmetric import padding, rsa
+import pytest
+
+from pytest_pqtls import probe
+
+
+_KEX = b"diffie-hellman-group14-sha256"
+_OTHER = b"curve25519-sha256"
+# Public mathematical primes from RFC 2409 group 2 and RFC 5114 group 22.
+# Using publicly known factors makes the derived key TEST ONLY.
+_P = int(
+    "FFFFFFFFFFFFFFFFC90FDAA22168C234C4C6628B80DC1CD1"
+    "29024E088A67CC74020BBEA63B139B22514A08798E3404DD"
+    "EF9519B3CD3A431B302B0A6DF25F14374FE1356D6D51C245"
+    "E485B576625E7EC6F44C42E9A637ED6B0BFF5CB6F406B7ED"
+    "EE386BFB5A899FA5AE9F24117C4B1FE649286651ECE65381"
+    "FFFFFFFFFFFFFFFF", 16,
+)
+_Q = int(
+    "B10B8F96A080E01DDE92DE5EAE5D54EC52C99FBCFB06A3C6"
+    "9A6A9DCA52D23B616073E28675A23D189838EF1E2EE652C0"
+    "13ECB4AEA906112324975C3CD49B83BFACCBDD7D90C4BD70"
+    "98488E9C219A73724EFFD6FAE5644738FAA31A4FF55BCCC0"
+    "A151AF5F0DC8B4BD45BF37DF365C1A65E68CFDA76D4DA708"
+    "DF1FB2BC2E4A4371", 16,
+)
+
+
+def _b64(raw):
+    return base64.b64encode(raw).decode("ascii")
+
+
+def _wire_string(value):
+    return struct.pack(">I", len(value)) + value
+
+
+def _number(value):
+    return value.to_bytes((value.bit_length() + 8) // 8, "big")
+
+
+def _host_blob(modulus):
+    return b"".join(map(_wire_string, (b"ssh-rsa", _number(65537), _number(modulus))))
+
+
+def _offer(cookie, kex):
+    names = (kex, b"rsa-sha2-256", b"aes128-ctr", b"aes128-ctr",
+             b"hmac-sha2-256", b"hmac-sha2-256", b"none", b"none", b"", b"")
+    return bytes([20]) + cookie * 16 + b"".join(map(_wire_string, names)) + bytes(5)
+
+
+@pytest.fixture(scope="module")
+def signed_exchange():
+    p, q = _P, _Q
+    pub = rsa.RSAPublicNumbers(65537, p * q)
+    d = pow(pub.e, -1, (p - 1) * (q - 1))
+    key = rsa.RSAPrivateNumbers(p, q, d, d % (p - 1), d % (q - 1), pow(q, -1, p), pub).private_key()
+    pin = _host_blob(pub.n)
+    vc, vs = b"SSH-2.0-FixtureClient", b"SSH-2.0-FixtureServer"
+    ic, ins = _offer(b"C", _KEX + b"," + _OTHER), _offer(b"S", _OTHER + b"," + _KEX)
+    # Deliberately tiny synthetic DH exponents: e = 2^11, f = 2^13, K = 2^(11*13).
+    e, f, shared = map(_number, (1 << 11, 1 << 13, 1 << 143))
+    fields = b"".join(map(_wire_string, (vc, vs, ic, ins, pin, e, f, shared)))
+    signature = key.sign(hashlib.sha256(fields).digest(), padding.PKCS1v15(), hashes.SHA256())
+    signature_blob = _wire_string(b"rsa-sha2-256") + _wire_string(signature)
+    reply = bytes([31]) + _wire_string(pin) + _wire_string(f) + _wire_string(signature_blob)
+    messages = [("server", ins), ("client", ic), ("client", bytes([30]) + _wire_string(e)),
+                ("server", reply), ("server", bytes([21])), ("client", bytes([21]))]
+    return pin, {
+        "schema_version": 1,
+        "client_version": vc.decode("ascii"),
+        "server_version": vs.decode("ascii"),
+        "shared_secret": _b64(shared),
+        "messages": [{"from": side, "payload": _b64(data)} for side, data in messages],
+    }
+
+
+@pytest.fixture
+def paths(tmp_path, signed_exchange, monkeypatch):
+    pin, doc = signed_exchange
+
+    def unexpected_network(*args, **kwargs):
+        pytest.fail("SSH evidence must not connect or resolve a host")
+
+    monkeypatch.setattr(probe.socket, "create_connection", unexpected_network)
+    monkeypatch.setattr(probe.socket, "getaddrinfo", unexpected_network)
+    root = tmp_path / "fixtures"
+    root.mkdir()
+    recording = root / "exchange.json"
+    recording.write_text(json.dumps(doc))
+    config = tmp_path / "targets.json"
+    config.write_text(json.dumps({
+        "schema_version": 1,
+        "fixture_root": "fixtures",
+        "targets": {"sample": {
+            "protocol": "ssh", "mode": "recorded", "host": "ssh.example.test", "port": 22,
+            "host_key": _b64(pin), "fixture": "exchange.json",
+        }},
+    }))
+    return config, recording
+
+
+def _invoke(paths, capsys, name="sample"):
+    code = probe.main([name, "--protocol", "ssh", "--protocol-config", str(paths[0])])
+    output = capsys.readouterr()
+    assert output.err == ""
+    return code, json.loads(output.out)
+
+
+def _edit(path, change):
+    data = json.loads(path.read_text())
+    change(data)
+    path.write_text(json.dumps(data))
+
+
+def test_verifies_recorded_exchange_against_provisioned_key(paths, signed_exchange, capsys, monkeypatch):
+    monkeypatch.setenv("PQTLS_SERVICE", "https-default")
+    monkeypatch.setenv("PQTLS_ENVIRONMENT", "https-default")
+    code, data = _invoke(paths, capsys)
+    expected_ref = _b64(hashlib.sha256(signed_exchange[0]).digest()).rstrip("=")
+    assert (code, data["result"], data["reason"], data["completed"]) == (
+        0, "verified_recording", "verified_exchange", True)
+    assert (data["schema_version"], data["protocol"], data["observer"]) == (1, "ssh", "recorded_fixture")
+    assert data["target"] == {"name": "sample", "host": "ssh.example.test", "port": 22}
+    assert data["trust"] == {"status": "verified", "reference": f"SHA256:{expected_ref}", "mode": "ssh_host_key_pin"}
+    assert data["offered"]["client"]["kex"] == [_KEX.decode(), _OTHER.decode()]
+    assert data["offered"]["server"]["kex"] == [_OTHER.decode(), _KEX.decode()]
+    assert data["selected"]["kex"] == _KEX.decode()
+
+
+def test_independently_wrong_pin_fails_trust(paths, capsys):
+    other_key = _host_blob(((1 << 1279) - 1) * _Q)
+    _edit(paths[0], lambda data: data["targets"]["sample"].update(host_key=_b64(other_key)))
+    code, data = _invoke(paths, capsys)
+    assert (code, data["reason"], data["trust"]["status"]) == (2, "host_key_mismatch", "failed")
+    assert not data["completed"] and data["selected"]["kex"] == _KEX.decode()
+
+
+@pytest.mark.parametrize("index,offset", [(3, -1), (0, 1)], ids=["signature", "signed-kexinit-cookie"])
+def test_signature_and_signed_offer_tampering_fail(paths, capsys, index, offset):
+    def tamper(document):
+        row = document["messages"][index]
+        raw = bytearray(base64.b64decode(row["payload"]))
+        raw[offset] ^= 1
+        row["payload"] = _b64(raw)
+
+    _edit(paths[1], tamper)
+    code, data = _invoke(paths, capsys)
+    assert (code, data["reason"], data["trust"]["status"]) == (2, "invalid_signature", "failed")
+    assert not data["completed"] and data["selected"]["kex"] == _KEX.decode()
+
+
+@pytest.mark.parametrize("count,selected,trust", [
+    (1, False, "not_checked"), (2, True, "not_checked"), (5, True, "verified"),
+])
+def test_ssh_truncation_retains_only_supported_evidence(paths, capsys, count, selected, trust):
+    _edit(paths[1], lambda doc: doc.update(messages=doc["messages"][:count]))
+    code, data = _invoke(paths, capsys)
+    assert (code, data["reason"], data["trust"]["status"]) == (2, "truncated_exchange", trust)
+    assert not data["completed"] and data["offered"]["server"]
+    assert (data["offered"]["client"] is not None) == (count >= 2)
+    assert (data["selected"] is not None) == selected
+
+
+def test_two_newkeys_from_one_direction_do_not_complete(paths, capsys):
+    _edit(paths[1], lambda doc: doc["messages"][-1].update({"from": "server"}))
+    code, data = _invoke(paths, capsys)
+    assert (code, data["reason"], data["trust"]["status"]) == (2, "invalid_fixture", "verified")
+    assert not data["completed"]
+
+
+def test_unsupported_profile_keeps_offers_and_selection(paths, capsys):
+    unsupported = b"diffie-hellman-group99-sha256"
+
+    def change_offers(doc):
+        for row in doc["messages"][:2]:
+            row["payload"] = _b64(base64.b64decode(row["payload"]).replace(_KEX, unsupported))
+
+    _edit(paths[1], change_offers)
+    code, data = _invoke(paths, capsys)
+    assert (code, data["reason"], data["trust"]["status"]) == (2, "unsupported_profile", "not_checked")
+    assert not data["completed"] and data["selected"]["kex"] == unsupported.decode()
+
+
+def test_ssh_unconfigured_and_live_requests_are_explicit(paths, capsys):
+    assert probe.main(["sample", "--protocol", "ssh"]) == 2
+    assert json.loads(capsys.readouterr().out)["reason"] == "missing_protocol_config"
+    code, data = _invoke(paths, capsys, "unlisted")
+    assert (code, data["reason"]) == (2, "unconfigured_target")
+    _edit(paths[0], lambda doc: doc["targets"]["sample"].update(mode="live"))
+    code, data = _invoke(paths, capsys)
+    assert (code, data["reason"], data["target"]["host"]) == (2, "unsupported_mode", "ssh.example.test")
+
+
+def test_ssh_fixture_paths_and_file_size_are_bounded(paths, capsys):
+    paths[1].write_bytes(b" " * (64 * 1024 + 1))
+    code, data = _invoke(paths, capsys)
+    assert (code, data["reason"]) == (2, "fixture_too_large")
+    _edit(paths[0], lambda doc: doc["targets"]["sample"].update(fixture="missing.json"))
+    code, data = _invoke(paths, capsys)
+    assert (code, data["reason"]) == (2, "missing_fixture")
+    _edit(paths[0], lambda doc: doc["targets"]["sample"].update(fixture="../targets.json"))
+    code, data = _invoke(paths, capsys)
+    assert (code, data["reason"]) == (2, "invalid_fixture_path")
+
+
+def test_ssh_fixture_symlink_cannot_escape_root(paths, capsys):
+    link = paths[1].with_name("escape.json")
+    try:
+        link.symlink_to(paths[0])
+    except OSError:
+        pytest.skip("symlink creation unavailable")
+    _edit(paths[0], lambda doc: doc["targets"]["sample"].update(fixture=link.name))
+    code, data = _invoke(paths, capsys)
+    assert (code, data["reason"]) == (2, "invalid_fixture_path")
+
+
+@pytest.mark.parametrize("option", [
+    ["--metrics-file", "snapshot.prom"], ["--service", "api"], ["--environment", "ci"],
+    ["--timeout", "5"], ["--ca-file", "ca.pem"], ["--require-hybrid"],
+    ["--retry-config", "retry.json"], ["--retries", "0"],
+])
+def test_ssh_rejects_https_options(paths, option, capsys):
+    snapshot = paths[0].with_name("snapshot.prom")
+    snapshot.write_text("unchanged")
+    if option[0] == "--metrics-file":
+        option = [option[0], str(snapshot)]
+    with pytest.raises(SystemExit) as exc:
+        probe.main(["sample", "--protocol", "ssh", "--protocol-config", str(paths[0]), *option])
+    output = capsys.readouterr()
+    assert exc.value.code == 2 and output.out == ""
+    assert "do not apply to a recorded SSH check" in output.err
+    assert snapshot.read_text() == "unchanged"

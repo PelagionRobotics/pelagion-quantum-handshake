@@ -1,0 +1,74 @@
+rule_files:
+  - pqtls-live.rules.yml
+evaluation_interval: 1m
+tests:
+  - interval: 1m
+    input_series:
+      - series: 'pqtls_live_requests_total{instance="a",class="hybrid"}'
+        values: '0+18x20'
+      - series: 'pqtls_live_requests_total{instance="a",class="classical"}'
+        values: '0+2x20'
+      - series: 'pqtls_live_requests_total{instance="a",class="missing"}'
+        values: '0+4x20'
+      - series: 'pqtls_live_requests_total{instance="a",class="unknown"}'
+        values: '0+0x20'
+      - series: 'pqtls_live_requests_total{instance="quiet",class="classical"}'
+        values: '0+1x20'
+      - series: 'pqtls_live_log_source_up{instance="b"}'
+        values: '0+0x20'
+      - series: 'up{job="pqtls-collector",instance="c"}'
+        values: '0+0x20'
+    alert_rule_test:
+      - eval_time: 15m
+        alertname: PqTlsLiveClassicalShareHigh
+        exp_alerts:
+          - exp_labels: {instance: a}
+            exp_annotations:
+              summary: Over 5% of classified HTTPS requests used a classical group.
+      - eval_time: 15m
+        alertname: PqTlsLiveGroupEvidenceMissing
+        exp_alerts:
+          - exp_labels: {instance: a}
+            exp_annotations:
+              summary: Over 10% of HTTPS requests have a missing or unrecognized group.
+      - eval_time: 3m
+        alertname: PqTlsLiveLogUnavailable
+        exp_alerts:
+          - exp_labels: {instance: b}
+            exp_annotations:
+              summary: The collector cannot read its configured log.
+      - eval_time: 3m
+        alertname: PqTlsLiveScrapeFailed
+        exp_alerts:
+          - exp_labels: {instance: c, job: pqtls-collector}
+            exp_annotations:
+              summary: Prometheus cannot scrape the configured TLS log collector.
+  - interval: 1m
+    input_series:
+      - series: 'pqtls_live_requests_total{instance="threshold",class="hybrid"}'
+        values: '0+95x25'
+      - series: 'pqtls_live_requests_total{instance="threshold",class="classical"}'
+        values: '0+5x25'
+      - series: 'pqtls_live_requests_total{instance="idle",class="hybrid"}'
+        values: '0x25'
+      - series: 'pqtls_live_requests_total{instance="idle",class="classical"}'
+        values: '0x25'
+      - series: 'pqtls_live_requests_total{instance="missing-only",class="missing"}'
+        values: '0+20x25'
+      - series: 'pqtls_live_invalid_records_total{instance="bad-format"}'
+        values: '0x6 1x18'
+    alert_rule_test:
+      - {eval_time: 15m, alertname: PqTlsLiveClassicalShareHigh, exp_alerts: []}
+      - eval_time: 15m
+        alertname: PqTlsLiveGroupEvidenceMissing
+        exp_alerts:
+          - exp_labels: {instance: missing-only}
+            exp_annotations:
+              summary: Over 10% of HTTPS requests have a missing or unrecognized group.
+      - eval_time: 8m
+        alertname: PqTlsLiveInvalidRecords
+        exp_alerts:
+          - exp_labels: {instance: bad-format}
+            exp_annotations:
+              summary: The TLS log contains malformed or oversized records.
+      - {eval_time: 20m, alertname: PqTlsLiveInvalidRecords, exp_alerts: []}

@@ -1,0 +1,119 @@
+{
+  "ar": {
+    "documents": 12,
+    "pages": 48,
+    "external_links": 58,
+    "companion_pdf_links": 19,
+    "in_document_links": 1,
+    "missing_glyphs": 0,
+    "out_of_bounds_glyphs": 0
+  },
+  "de": {
+    "documents": 12,
+    "pages": 44,
+    "external_links": 46,
+    "companion_pdf_links": 22,
+    "in_document_links": 1,
+    "missing_glyphs": 0,
+    "out_of_bounds_glyphs": 0
+  },
+  "en": {
+    "documents": 12,
+    "pages": 39,
+    "external_links": 50,
+    "companion_pdf_links": 19,
+    "in_document_links": 1,
+    "missing_glyphs": 0,
+    "out_of_bounds_glyphs": 0
+  },
+  "es": {
+    "documents": 12,
+    "pages": 41,
+    "external_links": 49,
+    "companion_pdf_links": 23,
+    "in_document_links": 1,
+    "missing_glyphs": 0,
+    "out_of_bounds_glyphs": 0
+  },
+  "fr": {
+    "documents": 12,
+    "pages": 41,
+    "external_links": 46,
+    "companion_pdf_links": 23,
+    "in_document_links": 1,
+    "missing_glyphs": 0,
+    "out_of_bounds_glyphs": 0
+  },
+  "hi": {
+    "documents": 12,
+    "pages": 39,
+    "external_links": 50,
+    "companion_pdf_links": 21,
+    "in_document_links": 1,
+    "missing_glyphs": 0,
+    "out_of_bounds_glyphs": 0
+  },
+  "ja": {
+    "documents": 12,
+    "pages": 42,
+    "external_links": 50,
+    "companion_pdf_links": 19,
+    "in_document_links": 1,
+    "missing_glyphs": 0,
+    "out_of_bounds_glyphs": 0
+  },
+  "ko": {
+    "documents": 12,
+    "pages": 39,
+    "external_links": 47,
+    "companion_pdf_links": 19,
+    "in_document_links": 1,
+    "missing_glyphs": 0,
+    "out_of_bounds_glyphs": 0
+  },
+  "nl": {
+    "documents": 12,
+    "pages": 44,
+    "external_links": 48,
+    "companion_pdf_links": 20,
+    "in_document_links": 1,
+    "missing_glyphs": 0,
+    "out_of_bounds_glyphs": 0
+  },
+  "pt-BR": {
+    "documents": 12,
+    "pages": 42,
+    "external_links": 46,
+    "companion_pdf_links": 23,
+    "in_document_links": 1,
+    "missing_glyphs": 0,
+    "out_of_bounds_glyphs": 0
+  },
+  "ru": {
+    "documents": 12,
+    "pages": 46,
+    "external_links": 49,
+    "companion_pdf_links": 21,
+    "in_document_links": 1,
+    "missing_glyphs": 0,
+    "out_of_bounds_glyphs": 0
+  },
+  "uk": {
+    "documents": 12,
+    "pages": 44,
+    "external_links": 47,
+    "companion_pdf_links": 21,
+    "in_document_links": 1,
+    "missing_glyphs": 0,
+    "out_of_bounds_glyphs": 0
+  },
+  "zh-Hans": {
+    "documents": 12,
+    "pages": 32,
+    "external_links": 45,
+    "companion_pdf_links": 20,
+    "in_document_links": 1,
+    "missing_glyphs": 0,
+    "out_of_bounds_glyphs": 0
+  }
+}

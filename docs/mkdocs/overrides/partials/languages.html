@@ -1,0 +1,25 @@
+{#- Header language picker for the archived field guide editions.
+    A native disclosure: it opens with Enter or Space and needs no script.
+    docs/assets/site.js adds closing with Escape or an outside click. -#}
+{% set editions = config.extra.editions %}
+<details class="pq-lang" data-pq-lang>
+  <summary class="pq-lang__button">
+    <span class="pq-lang__icon" aria-hidden="true">{% include ".icons/material/translate.svg" %}</span>
+    <span class="pq-lang__label">Languages</span>
+  </summary>
+  <div class="pq-lang__menu">
+    <p class="pq-lang__note">The field guide in {{ editions | length }} languages, from the 0.8.0 release. The current documentation is in English.</p>
+    <ul>
+      {% for e in editions %}
+        <li>
+          <a href="{{ ('editions/' ~ e.code ~ '/paper/hybrid-tls-field-guide.html') | url }}" hreflang="{{ e.code }}">
+            <img class="pq-flag" src="{{ ('docs/assets/flags/' ~ e.code ~ '.svg') | url }}" alt="" width="20" height="15">
+            <span lang="{{ e.code }}"{% if e.dir %} dir="{{ e.dir }}"{% endif %}>{{ e.native }}</span>
+            {% if e.english != e.native %}<span class="pq-lang__english">{{ e.english }}</span>{% endif %}
+          </a>
+        </li>
+      {% endfor %}
+    </ul>
+    <a class="pq-lang__all" href="{{ 'editions/index.html' | url }}">All editions, reviews and PDFs</a>
+  </div>
+</details>
