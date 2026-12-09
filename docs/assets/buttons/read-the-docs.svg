@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="154" height="36" viewBox="0 0 154 36" role="img" aria-label="Read the docs">
+<title>Read the docs</title>
+<defs><linearGradient id="rim" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5fd3a5"/><stop offset="1" stop-color="#8e93e3"/></linearGradient></defs>
+<rect x="1" y="1" width="152" height="34" rx="17" fill="#0f1a24" stroke="url(#rim)" stroke-width="1.5"/>
+<g transform="translate(15 10)"><path d="M8 4.1C6.3 3 3.8 2.8 1.5 3.3V12.7C3.8 12.2 6.3 12.4 8 13.5C9.7 12.4 12.2 12.2 14.5 12.7V3.3C12.2 2.8 9.7 3 8 4.1ZM8 4.1V13.5" fill="none" stroke="#5fd3a5" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></g>
+<text x="39" y="23" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" font-weight="600" fill="#eef3f7">Read the docs</text>
+</svg>

@@ -91,9 +91,9 @@
     {
       id: "languages",
       question: "Which languages are available?",
-      keywords: ["language", "languages", "translation", "translated", "translate", "arabic", "german", "spanish", "french", "hindi", "japanese", "korean", "dutch", "portuguese", "russian", "ukrainian", "chinese", "english", "edition", "editions"],
+      keywords: ["language", "languages", "translation", "translated", "translate", "arabic", "german", "spanish", "french", "hindi", "japanese", "korean", "dutch", "persian", "farsi", "portuguese", "russian", "turkish", "ukrainian", "chinese", "english", "edition", "editions"],
       answer: [
-        "The field guide is available in 13 languages, each with a PDF. These editions capture the 0.8.0 guidance; the current documentation is in English.",
+        "The field guide is available in 15 languages, each with a PDF. These editions capture the 0.8.0 guidance; the current documentation is in English.",
         "Use the Languages button at the top of any page to switch."
       ],
       links: [link("editions/index.html", "All editions")]
