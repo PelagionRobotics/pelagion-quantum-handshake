@@ -19,7 +19,7 @@ pytest-pqtls/pyproject.toml, so it never states a stale version.
 
 Archived editions (editions/<code>/...):
 - Their pages get a lower search weight, because they repeat the same terms
-  in thirteen languages and the current guides should rank first.
+  in fifteen languages and the current guides should rank first.
 - Each page declares its language and writing direction (pq_lang, pq_dir),
   which overrides/main.html applies, so Arabic reads right to left and
   screen readers use the right pronunciation.

@@ -268,6 +268,128 @@
   }
 }
 
+/* ---------- Header button to the source repository (partials/header.html) ---------- */
+
+/* Filled, so it is the one thing in the header that reads as an action. */
+.pq-repo {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.4rem;
+  height: 1.8rem;
+  margin: 0 0.2rem 0 0.5rem;
+  padding: 0 0.75rem;
+  border: 1px solid var(--pq-navy);
+  border-radius: 1rem;
+  background: var(--pq-navy);
+  color: #fff;
+  font-size: 0.68rem;
+  font-weight: 650;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.pq-repo:hover,
+.pq-repo:focus-visible {
+  border-color: var(--pq-navy-2);
+  background: var(--pq-navy-2);
+  color: #fff;
+}
+
+[data-md-color-scheme="slate"] .pq-repo,
+[data-md-color-scheme="slate"] .pq-repo:hover,
+[data-md-color-scheme="slate"] .pq-repo:focus-visible {
+  border-color: var(--pq-teal);
+  background: var(--pq-teal);
+  color: var(--pq-navy);
+}
+
+[data-md-color-scheme="slate"] .pq-repo:hover,
+[data-md-color-scheme="slate"] .pq-repo:focus-visible {
+  filter: brightness(1.08);
+}
+
+.pq-repo__icon {
+  display: inline-flex;
+}
+
+.pq-repo svg,
+.pq-btn__icon svg {
+  width: 1rem;
+  height: 1rem;
+  fill: currentColor;
+}
+
+.pq-btn__icon {
+  display: inline-flex;
+}
+
+/* On a phone the button keeps its place and shows the mark alone. The label
+   stays in the page for screen readers. Six controls now share that header,
+   so the title and the language button give back the room the new one takes. */
+@media screen and (max-width: 44.984375em) {
+  /* Material sets this margin per writing direction, so match its selectors. */
+  [dir="ltr"] .md-header__title {
+    margin-left: 0.5rem;
+  }
+
+  [dir="rtl"] .md-header__title {
+    margin-right: 0.5rem;
+  }
+
+  .pq-lang {
+    margin-left: 0.2rem;
+  }
+
+  .pq-lang__button {
+    padding: 0 0.45rem;
+  }
+
+  .pq-repo {
+    justify-content: center;
+    width: 1.8rem;
+    margin-left: 0;
+    padding: 0;
+  }
+
+  .pq-repo__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}
+
+/* The narrowest phones (320 px wide): keep "PQ-TLS" whole. */
+@media screen and (max-width: 22.484375em) {
+  .md-header__title {
+    font-size: 0.8rem;
+  }
+}
+
+/* ---------- Closing band of the landing page (docs/mkdocs/index.md) ---------- */
+
+.pq-follow {
+  margin: 1rem 0 0;
+  padding: 1.2rem 1.4rem 1.3rem;
+  border: 1px solid var(--pq-border);
+  border-radius: 0.6rem;
+  background: var(--pq-surface);
+}
+
+.pq-follow > p:first-child {
+  margin-top: 0;
+}
+
+.md-typeset .pq-follow__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin: 1rem 0 0;
+}
+
 /* ---------- Layout and navigation ---------- */
 
 .md-grid {

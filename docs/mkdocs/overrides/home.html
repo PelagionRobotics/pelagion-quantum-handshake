@@ -17,6 +17,12 @@
         <div class="pq-hero__actions">
           <a href="#try-it-on-the-example-service" class="pq-btn pq-btn--primary">Try the example scan</a>
           <a href="{{ 'docs/index.html' | url }}" class="pq-btn">Browse all guides</a>
+          {% if config.extra.repository %}
+            <a href="{{ config.extra.repository.url }}" class="pq-btn" title="{{ config.extra.repository.title }}">
+              <span class="pq-btn__icon" aria-hidden="true">{% include ".icons/fontawesome/brands/github.svg" %}</span>
+              {{ config.extra.repository.label }}
+            </a>
+          {% endif %}
         </div>
         {% if config.extra.editions %}
           <p class="pq-hero__langs">

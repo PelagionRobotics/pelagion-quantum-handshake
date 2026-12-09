@@ -1,6 +1,7 @@
-{#- Copy of the Material for MkDocs 9.8.2 header with one change: the archived
+{#- Copy of the Material for MkDocs 9.8.2 header with two changes. The archived
     field guide language picker (partials/languages.html) replaces the
-    alternate-language selector. Recheck this copy when Material is upgraded. -#}
+    alternate-language selector, and a plain button leads to the source
+    repository. Recheck this copy when Material is upgraded. -#}
 {% set class = "md-header" %}
 {% if "navigation.tabs.sticky" in features %}
   {% set class = class ~ " md-header--shadow md-header--lifted" %}
@@ -55,6 +56,15 @@
         </label>
         {% include "partials/search.html" %}
       {% endif %}
+    {% endif %}
+    {#- PQ-TLS: the source repository, on every page and every screen width.
+        Material's own button below (repo_url) asks the GitHub API for star
+        counts, so repo_url stays unset and this link makes no request. -#}
+    {% if config.extra.repository %}
+      <a class="pq-repo" href="{{ config.extra.repository.url }}" title="{{ config.extra.repository.title }}">
+        <span class="pq-repo__icon" aria-hidden="true">{% include ".icons/fontawesome/brands/github.svg" %}</span>
+        <span class="pq-repo__label">{{ config.extra.repository.label }}</span>
+      </a>
     {% endif %}
     {% if config.repo_url %}
       <div class="md-header__source">

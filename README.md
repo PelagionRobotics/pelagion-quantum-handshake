@@ -8,7 +8,9 @@ Find it in the source → Check the handshake → Count live traffic
 
 Version 0.10.0 · Python 3.10+ · X25519MLKEM768 · [MIT license](LICENSE) · [First run](docs/first-run.md) · [Documentation](docs/README.md) · [Test evidence](docs/milestones/m02f2dc0b/test-evidence.md)
 
-[<img src="docs/assets/flags/en.svg" width="20" height="15" lang="en" alt="English">](editions/en/paper/hybrid-tls-field-guide.md) [<img src="docs/assets/flags/ar.svg" width="20" height="15" lang="ar" alt="العربية">](editions/ar/paper/hybrid-tls-field-guide.md) [<img src="docs/assets/flags/de.svg" width="20" height="15" lang="de" alt="Deutsch">](editions/de/paper/hybrid-tls-field-guide.md) [<img src="docs/assets/flags/es.svg" width="20" height="15" lang="es" alt="Español">](editions/es/paper/hybrid-tls-field-guide.md) [<img src="docs/assets/flags/fr.svg" width="20" height="15" lang="fr" alt="Français">](editions/fr/paper/hybrid-tls-field-guide.md) [<img src="docs/assets/flags/hi.svg" width="20" height="15" lang="hi" alt="हिन्दी">](editions/hi/paper/hybrid-tls-field-guide.md) [<img src="docs/assets/flags/ja.svg" width="20" height="15" lang="ja" alt="日本語">](editions/ja/paper/hybrid-tls-field-guide.md) [<img src="docs/assets/flags/ko.svg" width="20" height="15" lang="ko" alt="한국어">](editions/ko/paper/hybrid-tls-field-guide.md) [<img src="docs/assets/flags/nl.svg" width="20" height="15" lang="nl" alt="Nederlands">](editions/nl/paper/hybrid-tls-field-guide.md) [<img src="docs/assets/flags/pt-BR.svg" width="20" height="15" lang="pt-BR" alt="Português do Brasil">](editions/pt-BR/paper/hybrid-tls-field-guide.md) [<img src="docs/assets/flags/ru.svg" width="20" height="15" lang="ru" alt="Русский">](editions/ru/paper/hybrid-tls-field-guide.md) [<img src="docs/assets/flags/uk.svg" width="20" height="15" lang="uk" alt="Українська">](editions/uk/paper/hybrid-tls-field-guide.md) [<img src="docs/assets/flags/zh-Hans.svg" width="20" height="15" lang="zh-Hans" alt="简体中文">](editions/zh-Hans/paper/hybrid-tls-field-guide.md) · [Field guide in 13 languages](#read-it-in-your-language)
+[<img src="docs/assets/buttons/star-on-github.svg" height="36" alt="Star PQ-TLS on GitHub">](https://github.com/PelagionRobotics/pelagion-quantum-handshake) [<img src="docs/assets/buttons/watch-releases.svg" height="36" alt="Watch PQ-TLS releases">](https://github.com/PelagionRobotics/pelagion-quantum-handshake/releases) [<img src="docs/assets/buttons/follow-pelagion.svg" height="36" alt="Follow Pelagion on GitHub">](https://github.com/PelagionRobotics) [<img src="docs/assets/buttons/read-the-docs.svg" height="36" alt="Read the documentation site">](https://pelagionrobotics.github.io/pelagion-quantum-handshake/)
+
+[<img src="docs/assets/flags/en.svg" width="20" height="15" lang="en" alt="English">](editions/en/paper/hybrid-tls-field-guide.md) [<img src="docs/assets/flags/ar.svg" width="20" height="15" lang="ar" alt="العربية">](editions/ar/paper/hybrid-tls-field-guide.md) [<img src="docs/assets/flags/de.svg" width="20" height="15" lang="de" alt="Deutsch">](editions/de/paper/hybrid-tls-field-guide.md) [<img src="docs/assets/flags/es.svg" width="20" height="15" lang="es" alt="Español">](editions/es/paper/hybrid-tls-field-guide.md) [<img src="docs/assets/flags/fa.svg" width="20" height="15" lang="fa" alt="فارسی">](editions/fa/paper/hybrid-tls-field-guide.md) [<img src="docs/assets/flags/fr.svg" width="20" height="15" lang="fr" alt="Français">](editions/fr/paper/hybrid-tls-field-guide.md) [<img src="docs/assets/flags/hi.svg" width="20" height="15" lang="hi" alt="हिन्दी">](editions/hi/paper/hybrid-tls-field-guide.md) [<img src="docs/assets/flags/ja.svg" width="20" height="15" lang="ja" alt="日本語">](editions/ja/paper/hybrid-tls-field-guide.md) [<img src="docs/assets/flags/ko.svg" width="20" height="15" lang="ko" alt="한국어">](editions/ko/paper/hybrid-tls-field-guide.md) [<img src="docs/assets/flags/nl.svg" width="20" height="15" lang="nl" alt="Nederlands">](editions/nl/paper/hybrid-tls-field-guide.md) [<img src="docs/assets/flags/pt-BR.svg" width="20" height="15" lang="pt-BR" alt="Português do Brasil">](editions/pt-BR/paper/hybrid-tls-field-guide.md) [<img src="docs/assets/flags/ru.svg" width="20" height="15" lang="ru" alt="Русский">](editions/ru/paper/hybrid-tls-field-guide.md) [<img src="docs/assets/flags/tr.svg" width="20" height="15" lang="tr" alt="Türkçe">](editions/tr/paper/hybrid-tls-field-guide.md) [<img src="docs/assets/flags/uk.svg" width="20" height="15" lang="uk" alt="Українська">](editions/uk/paper/hybrid-tls-field-guide.md) [<img src="docs/assets/flags/zh-Hans.svg" width="20" height="15" lang="zh-Hans" alt="简体中文">](editions/zh-Hans/paper/hybrid-tls-field-guide.md) · [Field guide in 15 languages](#read-it-in-your-language)
 
 </div>
 
@@ -20,7 +22,7 @@ PQ-TLS helps a service team answer three questions during a migration to hybrid 
 
 The goal is simple: **every result should name the observer that saw it**, so a developer, an operator and a release reviewer can each check what it proves.
 
-**Contents:** [The toolkit at a glance](#the-toolkit-at-a-glance) · [What a result tells you](#what-a-result-tells-you) · [Try it](#try-it) · [Where it fits](#where-it-fits) · [Documentation](#documentation) · [Read it in your language](#read-it-in-your-language) · [Author](#author)
+**Contents:** [The toolkit at a glance](#the-toolkit-at-a-glance) · [What a result tells you](#what-a-result-tells-you) · [Try it](#try-it) · [Where it fits](#where-it-fits) · [Documentation](#documentation) · [Read it in your language](#read-it-in-your-language) · [Support the project](#support-the-project) · [Author](#author)
 
 ## The toolkit at a glance
 
@@ -79,7 +81,7 @@ The toolkit is available as a Python wheel alongside a separate Rust collector. 
 
 ## Read it in your language
 
-The 0.8.0 field guide, technical review and toolkit guide come in 13 languages, each in Markdown and PDF. The current documentation is in English.
+The 0.8.0 field guide, technical review and toolkit guide come in 15 languages, each in Markdown and PDF. The current documentation is in English.
 
 <table class="pq-readme-langs" markdown="1">
 <tr markdown="1">
@@ -105,11 +107,16 @@ The 0.8.0 field guide, technical review and toolkit guide come in 13 languages, 
 </td>
 <td markdown="1">
 
-[<img src="docs/assets/flags/fr.svg" width="20" height="15" alt="">&nbsp;<span lang="fr">Français</span>](editions/fr/paper/hybrid-tls-field-guide.md)
+[<img src="docs/assets/flags/fa.svg" width="20" height="15" alt="">&nbsp;<span lang="fa" dir="rtl">فارسی</span>](editions/fa/paper/hybrid-tls-field-guide.md)
 
 </td>
 </tr>
 <tr markdown="1">
+<td markdown="1">
+
+[<img src="docs/assets/flags/fr.svg" width="20" height="15" alt="">&nbsp;<span lang="fr">Français</span>](editions/fr/paper/hybrid-tls-field-guide.md)
+
+</td>
 <td markdown="1">
 
 [<img src="docs/assets/flags/hi.svg" width="20" height="15" alt="">&nbsp;<span lang="hi">हिन्दी</span>](editions/hi/paper/hybrid-tls-field-guide.md)
@@ -130,16 +137,21 @@ The 0.8.0 field guide, technical review and toolkit guide come in 13 languages, 
 [<img src="docs/assets/flags/nl.svg" width="20" height="15" alt="">&nbsp;<span lang="nl">Nederlands</span>](editions/nl/paper/hybrid-tls-field-guide.md)
 
 </td>
+</tr>
+<tr markdown="1">
 <td markdown="1">
 
 [<img src="docs/assets/flags/pt-BR.svg" width="20" height="15" alt="">&nbsp;<span lang="pt-BR">Português do Brasil</span>](editions/pt-BR/paper/hybrid-tls-field-guide.md)
 
 </td>
-</tr>
-<tr markdown="1">
 <td markdown="1">
 
 [<img src="docs/assets/flags/ru.svg" width="20" height="15" alt="">&nbsp;<span lang="ru">Русский</span>](editions/ru/paper/hybrid-tls-field-guide.md)
+
+</td>
+<td markdown="1">
+
+[<img src="docs/assets/flags/tr.svg" width="20" height="15" alt="">&nbsp;<span lang="tr">Türkçe</span>](editions/tr/paper/hybrid-tls-field-guide.md)
 
 </td>
 <td markdown="1">
@@ -152,12 +164,22 @@ The 0.8.0 field guide, technical review and toolkit guide come in 13 languages, 
 [<img src="docs/assets/flags/zh-Hans.svg" width="20" height="15" alt="">&nbsp;<span lang="zh-Hans">简体中文</span>](editions/zh-Hans/paper/hybrid-tls-field-guide.md)
 
 </td>
-<td></td>
-<td></td>
 </tr>
 </table>
 
 [All editions, reviews and PDFs](editions/README.md)
+
+## Support the project
+
+PQ-TLS is an independent project, built and maintained by one developer. If it helped you check a migration, a star is the simplest way to say so. It is also how other teams find the project.
+
+<div align="center" markdown="1">
+
+[<img src="docs/assets/buttons/star-on-github.svg" height="36" alt="Star PQ-TLS on GitHub">](https://github.com/PelagionRobotics/pelagion-quantum-handshake) [<img src="docs/assets/buttons/watch-releases.svg" height="36" alt="Watch PQ-TLS releases">](https://github.com/PelagionRobotics/pelagion-quantum-handshake/releases) [<img src="docs/assets/buttons/follow-pelagion.svg" height="36" alt="Follow Pelagion on GitHub">](https://github.com/PelagionRobotics)
+
+</div>
+
+To hear about a new version, choose **Watch**, then **Custom**, then **Releases** at the top of the repository page. Tried PQ-TLS on your own service? [Tell us what you found](https://github.com/PelagionRobotics/pelagion-quantum-handshake/issues/new/choose): reports from real deployments decide what comes next on the [roadmap](ROADMAP.md). More from Pelagion at [pelagionrobotics.com](https://pelagionrobotics.com).
 
 ## Author
 

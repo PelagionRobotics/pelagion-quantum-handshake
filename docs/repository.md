@@ -20,7 +20,7 @@ Paths below start at the extracted release root. The Python and Rust tooling sha
 | `pytest-pqtls/monitoring/`, `pytest-pqtls/visibility/`, `pytest-pqtls/ci/` | Prometheus and Slack configuration, Grafana dashboard and Compose stack, GitLab job template. |
 | `local-example/` | Captured loopback evidence and the HTML, JSON and PDF reports generated from it. |
 | `verification/`, `SHA256SUMS` | Versioned test and editorial evidence, dashboard query cases and the original 0.9.1 archive manifest. |
-| `editions/` | Thirteen archived documentation editions. Each has Markdown, PDF and configuration companions. |
+| `editions/` | Fifteen archived documentation editions. Each has Markdown, PDF and configuration companions. |
 | `AGENTS.md`, `CLAUDE.md`, `.agents/`, `.claude/`, `.codex/`, `.cloud/` | Agent instructions and navigation for explanation, demo, integration and development. |
 
 **Example change.** To add support for another FastAPI declaration, start in `discovery/python_source.py` under the Python source tree. Add positive and negative source examples in `tests/test_discovery.py`, update the coverage table in the discovery guide, then exercise the installed `pqtls-scan` command. [Contributing](../CONTRIBUTING.md)

@@ -45,11 +45,11 @@ hide:
 </div>
 <div class="pq-langband__intro" markdown>
 
-<span class="pq-langband__eyebrow">13 languages · Markdown and PDF</span>
+<span class="pq-langband__eyebrow">15 languages · Markdown and PDF</span>
 
 ## Read it in your language
 
-The field guide, *Verifying hybrid TLS in a running service*, is available in 13 languages, each with a PDF. Choose your language to open its edition. These editions capture the 0.8.0 guidance; the current documentation is in English.
+The field guide, *Verifying hybrid TLS in a running service*, is available in 15 languages, each with a PDF. Choose your language to open its edition. These editions capture the 0.8.0 guidance; the current documentation is in English.
 
 </div>
 </div>
@@ -317,3 +317,16 @@ From the [limitations guide](../../LIMITATIONS.md), which also covers discovery 
 ## Need a hand?
 
 Select **Quick help** in the corner of any page for short answers and links. To report a problem, including an accessibility barrier, describe what you tried and what happened. [How to report a barrier](../../ACCESSIBILITY.md#report-an-accessibility-barrier)
+
+## Follow the project
+
+<div class="pq-follow" markdown>
+
+PQ-TLS is an independent project, built and maintained by one developer. A star on GitHub is the simplest way to say it helped you, and it is how other teams find the project.
+
+[Star on GitHub](https://github.com/PelagionRobotics/pelagion-quantum-handshake){ .pq-btn .pq-btn--primary }
+[Watch releases](https://github.com/PelagionRobotics/pelagion-quantum-handshake/releases){ .pq-btn }
+[Follow Pelagion](https://github.com/PelagionRobotics){ .pq-btn }
+{: .pq-follow__actions }
+
+</div>

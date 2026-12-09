@@ -1,0 +1,16 @@
+# Merge this list item into receivers. Set channel to the webhook's selected channel.
+- name: pqtls-slack
+  slack_configs:
+    - api_url_file: /run/secrets/pqtls-slack-webhook
+      channel: '#tls-alerts'
+      send_resolved: true
+      title: '{{ .Status | toUpper }} · {{ .GroupLabels.alertname }}'
+      color: '{{ if eq .Status "resolved" }}good{{ else if eq .CommonLabels.severity "high" }}danger{{ else }}warning{{ end }}'
+      text: |-
+        {{ if eq .Status "resolved" }}Alert condition cleared.{{ else }}{{ range .Alerts.Firing }}{{ .Annotations.summary }}{{ "\n" }}{{ end }}{{ end -}}
+        {{ with .GroupLabels.service }}{{ "\n" }}Service: {{ . }}{{ end -}}
+        {{ with .GroupLabels.environment }}{{ "\n" }}Environment: {{ . }}{{ end -}}
+        {{ with .GroupLabels.check }}{{ "\n" }}Check: {{ . }}{{ end -}}
+        {{ with .GroupLabels.job }}{{ "\n" }}Job: {{ . }}{{ end -}}
+        {{ with .GroupLabels.instance }}{{ "\n" }}Instance: {{ . }}{{ end }}
+        {{ with .GroupLabels.dimension }}{{ "\n" }}Dimension: {{ . }}{{ end }}
