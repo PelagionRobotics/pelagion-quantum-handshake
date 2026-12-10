@@ -1,9 +1,9 @@
 # Repository discovery and TLS checks
 
-Install the 0.9.1 wheel from the toolkit directory. The offline scanner runs on Python 3.10+. For a measured endpoint result use a Python with TLS group reporting, such as Python 3.15 with OpenSSL 3.5.
+Install PQ-TLS 0.10.0 as in the [first-run guide](../../docs/first-run.md), or from the toolkit directory as below. The offline scanner runs on Python 3.10+. For a measured endpoint result use a Python with TLS group reporting, such as Python 3.15 with OpenSSL 3.5.
 
 ```sh
-python -m pip install ./dist/pytest_pqtls-0.9.1-py3-none-any.whl
+python -m pip install .
 pqtls-scan /path/to/repo > inventory.json
 pqtls-scan-check /path/to/repo --config deployment.json --require-hybrid > checks.json
 ```
@@ -57,30 +57,23 @@ These are checked-in examples, not evidence about a private repository or what a
 
 ## Historical cloud demo disposition
 
-Retain the original cloud demo and its pinned `pytest_pqtls-0.8.0-py3-none-any.whl` unchanged for historical use. The [historical verification record](../../examples/cloud/VERIFICATION.md) describes the older samples and offline template checks. The retain-pin decision now also has two fresh, owner-authorized scratch loopback controls from 2026-12-05:
-
-| Listener policy | Verdict / exit | Hybrid-only offer | Classical-only offer |
-|---|---|---|---|
-| `compatible` | `match` / `0` | Accepted, `X25519MLKEM768` | Accepted |
-| `hybrid-only` | `match` / `0` | Accepted, `X25519MLKEM768` | Rejected |
-
-The full wheel SHA-256 `d0bd53619a941c110ddd6663fb47deb50b1e60c7741ea51e82b8071461da631a` was checked against the milestone pin and tracked manifest. The staged copies of `local_demo.py`, `shared/cloud_check.py`, and the wheel each passed their digest check. The receipts are `.temp/m02f2dc0b/test-evidence/m02f2dc0b-P1-T23-archived-controls.txt` and `.temp/m02f2dc0b/test-evidence/m02f2dc0b-P1-T23-staged-control-digests.txt`. Only HTML and JSON were retained; ReportLab was not used. Approval for those two runs did not authorize bundling or redistribution and does not establish exact-version release license clearance.
-
-The authorized installed-candidate comparison is recorded in the [cleared P2-T03 backlog](../../docs/test-debt-backlog.md). The archived 0.8.0 checker and the earlier 0.10.0 candidate ran on the same owned loopback listeners. Offline revalidation of the original evidence matched both policies after correcting the classical group’s case comparison. The archived checker recorded its full three-offer matrix, while the candidate probe reported its hybrid result. The cloud-demo pin and live provider validation remain separate follow-ups.
+The [cloud demo](../../examples/cloud/README.md) keeps its pinned `pytest_pqtls-0.8.0-py3-none-any.whl` unchanged for historical use. Its [verification record](../../examples/cloud/VERIFICATION.md) gives the loopback results under both server policies and the offline template checks; live cloud validation is still open. The 0.8.0 checker and a 0.10.0 build were also run side by side on the same loopback listeners and matched under both policies, as recorded in the [test-debt backlog](../../docs/test-debt-backlog.md).
 
 ## Use the result in CI
 
 | Command | Exit behavior |
 |---|---|
-| `pqtls-scan` | 0 after a completed inventory, 2 for input errors or scan diagnostics. |
-| `pqtls-scan-check` | 0 after writing the report, including when a measured endpoint is classical. Invalid input exits 2. |
+| `pqtls-scan` | 0 after a completed inventory, 2 for input errors, scan diagnostics, an unexpected error (with a traceback on stderr and no report) or a report that cannot be written to stdout. |
+| `pqtls-scan-check` | 0 after writing the report, including when a measured endpoint is classical. Invalid input, an unexpected error or a report that cannot be written to stdout exits 2. |
 | `pqtls-scan-check --require-hybrid` | 0 when at least one matched origin was tested, every result is hybrid, and recognized findings are fully mapped. 1 for a conclusive classical result with complete coverage of the findings. 2 for insufficient evidence, including zero checks, scan diagnostics, unresolved findings, or an inconclusive handshake. |
+
+Exit 2 for an unexpected error or an unwritable report is newer than the 0.10.0 release and is in this repository's source. The released 0.10.0 wheel prints a traceback and exits 1 in those cases, or 120 when the write fails only as Python exits. On CPython 3.10 it can also lose a report of about 4 to 8 KB and still exit with its usual code and no message. With that wheel, check that the report is complete JSON before trusting the exit code.
 
 In enforcement mode, insufficient evidence takes precedence in the exit code. The report retains every classical result. A successful gate applies to the recognized and matched inventory in this run.
 
 ## Export SARIF
 
-With a build that includes the SARIF exporter (not the archived 0.9.1 wheel), opt in with `--format sarif`:
+Opt in with `--format sarif`:
 
 ```sh
 pqtls-scan /path/to/repo --format sarif > inventory.sarif
@@ -97,7 +90,7 @@ This is a local SARIF 2.1.0 artifact targeting the documented GitHub subset. It 
 
 ## Export a CycloneDX CBOM
 
-With a build that includes the CBOM exporter, convert a saved `pqtls-scan` or `pqtls-scan-check` JSON report (`schema_version: 1`):
+Convert a saved `pqtls-scan` or `pqtls-scan-check` JSON report (`schema_version: 1`):
 
 ```sh
 python -m pytest_pqtls.discovery.cbom report.json > inventory.cdx.json

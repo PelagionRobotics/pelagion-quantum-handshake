@@ -37,7 +37,7 @@ def _invoke(config, capsys, name="db"):
     return code, json.loads(output.out)
 
 
-def _serve(listener, context, scenario):
+def _serve(listener, context, scenario, group=_GROUP):
     with listener.accept()[0] as raw:
         raw.settimeout(6)
         request = bytearray()
@@ -57,7 +57,7 @@ def _serve(listener, context, scenario):
             return
         with context.wrap_socket(raw, server_side=True) as tls:
             assert tls.version() == "TLSv1.3"
-            assert tls.group() == _GROUP
+            assert tls.group().upper() == group.upper()
             assert tls.recv(1) == b"", "unexpected PostgreSQL startup or application bytes"
 
 
@@ -103,6 +103,29 @@ def test_postgres_sslrequest_on_one_owned_socket(tmp_path, capsys, scenario, rea
         "version": "TLSv1.3" if complete else None, "group": _GROUP if complete else None,
         "group_class": "hybrid" if complete else None,
     }
+
+
+@_requires_group_api
+def test_classical_sslrequest_is_verified_with_exit_zero(tmp_path, capsys):
+    # Documented behaviour: exit 0 means verified TLS with a recognized group, not hybrid.
+    ca = trustme.CA()
+    context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+    context.minimum_version = context.maximum_version = ssl.TLSVersion.TLSv1_3
+    context.set_groups("X25519")
+    context.num_tickets = 0
+    ca.issue_cert("127.0.0.1").configure_cert(context)
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as listener:
+        listener.bind(("127.0.0.1", 0))
+        listener.listen()
+        listener.settimeout(6)
+        config, root = _config(tmp_path, listener.getsockname()[1])
+        ca.cert_pem.write_to_path(root / "ca.pem")
+        with ThreadPoolExecutor(max_workers=1) as pool:
+            peer = pool.submit(_serve, listener, context, "verified", "X25519")
+            code, data = _invoke(config, capsys)
+            peer.result(timeout=7)
+    assert (code, data["result"], data["reason"], data["completed"]) == (0, "verified_loopback", "verified_tls", True)
+    assert data["tls"]["group"].upper() == "X25519" and data["tls"]["group_class"] == "classical"
 
 
 @pytest.mark.parametrize(("incoming", "reason"), [

@@ -13,7 +13,7 @@ pqtls-check https://uploads.example.com \
 
 The command makes one TLS 1.3 handshake, validates the certificate chain and hostname, and prints JSON with the negotiated group, duration and bounded reason code. It sends no HTTP request. A representative classical result is `{"result":"classical","reason":"negotiated","group":"x25519","duration_seconds":0.031}`. DNS failure, timeout, invalid certificate, TLS failure and unsuitable local runtime produce separate reason codes and the outcome `inconclusive`. A TLS-1.2-only endpoint also produces an inconclusive TLS 1.3 handshake. The probe offers one hybrid group, X25519MLKEM768, alongside three classical groups. The result describes the selected group on the tested path, including any TLS terminator.
 
-By default all successfully reported findings return exit code 0. Add `--require-hybrid` to return 1 for a classical result or 2 for an inconclusive one. Input and output errors still fail the command. The metrics file is written before the policy exit, so CI can publish a failed check's evidence.
+By default all successfully reported findings return exit code 0. Add `--require-hybrid` to return 1 for a classical result or 2 for an inconclusive one. Invalid input exits 2. So does a report that cannot be written to stdout; the released 0.10.0 wheel exits 1 or 120 in that case. The metrics file is written before the policy exit, so CI can publish a failed check's evidence.
 
 ### Interpret the probe output
 

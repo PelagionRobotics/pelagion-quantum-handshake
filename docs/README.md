@@ -4,11 +4,11 @@ Start with the question you need to answer. The current project documentation is
 
 For a stationary CLI display, text-based reports or help reporting a barrier, see the [accessibility guide](../ACCESSIBILITY.md).
 
-Maintain current guidance in Markdown and preserve the archived PDFs in place. The project overview features one captured loopback report. Generate a new PDF only for an explicitly requested release or deployment report, using that run’s evidence in a fresh output directory. [Contribution policy](../CONTRIBUTING.md#documentation-and-pdfs)
+Maintain current guidance in Markdown and preserve the archived PDFs in place. The project overview features one captured loopback report. Generate a new PDF only for an explicitly requested release or deployment report, using that run’s evidence in a fresh output directory. A new language edition also adds its own PDFs. [Contribution policy](../CONTRIBUTING.md#documentation-and-pdfs)
 
 ## Browse the documentation as HTML
 
-The same Markdown builds into a searchable HTML site with [MkDocs](https://www.mkdocs.org/) and the Material theme. Once the repository is public, every push to `main` publishes it to GitHub Pages at <https://pelagionrobotics.github.io/pelagion-quantum-handshake/>. [Site workflow](../.github/workflows/docs-site.yml)
+The same Markdown builds into a searchable HTML site with [MkDocs](https://www.mkdocs.org/) and the Material theme. Every push to `main` publishes it to GitHub Pages at <https://pelagionrobotics.github.io/pelagion-quantum-handshake/>. [Site workflow](../.github/workflows/docs-site.yml)
 
 To build or preview the site yourself, run these commands from the repository root with Python 3.11.5 or later. The toolkit itself still supports 3.10, but the pinned site tools do not. On Windows, use `.venv-docs\Scripts\python.exe`.
 
@@ -20,7 +20,7 @@ python -m venv .venv-docs
 
 `mkdocs serve` shows the site at `http://127.0.0.1:8000/` and reloads after edits. `mkdocs build` writes the site to `site/`, which Git ignores. The build is prepared for offline use, so you can also open `site/index.html` from disk or share the folder.
 
-Every page has a **Languages** button with flags for the 13 field guide editions and a **Quick help** button. Quick help is a short list of curated answers in [`site.js`](assets/site.js) that links to the source page. It runs in the browser, sends nothing anywhere and is not an AI model; questions it cannot answer go to the site search. The build warns when one of its links points to a missing page or anchor.
+Every page has a **Languages** button with flags for the 15 field guide editions and a **Quick help** button. Quick help is a short list of curated answers in [`site.js`](assets/site.js) that links to the source page. It runs in the browser, sends nothing anywhere and is not an AI model; questions it cannot answer go to the site search. The build warns when one of its links points to a missing page or anchor.
 
 The build currently reports one warning, for a link to the `pytest-pqtls/examples/orders` directory, which only GitHub can display. Any other warning is a broken link or anchor, and the site workflow fails on it. [Site configuration](../mkdocs.yml) · [Pinned build tools and their terms](mkdocs/requirements.txt)
 
@@ -56,6 +56,7 @@ The build currently reports one warning, for a link to the `pytest-pqtls/example
 - [Capability requirements](capability-requirements.md) and [prioritized development queue](development-queue.md)
 - [0.9.1 onboarding handoff](agent-handoff.md) and [local setup record](local-setup.md)
 - [Validation and runtime requirements](../pytest-pqtls/TESTING.md)
+- [Test counts, coverage and tested Python versions](../pytest-pqtls/TESTING.md#what-the-suite-contains)
 - [0.9.1 release checks](../verification/0.9.1.md), [0.9.0 discovery verification](../verification/discovery.md), and [earlier integration evidence](../verification/verification.md)
 - [MIT license](../LICENSE) and original archive manifests for [0.9.1](../SHA256SUMS) and the [cloud examples](../examples/cloud/SHA256SUMS)
 

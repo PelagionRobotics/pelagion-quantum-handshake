@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="156" height="36" viewBox="0 0 156 36" role="img" aria-label="Star on GitHub">
+<title>Star on GitHub</title>
+<defs><linearGradient id="rim" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5fd3a5"/><stop offset="1" stop-color="#8e93e3"/></linearGradient></defs>
+<rect x="1" y="1" width="154" height="34" rx="17" fill="#0f1a24" stroke="url(#rim)" stroke-width="1.5"/>
+<g transform="translate(15 10)"><polygon points="8.00,0.80 9.91,5.77 15.23,6.05 11.09,9.40 12.47,14.55 8.00,11.65 3.53,14.55 4.91,9.40 0.77,6.05 6.09,5.77" fill="#5fd3a5"/></g>
+<text x="39" y="23" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" font-weight="600" fill="#eef3f7">Star on GitHub</text>
+</svg>

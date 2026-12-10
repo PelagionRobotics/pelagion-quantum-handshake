@@ -342,7 +342,7 @@ def inventory(directory, excludes):
             except UnicodeError:
                 issue(relative, "decode_error")
                 continue
-            except (SyntaxError, tokenize.TokenError, RecursionError, LookupError):
+            except (SyntaxError, tokenize.TokenError, RecursionError, MemoryError, LookupError):
                 issue(relative, "parse_error")
                 continue
             except ValueError as exc:

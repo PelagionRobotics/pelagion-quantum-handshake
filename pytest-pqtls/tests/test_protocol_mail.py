@@ -119,12 +119,12 @@ def _serve(listener, protocol, scenario, context):
             assert tls.recv(1) == b"", "no application commands may follow the upgrade"
 
 
-def _check_fixture(tmp_path, protocol, scenario, capsys):
+def _check_fixture(tmp_path, protocol, scenario, capsys, group=_GROUP):
     ca = trustme.CA()
     leaf = ca.issue_cert("127.0.0.2" if scenario == "wrong_san" else "127.0.0.1")
     context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
     context.minimum_version = context.maximum_version = ssl.TLSVersion.TLSv1_3
-    context.set_groups(_GROUP)
+    context.set_groups(group)
     context.num_tickets = 0
     leaf.configure_cert(context)
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as listener:
@@ -169,6 +169,15 @@ def test_mail_upgrade_evidence(tmp_path, capsys, protocol, scenario, reason):
         "version": "TLSv1.3" if complete else None, "group": _GROUP if complete else None,
         "group_class": "hybrid" if complete else None,
     }
+
+
+@_requires_group_api
+@pytest.mark.parametrize("protocol", tuple(_SCRIPTS))
+def test_classical_upgrade_is_verified_with_exit_zero(tmp_path, capsys, protocol):
+    # Documented behaviour: exit 0 means verified TLS with a recognized group, not hybrid.
+    code, data = _check_fixture(tmp_path, protocol, "verified", capsys, group="X25519")
+    assert (code, data["result"], data["reason"], data["completed"]) == (0, "verified_loopback", "verified_tls", True)
+    assert data["tls"]["group"].upper() == "X25519" and data["tls"]["group_class"] == "classical"
 
 
 @_requires_group_api

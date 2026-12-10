@@ -8,7 +8,7 @@ PQ-TLS reports what a source scan, a TLS handshake or a server log observed. Tre
 
 ## Report a vulnerability privately
 
-Do not open a public issue for a vulnerability. Open the repository's **Security** tab and select **Report a vulnerability**. The report reaches the maintainer, Hirad Emamialagha, privately.
+Do not open a public issue for a vulnerability. [Report it privately](https://github.com/PelagionRobotics/pelagion-quantum-handshake/security/advisories/new): this is the **Report a vulnerability** button on the repository's **Security** tab. The report reaches the maintainer, Hirad Emamialagha, privately.
 
 Include:
 

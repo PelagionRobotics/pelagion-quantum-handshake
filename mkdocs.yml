@@ -5,7 +5,7 @@ site_name: PQ-TLS
 site_description: Verify your migration to hybrid post-quantum TLS, from source code to live traffic.
 # Shown in each page's author meta tag, the footer and the landing page.
 site_author: Hirad Emamialagha
-# Published by .github/workflows/docs-site.yml once the repository is public.
+# Published by .github/workflows/docs-site.yml on every push to main.
 site_url: https://pelagionrobotics.github.io/pelagion-quantum-handshake/
 copyright: Created and maintained by Hirad Emamialagha. PQ-TLS is MIT-licensed. Archived editions and dependency notices keep their own terms.
 
@@ -66,20 +66,35 @@ theme:
     - content.code.copy
 
 extra:
-  # A plain footer link. repo_url would make every page query the GitHub API.
+  # The source repository, for the button in the header and on the landing
+  # page (partials/header.html, home.html). These are plain links: setting
+  # repo_url instead would make every page ask the GitHub API for star counts.
+  repository:
+    url: https://github.com/PelagionRobotics/pelagion-quantum-handshake
+    label: Star on GitHub
+    title: "PQ-TLS on GitHub: source, releases and issues"
+  # Plain footer links, for the same reason.
   social:
     - icon: fontawesome/brands/github
       link: https://github.com/PelagionRobotics/pelagion-quantum-handshake
       name: Source repository on GitHub
+    - icon: fontawesome/solid/user-plus
+      link: https://github.com/PelagionRobotics
+      name: Follow Pelagion on GitHub
+    - icon: fontawesome/solid/globe
+      link: https://pelagionrobotics.com
+      name: Pelagion website
   # Archived field guide editions, for the header language picker and the
   # flag tiles. Flags only decorate: the language name carries the meaning.
-  # English uses the United Kingdom flag and Arabic the United Arab Emirates
-  # flag; change docs/assets/flags/<code>.svg to use another.
+  # English uses the United Kingdom flag, Arabic the United Arab Emirates flag
+  # and Persian the green, white and red bands of Iran without an emblem;
+  # change docs/assets/flags/<code>.svg to use another.
   editions:
     - {code: en, native: English, english: English}
     - {code: ar, native: "العربية", english: Arabic, dir: rtl}
     - {code: de, native: Deutsch, english: German}
     - {code: es, native: Español, english: Spanish}
+    - {code: fa, native: "فارسی", english: Persian, dir: rtl}
     - {code: fr, native: Français, english: French}
     - {code: hi, native: "हिन्दी", english: Hindi}
     - {code: ja, native: "日本語", english: Japanese}
@@ -87,6 +102,7 @@ extra:
     - {code: nl, native: Nederlands, english: Dutch}
     - {code: pt-BR, native: Português do Brasil, english: Portuguese (Brazil)}
     - {code: ru, native: "Русский", english: Russian}
+    - {code: tr, native: "Türkçe", english: Turkish}
     - {code: uk, native: "Українська", english: Ukrainian}
     - {code: zh-Hans, native: "简体中文", english: Chinese (Simplified)}
 
