@@ -1,16 +1,34 @@
 # Local MCP tools
 
-With a build that includes the adapter, configure the client to launch this command directly, without a shell:
+Configure the client to launch this command directly, without a shell. `<workspace>` is the absolute path of your checkout of this repository and `<mcp-dir>` is an absolute directory you control that holds the registry and any saved fixtures:
 
 ```text
-python -m pytest_pqtls.discovery.mcp --registry /checkout/.temp/m02f2dc0b/t19-registry.json --source-root /checkout/pytest-pqtls/examples/orders --fixture-root /checkout/.temp/m02f2dc0b/artifacts/mcp-local-fixtures
+python -m pytest_pqtls.discovery.mcp --registry <mcp-dir>/registry.json --source-root <workspace>/pytest-pqtls/examples/orders --fixture-root <mcp-dir>
 ```
+
+To try it on Linux or WSL with the [Orders example](../examples/orders/app.py), write the smallest registry, which grants one source file and nothing else, then send three requests by hand. Replace `<workspace>` first:
+
+```sh
+checkout='<workspace>'
+mcp_dir="$HOME/pqtls-mcp"
+mkdir -p "$mcp_dir"
+digest=$(sha256sum "$checkout/pytest-pqtls/examples/orders/app.py" | cut -d ' ' -f 1)
+printf '{"schema_version":1,"sources":{"orders":{"root":".","files":{"app.py":"%s"}}},"evidence_root":"evidence","evidence":{},"ca_root":"trust","targets":{}}\n' "$digest" > "$mcp_dir/registry.json"
+printf '%s\n' \
+  '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{},"clientInfo":{"name":"manual","version":"1"}}}' \
+  '{"jsonrpc":"2.0","method":"notifications/initialized"}' \
+  '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"inventory_source","arguments":{"source":"orders"}}}' |
+  python -m pytest_pqtls.discovery.mcp --registry "$mcp_dir/registry.json" \
+    --source-root "$checkout/pytest-pqtls/examples/orders" --fixture-root "$mcp_dir"
+```
+
+The server prints two lines: the `initialize` result naming protocol version `2025-11-25`, then the tool result with `"status":"observed"` and the Orders routes `/health` and `/orders` and the `ORDER_SERVICE_URL` call.
 
 This is a repository-owned [MCP 2025-11-25](https://modelcontextprotocol.io/specification/2025-11-25/basic/transports) stdio server. It has no network listener, SDK, subprocess tool, discovery of targets, or client-supplied paths, URLs, credentials, command arguments, or flags. The operator owns the registry and grants access to its entries by launching the server for a client. Do not share that process with an untrusted client unless all of its entries are suitable for that client.
 
 ## Registry
 
-Store one UTF-8 JSON object in an operator-controlled directory. The registry is read once per session. The command above uses the canonical Orders directory and the approved MCP fixture directory as access anchors, not their parents. One session can scan the real `app.py` and read the digest-pinned report from separate fixture storage. The registry below assumes the approved Orders report is stored as `evidence/orders.json` under that fixture anchor. Use its actual relative location, your checkout path, the exact source digest, and only your approved TLS fixture settings:
+Store one UTF-8 JSON object in an operator-controlled directory. The registry is read once per session. The command above uses the Orders directory and `<mcp-dir>` as access anchors, not their parents. One session can scan the real `app.py` and read the digest-pinned report from separate fixture storage. The fuller registry below assumes the saved Orders report (the `pqtls-scan` JSON of the Orders example) is stored as `evidence/orders.json` under that fixture anchor, and adds a loopback TLS target. Use the report's actual relative location, the exact source digest, and only TLS fixture settings you control:
 
 ```json
 {

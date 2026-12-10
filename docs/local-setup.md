@@ -1,5 +1,7 @@
 # Local setup record
 
+> **About this public repository.** This is a dated record of how the project was first assembled on the maintainer's machine. The public history starts from a snapshot taken on 2026-12-07. The commit, the sibling directory and the counts named here belong to the earlier private development history.
+
 Onboarded on 4 December 2026 in `<workspace>\pelagion-quantum-handshake`. The branch is `main`. The byte-verified import is commit `bcc322127ecfcae8eb226a940f885ceab3330049fd388c209e7034625ca8b318`. The onboarding documentation follows as a separate local change. The existing `origin` remote was preserved.
 
 ## Import evidence

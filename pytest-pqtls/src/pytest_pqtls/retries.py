@@ -16,7 +16,43 @@ KEYS = set(DEFAULT) | {"reason_limits", "operations"}
 
 
 def emit(level, code, **fields):
-    print(json.dumps({"level": level, "code": code, **fields}), file=sys.stderr, flush=True)
+    """Log one JSON line on stderr, best effort: never raises OSError, so it cannot change a result."""
+    if sys.stderr is None:
+        return  # Stderr is closed; print(file=None) would write into the report on stdout.
+    try:
+        print(json.dumps({"level": level, "code": code, **fields}), file=sys.stderr, flush=True)
+    except OSError:
+        _to_null(sys.stderr)  # So the flush at exit cannot fail and turn the exit code into 120.
+
+
+def write_report(text):
+    """Print a report on stdout and flush it. Return False if stdout cannot take it.
+
+    A report that was not delivered is an incomplete run, so the caller exits 2.
+    After a failed write, descriptor 1 of the process (and 2, if stderr failed too) is the
+    null device, so use this for a command's final report, not where the caller goes on printing.
+    """
+    try:
+        print(text, flush=True)
+        return True
+    except OSError as exc:
+        failure = exc
+    # Python flushes stdout again at exit; send what is left to the null device so that
+    # flush cannot fail and turn the exit code into 120.
+    _to_null(sys.stdout)
+    emit("error", "report_write_failed", errno=failure.errno)  # Sends stderr to null if it fails too.
+    return False
+
+
+def _to_null(stream):
+    try:
+        null = os.open(os.devnull, os.O_WRONLY)
+        try:
+            os.dup2(null, stream.fileno())
+        finally:
+            os.close(null)
+    except (AttributeError, OSError, ValueError):
+        pass  # No real descriptor behind the stream, as under pytest's capture.
 
 
 def merge(*layers):
@@ -68,7 +104,10 @@ def add_options(parser):
 
 
 def load_policy(filename=None, override=None):
-    base = validate(json.loads(os.environ.get("PQTLS_RETRY_JSON", "{}")))
+    try:
+        base = validate(json.loads(os.environ.get("PQTLS_RETRY_JSON", "{}")))
+    except ValueError as exc:
+        raise ValueError(f"PQTLS_RETRY_JSON: {exc}") from exc
     if filename:
         base = merge(base, validate(json.loads(Path(filename).read_text(encoding="utf-8"))))
     if override is not None:

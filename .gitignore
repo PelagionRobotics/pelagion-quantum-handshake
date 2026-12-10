@@ -11,3 +11,6 @@ target/
 .pqtls-*/
 .temp/
 .claude/settings.local.json
+# Local Grafana password and Prometheus snapshots written by the visibility showcase
+pytest-pqtls/visibility/.env
+pytest-pqtls/visibility/snapshots/*.prom

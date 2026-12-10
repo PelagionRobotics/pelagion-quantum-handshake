@@ -4,7 +4,7 @@ Use the scan commands with `--no-progress` for a stationary output that you can 
 
 ## Try a scan without animation
 
-With PQ-TLS installed and its Python environment active, run this from the extracted release root.
+With PQ-TLS installed and its Python environment active, run this from the repository root.
 
 ```sh
 pqtls-scan --no-progress ./pytest-pqtls/examples/orders
@@ -19,7 +19,7 @@ For a combined scan, use `pqtls-scan-check --no-progress` with the repository an
 - **Turn off motion.** Pass `--no-progress`. You can still read the final JSON or save it from standard output. Diagnostic messages can still appear on standard error.
 - **Turn off color and keep progress.** In a POSIX shell, run `NO_COLOR=1 pqtls-scan .`. In PowerShell, set `$env:NO_COLOR = "1"` before running the command. The pulse still moves in an interactive terminal. Use `--no-progress` when you also want a stationary display.
 - **Save output.** In a POSIX shell, run `pqtls-scan --no-progress . > inventory.json`. Open the resulting file in your preferred editor. Redirecting standard output alone can leave progress visible on an interactive standard error stream.
-- **Terminal settings.** Progress is automatically suppressed when standard error is redirected, when the `CI` environment variable has a nonempty value, or when `TERM=dumb`. There is no automatic check for an operating-system reduced-motion preference in version 0.9.1.
+- **Terminal settings.** Progress is automatically suppressed when standard error is redirected, when the `CI` environment variable has a nonempty value, or when `TERM=dumb`. There is no automatic check for an operating-system reduced-motion preference in version 0.10.0.
 
 The banner at the top of the README animates once, for under four seconds, and stays still when your system asks for reduced motion. Each diagram in the documentation sits next to a table, list or paragraph that carries the same information.
 
@@ -27,13 +27,13 @@ The banner at the top of the README animates once, for under four seconds, and s
 
 Endpoint results are written as words. **Hybrid** means the probe negotiated the target hybrid key-exchange group. **Classical** means it negotiated a recognized classical group. **Inconclusive** means the check could not establish either outcome. Read the accompanying `reason` and `group` for details. An unresolved source finding is a mapping issue and has its own field.
 
-The [sample HTML report](local-example/report/report.html) has headings for the deployed endpoint, application fixture, policy drift and live NGINX traffic. Open the extracted file in a browser and use heading navigation to move between observations. The [same report in JSON](local-example/report/report.json) exposes those observations in its `sections` array. The [Markdown documentation index](docs/README.md) provides text links to the project guides. These paths can be used without opening Grafana or a PDF.
+The [sample HTML report](local-example/report/report.html) has headings for the deployed endpoint, application fixture, policy drift and live NGINX traffic. Open the file in a browser and use heading navigation to move between observations. The [same report in JSON](local-example/report/report.json) exposes those observations in its `sections` array. The [Markdown documentation index](docs/README.md) provides text links to the project guides. These paths can be used without opening Grafana or a PDF.
 
 ## What has been checked
 
 For the packaged 0.9.1 scanner, the quiet scan of the included orders example was exercised with a pseudo-terminal. It emitted valid JSON with no progress output on standard error. The quiet and interactive runs produced identical JSON. The regression suite also covers color suppression, CI mode, redirected standard error and cleanup of the animation after an exception.
 
-Manual checks with VoiceOver, NVDA and Windows Narrator are still open. Keyboard and zoom testing of the live Grafana dashboard, tagged-PDF verification and a formal WCAG conformance audit are also open. If a visualization or PDF is difficult to use, the Markdown and JSON options above provide a text-based path to the underlying information.
+Manual checks with VoiceOver, NVDA and Windows Narrator are still open. The Grafana showcase was checked with a keyboard and through the accessibility tree, using synthetic data ([validation status](LIMITATIONS.md#validation-status)). Zoom testing of the dashboard, tagged-PDF verification and a formal WCAG conformance audit are also open. If a visualization or PDF is difficult to use, the Markdown and JSON options above provide a text-based path to the underlying information.
 
 ## Report an accessibility barrier
 

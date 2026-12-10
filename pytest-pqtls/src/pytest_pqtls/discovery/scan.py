@@ -8,7 +8,9 @@ from dataclasses import asdict
 from pathlib import Path
 import stat
 import tokenize
+import traceback
 
+from .. import retries
 from . import crypto_inventory, infra_inventory, python_source, sarif, spring
 from .source_tree import entry_mode
 from .terminal import Terminal
@@ -54,7 +56,7 @@ def scan(directory, *, on_file=None):
                         trees[relative] = ast.parse(source.read(), filename=relative)
                 else:
                     findings.extend(spring.inventory(relative, path.read_text(encoding="utf-8-sig")))
-            except (OSError, UnicodeError, SyntaxError, RecursionError, ValueError) as exc:
+            except (OSError, UnicodeError, SyntaxError, RecursionError, MemoryError, ValueError) as exc:
                 diagnostics.append({"file": relative, "reason": type(exc).__name__})
 
     candidates = defaultdict(list)
@@ -181,9 +183,14 @@ def main(argv=None):
             report["crypto_inventory"] = crypto_inventory.inventory(args.repository, SKIP)
         if args.infra_inventory:
             report["infra_inventory"] = scan_infra(args.repository)
+        text = json.dumps(sarif.to_sarif(report) if args.format == "sarif" else report, indent=2)
     except (OSError, ValueError) as exc:
         parser.error(str(exc))
-    print(json.dumps(sarif.to_sarif(report) if args.format == "sarif" else report, indent=2))
+    except Exception:  # An incomplete scan exits 2, never 0 or 1.
+        traceback.print_exc()
+        return 2
+    if not retries.write_report(text):  # An undelivered report is an incomplete scan.
+        return 2
     return 2 if (report["diagnostics"] or report.get("crypto_inventory", {}).get("diagnostics")
                  or report.get("infra_inventory", {}).get("diagnostics")) else 0
 

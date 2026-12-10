@@ -91,9 +91,9 @@
     {
       id: "languages",
       question: "Which languages are available?",
-      keywords: ["language", "languages", "translation", "translated", "translate", "arabic", "german", "spanish", "french", "hindi", "japanese", "korean", "dutch", "portuguese", "russian", "ukrainian", "chinese", "english", "edition", "editions"],
+      keywords: ["language", "languages", "translation", "translated", "translate", "arabic", "german", "spanish", "french", "hindi", "japanese", "korean", "dutch", "persian", "farsi", "portuguese", "russian", "turkish", "ukrainian", "chinese", "english", "edition", "editions"],
       answer: [
-        "The field guide is available in 13 languages, each with a PDF. These editions capture the 0.8.0 guidance; the current documentation is in English.",
+        "The field guide is available in 15 languages, each with a PDF. These editions capture the 0.8.0 guidance; the current documentation is in English.",
         "Use the Languages button at the top of any page to switch."
       ],
       links: [link("editions/index.html", "All editions")]
@@ -137,12 +137,23 @@
     },
     {
       id: "tested",
-      question: "What was tested for 0.10.0?",
-      keywords: ["tested", "test", "tests", "verified", "verification", "ci", "coverage", "passes", "quality", "release"],
+      question: "How is it tested?",
+      keywords: ["tested", "test", "tests", "verified", "verification", "ci", "coverage", "passes", "quality", "release", "how many tests", "pull request"],
       answer: [
-        "For the installed 0.10.0 wheel, WSL recorded 591 passes and six separately verified vector skips, and the stable WSL Python 3.15.2 profile exercised hybrid loopback TLS. Windows verification covers offline scans. Live cloud checks are deferred."
+        "For the installed 0.10.0 wheel, WSL recorded 591 passes and six separately verified vector skips, and the stable WSL Python 3.15.2 profile exercised hybrid loopback TLS. Windows verification covers offline scans. Live cloud checks are deferred.",
+        "The current source has 743 tests. Every pull request runs them on Python 3.10 to 3.15, and on Python 3.15.1 they execute 87.9% of the toolkit's lines. Measured on 2026-12-10."
       ],
-      links: [link("docs/milestones/m02f2dc0b/test-evidence.html", "0.10.0 test evidence"), link("LIMITATIONS.html#validation-status", "Validation status")]
+      links: [link("docs/milestones/m02f2dc0b/test-evidence.html", "0.10.0 test evidence"), link("LIMITATIONS.html#validation-status", "Validation status"), link("pytest-pqtls/TESTING.html#what-the-suite-contains", "What the suite contains")]
+    },
+    {
+      id: "python",
+      question: "Which Python versions does it support?",
+      keywords: ["python", "python version", "python versions", "which python", "interpreter", "openssl", "runtime"],
+      answer: [
+        "PQ-TLS installs on Python 3.10 or later, and every pull request runs the test suite on Python 3.10 to 3.15.",
+        "Measuring a negotiated group needs Python 3.15+ linked to hybrid-capable OpenSSL 3.5+. With an older application interpreter, the pytest fixture can start its TLS helper on a separate Python 3.15."
+      ],
+      links: [link("pytest-pqtls/TESTING.html#runtimes-without-hybrid-tls-support", "Runtimes without hybrid TLS support"), link("pytest-pqtls/TESTING.html#continuous-integration", "Continuous integration")]
     },
     {
       id: "report",
@@ -173,7 +184,7 @@
     }
   ];
 
-  var SUGGESTED = ["start", "proves", "sample", "languages", "windows"];
+  var SUGGESTED = ["start", "proves", "sample", "tested", "languages", "windows"];
 
   var PAGE_TIPS = [
     { prefix: "editions/", text: "This is an archived 0.8.0 edition. For current commands, use the English documentation." },

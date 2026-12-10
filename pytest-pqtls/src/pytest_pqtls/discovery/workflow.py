@@ -5,6 +5,7 @@ import json
 import math
 from pathlib import Path, PurePosixPath
 import re
+import traceback
 from urllib.parse import urlsplit
 
 from .. import probe, retries
@@ -119,9 +120,14 @@ def main(argv=None):
             terminal.message(f"{counts['hybrid']} hybrid | {counts['classical']} classical | "
                              f"{counts['inconclusive']} inconclusive | "
                              f"{report['unresolved_findings']} unresolved findings")
+        text = json.dumps(sarif.to_sarif(report) if args.format == "sarif" else report, indent=2)
     except (OSError, ValueError) as exc:
         parser.error(str(exc))
-    print(json.dumps(sarif.to_sarif(report) if args.format == "sarif" else report, indent=2))
+    except Exception:  # Exit 1 means a classical result; an incomplete run exits 2.
+        traceback.print_exc()
+        return 2
+    if not retries.write_report(text):  # An undelivered report is an incomplete run.
+        return 2
     return gate(report) if args.require_hybrid else 0
 
 

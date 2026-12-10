@@ -68,7 +68,7 @@ Audited dependency sets exist only for CPython 3.10 and 3.15 on x86-64. Pick the
 
 Obtain each dependency wheel listed for your profile at its recorded filename and SHA-256 and put them in a local `wheelhouse` directory. Keep the project wheel in the current directory, as above. In `audited-requirements.txt`, write one pinned requirement per package with its digest, for example `pytest-pqtls==0.10.0 --hash=sha256:16921ee6d9cbcf149b23bdf485a1f939068e3c5e2342f4165c9c5a3361f6d472`. Use `pytest-pqtls[test]==0.10.0` for a test profile. The manifest’s `validated_dependency_profiles` and `additional_qualified_dependency_profiles` record the exact artifacts. [Audited installation](milestones/m02f2dc0b/release-inventory.md#install-with-the-reviewed-wheel)
 
-The release does not include dependency wheels. If you have the maintainer's local handoff, it already contains a checked dependency wheelhouse and a ready-to-use requirements file named `<profile>.pins.txt` for each profile; copy the file for your profile to `audited-requirements.txt`. Otherwise, prepare your own copy from the manifest as described above. [Local audit inputs](milestones/m02f2dc0b/release-inventory.md#install-with-the-reviewed-wheel)
+The release does not include dependency wheels. Prepare your own copy from the manifest as described above. [Local audit inputs](milestones/m02f2dc0b/release-inventory.md#install-with-the-reviewed-wheel)
 
 Run the commands from the directory containing the project wheel. Replace `python3` or `python` with the interpreter for your profile. pip finds the project wheel in the current directory and its dependencies in `wheelhouse`.
 
@@ -136,7 +136,7 @@ Use the client fixture demo on Linux or WSL2 with group-aware Python 3.15 and Op
 
 ## Check a deployment you operate
 
-When you are ready to check a deployment you operate, use a group-aware TLS runtime. The Linux/WSL2 loopback checks used Python 3.15 with OpenSSL 3.5. Cloud testing is deferred for this delivery. From the repository root, copy the example configuration, replace its origins with hostnames you operate, and match the service directory or environment keys in your repository.
+When you are ready to check a deployment you operate, use a group-aware TLS runtime. The Linux/WSL2 loopback checks used Python 3.15 with OpenSSL 3.5. Live cloud validation is deferred. From the repository root, copy the example configuration, replace its origins with hostnames you operate, and match the service directory or environment keys in your repository.
 
 ```sh
 cp pytest-pqtls/discovery/deployment.example.json deployment.json
@@ -148,4 +148,4 @@ For the bundled orders example, scan its directory and set the inbound origin’
 
 ## Share feedback
 
-Send the person who shared the wheel a short reproduction with your operating system, Python version, command, expected result and sanitized output.
+Open a [bug report](https://github.com/PelagionRobotics/pelagion-quantum-handshake/issues/new/choose) with a short reproduction: your operating system, Python version, command, expected result and sanitized output. Report a vulnerability privately, as the [security policy](../SECURITY.md) describes.

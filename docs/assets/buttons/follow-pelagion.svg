@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="164" height="36" viewBox="0 0 164 36" role="img" aria-label="Follow Pelagion">
+<title>Follow Pelagion</title>
+<defs><linearGradient id="rim" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5fd3a5"/><stop offset="1" stop-color="#8e93e3"/></linearGradient></defs>
+<rect x="1" y="1" width="162" height="34" rx="17" fill="#0f1a24" stroke="url(#rim)" stroke-width="1.5"/>
+<g transform="translate(15 10)"><circle cx="6.2" cy="4.9" r="2.7" fill="none" stroke="#5fd3a5" stroke-width="1.6"/><path d="M1.2 14C1.2 10.7 3.4 9.3 6.2 9.3C9 9.3 11.2 10.7 11.2 14" fill="none" stroke="#5fd3a5" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M13 5.2V9.8M10.7 7.5H15.3" fill="none" stroke="#5fd3a5" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></g>
+<text x="39" y="23" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14" font-weight="600" fill="#eef3f7">Follow Pelagion</text>
+</svg>

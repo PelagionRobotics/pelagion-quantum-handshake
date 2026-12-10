@@ -36,7 +36,7 @@ Add `--ca-file /path/to/private-ca.pem` for private trust roots. To check a spec
 | inconclusive | any | The disk check could not read or validate the configuration. The runtime evidence remains available when the baseline is readable. |
 | any | inconclusive | The probe lacks a trustworthy result, for example after a connection, trust or runtime capability failure. |
 
-The JSON includes an overall result, independent disk/runtime results, and available per-offer evidence. Exit 0 means both checks match, 1 means at least one confirmed difference, and 2 means insufficient evidence, invalid invocation, or failed metrics publication. A confirmed difference takes priority over an inconclusive result in the other dimension's findings.
+The JSON includes an overall result, independent disk/runtime results, and available per-offer evidence. Exit 0 means both checks match, 1 means at least one confirmed difference, and 2 means insufficient evidence, invalid invocation, failed metrics publication, or a report that could not be written to stdout (the released 0.10.0 wheel exits 1 or 120 in that last case). A confirmed difference takes priority over an inconclusive result in the other dimension's findings.
 
 ### Choose a separate snapshot path
 

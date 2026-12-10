@@ -1,6 +1,6 @@
 # pytest-pqtls
 
-Version 0.10.0 is the local release candidate. Version 0.9.1 introduced terminal progress to the scan commands. Start with the [first-run guide](../docs/first-run.md) or browse the [project documentation](../docs/README.md).
+Version 0.10.0 is the current release. The source in this repository also has fixes made after that release: the probe, the drift checker and the scan commands exit 2 when their report cannot be written to stdout, the scan commands exit 2 on an unexpected error, the report keeps a classical fixture result when pytest exits 1, and the runner rejects abbreviated forms of its reserved retry options. Version 0.9.1 introduced terminal progress to the scan commands. Start with the [first-run guide](../docs/first-run.md) or browse the [project documentation](../docs/README.md).
 
 Version 0.9.0 added [offline repository discovery and automatic endpoint checks](discovery/README.md). Run `pqtls-scan` to inventory recognized source declarations, or `pqtls-scan-check` to map them to deployment origins and collect verified handshakes.
 
@@ -18,6 +18,8 @@ The optional [NGINX drift check](nginx/DRIFT.md) compares a reviewed configurati
 
 For setup, follow the [fixture example below](#run-the-demo), the [probe and telemetry guide](monitoring/README.md), or the [collector quick start](collector/README.md). To compare results, reproduce the suites, and see the tested limits, use the [validation guide](TESTING.md).
 
+**Python versions.** The toolkit installs on Python 3.10 or later, and the project's CI runs the test suite on Python 3.10 to 3.15. Measuring a negotiated group needs Python 3.15+ linked to hybrid-capable OpenSSL 3.5+. On an older interpreter the probe reports an inconclusive result with the reason `unsupported_runtime`, and the fixture can [start its TLS helper on a separate interpreter](#use-your-applications-actual-python-runtime). [Test counts and coverage](TESTING.md#what-the-suite-contains)
+
 ## Run the demo
 
 From the `pytest-pqtls` directory of the matching source checkout, set `PQTLS_WHEEL` to the path of a reviewed wheel and verify its SHA-256 against the reviewed checksum. Do not select a candidate by filename alone or use an archived wheel as the current installer. The simplest setup uses a Python 3.15+ installation linked to OpenSSL 3.5+ with the hybrid group available.
@@ -30,7 +32,7 @@ python -m pip install "$PQTLS_WHEEL"
 python -m pytest -q -s examples/test_upload.py
 ```
 
-For offline installation, use the reviewed wheelhouse and full hash-pinned requirements for your profile rather than letting pip select artifacts from an index. See the [local release inventory and rebuild recipe](../docs/milestones/m02f2dc0b/release-inventory.md). In PowerShell, activate the environment with `.venv\Scripts\Activate.ps1` and install the verified wheel with `python -m pip install "$env:PQTLS_WHEEL"` for the offline tooling lane, using the reviewed offline requirements when network access is unavailable. The plugin registers through its pytest entry point. For source development, `python -m pip install .` installs the package from the current checkout.
+For offline installation, use the reviewed wheelhouse and full hash-pinned requirements for your profile rather than letting pip select artifacts from an index. See the [release inventory and rebuild recipe](../docs/milestones/m02f2dc0b/release-inventory.md). In PowerShell, activate the environment with `.venv\Scripts\Activate.ps1` and install the verified wheel with `python -m pip install "$env:PQTLS_WHEEL"` for the offline tooling lane, using the reviewed offline requirements when network access is unavailable. The plugin registers through its pytest entry point. For source development, `python -m pip install .` installs the package from the current checkout.
 
 The expected result is a passing upload and `{'X25519MLKEM768': 1}`. To demonstrate a regression in the *same* test on a POSIX shell, run:
 

@@ -1,0 +1,46 @@
+# Extend this hidden job after your deploy job. The runner needs the installed wheel,
+# a hybrid-capable Python 3.15+ runtime, and curl if publishing to a Pushgateway.
+.pqtls-check:
+  resource_group: "pqtls-$PQTLS_SERVICE-$PQTLS_ENVIRONMENT"
+  script:
+    - |
+      set -eu
+      : "${DEPLOYED_URL:?Set the deployed HTTPS URL}"
+      : "${PQTLS_SERVICE:?Set the stable service identifier}"
+      : "${PQTLS_ENVIRONMENT:?Set the stable environment identifier}"
+      mkdir -p pqtls-result
+      rm -f pqtls-result/check.prom pqtls-result/check.json
+      gate=0
+      set --
+      if [ "${PQTLS_ENFORCE:-0}" = "1" ]; then set -- --require-hybrid; fi
+      pqtls-check "$DEPLOYED_URL" --metrics-file pqtls-result/check.prom "$@" > pqtls-result/check.json || gate=$?
+      cat pqtls-result/check.json
+      if [ "${PQTLS_REPORTS:-0}" = "1" ]; then
+        input=$(mktemp -d)
+        trap 'rm -rf "$input"' EXIT
+        if [ -n "${PQTLS_EXTRA_EVIDENCE:-}" ]; then
+          for name in fixture.prom fixture.exit drift.prom drift.exit drift.json collector.prom collector.time; do
+            if [ -f "$PQTLS_EXTRA_EVIDENCE/$name" ]; then cp "$PQTLS_EXTRA_EVIDENCE/$name" "$input/$name"; fi
+          done
+        fi
+        if [ -f pqtls-result/check.prom ]; then cp pqtls-result/check.prom "$input/probe.prom"; fi
+        cp pqtls-result/check.json "$input/probe.json"
+        printf '%s\n' "$gate" > "$input/probe.exit"
+        deployment="pipeline-${CI_PIPELINE_ID:-local}-job-${CI_JOB_ID:-local}"
+        set --
+        if [ -n "${CI_PIPELINE_CREATED_AT:-}" ]; then
+          since=$(python -c 'import datetime,os; print(datetime.datetime.fromisoformat(os.environ["CI_PIPELINE_CREATED_AT"].replace("Z","+00:00")).timestamp())')
+          set -- --since "$since"
+        fi
+        pqtls-report --service "$PQTLS_SERVICE" --environment "$PQTLS_ENVIRONMENT" --deployment "$deployment" --artifacts "$input" --output "pqtls-result/$deployment" "$@" || exit 2
+      fi
+      if [ ! -s pqtls-result/check.prom ]; then exit 2; fi
+      if [ -n "${PQTLS_PUSHGATEWAY:-}" ]; then
+        curl --fail --silent --show-error --max-time "${PQTLS_PUSH_TIMEOUT:-10}" --retry "${PQTLS_PUSH_RETRIES:-1}" --retry-delay "${PQTLS_PUSH_RETRY_DELAY:-0}" \
+          --proto '=https' --request PUT --data-binary @pqtls-result/check.prom \
+          "${PQTLS_PUSHGATEWAY%/}/metrics/job/pqtls/service/$PQTLS_SERVICE/environment/$PQTLS_ENVIRONMENT/check/deployed_endpoint"
+      fi
+      exit "$gate"
+  artifacts:
+    when: always
+    paths: [pqtls-result/]

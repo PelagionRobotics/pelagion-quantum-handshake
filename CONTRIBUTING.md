@@ -22,7 +22,7 @@ python -m pytest -q tests/test_discovery.py tests/test_terminal.py
 
 Run `python -m pytest -q tests examples` for changes that cross components. An older application interpreter can point the fixture helper at a capable interpreter with `--pqtls-python`. The client still uses its own TLS stack.
 
-On a runtime without TLS group support, the hybrid TLS tests are skipped with a reason. Set `PQTLS_REQUIRE_HYBRID=1` to make them fail instead, as CI does. Every pull request runs the [test workflow](.github/workflows/tests.yml) on Python 3.15 with that setting and on Python 3.10, plus the collector's Rust tests. Three tests fail on Windows because of platform assumptions. [Validation guide](pytest-pqtls/TESTING.md#runtimes-without-hybrid-tls-support)
+On a runtime without TLS group support, the hybrid TLS tests are skipped with a reason. Set `PQTLS_REQUIRE_HYBRID=1` to make them fail instead, as CI does. Every pull request runs the [test workflow](.github/workflows/tests.yml) on Python 3.15 with that setting and on Python 3.10 to 3.14 without it, plus the collector's Rust tests. Three tests fail on Windows because of platform assumptions. [Validation guide](pytest-pqtls/TESTING.md#runtimes-without-hybrid-tls-support)
 
 ## Match the checks to the change
 
@@ -43,7 +43,7 @@ Project-owned code and documentation are distributed under the [MIT License](LIC
 
 ## Documentation and PDFs
 
-Maintain current guides in Markdown and link related guides from the documentation index. Preserve the existing PDFs in place, including the featured loopback deployment report and the cloud and language-edition archives. Routine features, documentation edits, translations and pull requests should create zero new or modified tracked PDFs.
+Maintain current guides in Markdown and link related guides from the documentation index. Preserve the existing PDFs in place, including the featured loopback deployment report and the cloud and language-edition archives. Routine features, documentation edits, translations and pull requests should create zero new or modified tracked PDFs. A new language edition is the exception: it adds the same twelve PDFs as the English edition, and the [verification record](verification/verification.md#language-editions) says how they were produced and checked.
 
 After adding or moving a guide, run `mkdocs build` and confirm it reports no new link or anchor warnings. Add frequently used guides to the `nav` list in `mkdocs.yml`. [HTML documentation](docs/README.md#browse-the-documentation-as-html)
 
