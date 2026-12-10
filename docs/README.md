@@ -56,6 +56,7 @@ The build currently reports one warning, for a link to the `pytest-pqtls/example
 - [Capability requirements](capability-requirements.md) and [prioritized development queue](development-queue.md)
 - [0.9.1 onboarding handoff](agent-handoff.md) and [local setup record](local-setup.md)
 - [Validation and runtime requirements](../pytest-pqtls/TESTING.md)
+- [Test counts, coverage and tested Python versions](../pytest-pqtls/TESTING.md#what-the-suite-contains)
 - [0.9.1 release checks](../verification/0.9.1.md), [0.9.0 discovery verification](../verification/discovery.md), and [earlier integration evidence](../verification/verification.md)
 - [MIT license](../LICENSE) and original archive manifests for [0.9.1](../SHA256SUMS) and the [cloud examples](../examples/cloud/SHA256SUMS)
 
