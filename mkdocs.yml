@@ -5,7 +5,7 @@ site_name: PQ-TLS
 site_description: Verify your migration to hybrid post-quantum TLS, from source code to live traffic.
 # Shown in each page's author meta tag, the footer and the landing page.
 site_author: Hirad Emamialagha
-# Published by .github/workflows/docs-site.yml once the repository is public.
+# Published by .github/workflows/docs-site.yml on every push to main.
 site_url: https://pelagionrobotics.github.io/pelagion-quantum-handshake/
 copyright: Created and maintained by Hirad Emamialagha. PQ-TLS is MIT-licensed. Archived editions and dependency notices keep their own terms.
 

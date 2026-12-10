@@ -43,7 +43,7 @@ Project-owned code and documentation are distributed under the [MIT License](LIC
 
 ## Documentation and PDFs
 
-Maintain current guides in Markdown and link related guides from the documentation index. Preserve the existing PDFs in place, including the featured loopback deployment report and the cloud and language-edition archives. Routine features, documentation edits, translations and pull requests should create zero new or modified tracked PDFs.
+Maintain current guides in Markdown and link related guides from the documentation index. Preserve the existing PDFs in place, including the featured loopback deployment report and the cloud and language-edition archives. Routine features, documentation edits, translations and pull requests should create zero new or modified tracked PDFs. A new language edition is the exception: it adds the same twelve PDFs as the English edition, and the [verification record](verification/verification.md#language-editions) says how they were produced and checked.
 
 After adding or moving a guide, run `mkdocs build` and confirm it reports no new link or anchor warnings. Add frequently used guides to the `nav` list in `mkdocs.yml`. [HTML documentation](docs/README.md#browse-the-documentation-as-html)
 

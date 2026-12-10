@@ -5,9 +5,9 @@ description: Adapt PQ-TLS to an existing application, staging deployment, or CI 
 
 # Integrate the toolkit into a project
 
-Inspect the destination repository's client construction, dependency manager, test command, CI artifacts and TLS termination point. Choose the smallest change that answers the user's question. Paths beginning with `pytest-pqtls/` below refer to the extracted PQ-TLS release.
+Inspect the destination repository's client construction, dependency manager, test command, CI artifacts and TLS termination point. Choose the smallest change that answers the user's question. Paths beginning with `pytest-pqtls/` below refer to the PQ-TLS repository.
 
-**Application test.** Install the bundled wheel as a test dependency using the project's existing dependency workflow. Adapt `pytest-pqtls/examples/test_upload.py` to call the real client factory. Supply `pq_tls_server.url` and `pq_tls_server.ca_file` through the application's normal test configuration. Use a fresh connection, send a representative GET or fixed-length POST, check the response, then call `pq_tls_server.assert_hybrid_key_exchange()`. Keep the client's normal group selection and hostname verification. A separate helper interpreter can run the fixture while the application stays on its own Python.
+**Application test.** Install the 0.10.0 wheel from the v0.10.0 release, verified as in `docs/first-run.md`, as a test dependency using the project's existing dependency workflow. Adapt `pytest-pqtls/examples/test_upload.py` to call the real client factory. Supply `pq_tls_server.url` and `pq_tls_server.ca_file` through the application's normal test configuration. Use a fresh connection, send a representative GET or fixed-length POST, check the response, then call `pq_tls_server.assert_hybrid_key_exchange()`. Keep the client's normal group selection and hostname verification. A separate helper interpreter can run the fixture while the application stays on its own Python.
 
 **Staging check.** For the team's designated staging origin, use the installed `pqtls-check`. Choose service/environment labels used by the deployment. Set `STAGING_ORIGIN`, `SERVICE` and `ENVIRONMENT` before the command below and run it from a fresh job artifact directory.
 

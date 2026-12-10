@@ -661,7 +661,7 @@ def test_gitlab_job_with_loopback(tmp_path, request, reports, refused):
             ("fixture", "drift", "collector"), "Missing",
         )
         if refused:
-            assert states["probe"] in {"Inconclusive", "Incomplete"}
+            assert states["probe"] == "Inconclusive"
         else:
             assert states["probe"] == "Hybrid"
         assert f'>{states["probe"]}</strong>' in html

@@ -13,6 +13,8 @@ Output paths:
 - Paths that start with a dot (.agents/, .github/) are published without the
   dot. GitHub Pages uploads skip hidden directories, and some web servers
   refuse to serve them.
+- The licence and checksum files the guides link to (PLAIN_TEXT) get a .txt
+  name, so browsers show them instead of downloading them.
 
 The landing page reads the release version and Python floor from
 pytest-pqtls/pyproject.toml, so it never states a stale version.
@@ -38,6 +40,7 @@ log = logging.getLogger("mkdocs.hooks.pqtls")
 
 LANDING_PAGE = "docs/mkdocs/index.md"
 REPOSITORY_README = "README.md"
+PLAIN_TEXT = ("LICENSE", "pytest-pqtls/LICENSE", "SHA256SUMS", "examples/cloud/SHA256SUMS")
 ARCHIVED_EDITION_SEARCH_BOOST = 0.25
 
 
@@ -65,6 +68,8 @@ def on_files(files, config):
             _move(file, "index.html")
         elif file.src_uri == REPOSITORY_README:
             _move(file, "overview.html")
+        elif file.src_uri in PLAIN_TEXT:
+            _move(file, file.dest_uri + ".txt")
         elif file.dest_uri.startswith("."):
             _move(file, file.dest_uri[1:])
     return files

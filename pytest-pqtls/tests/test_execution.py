@@ -75,6 +75,58 @@ def test_cli_override_keeps_reason_caps(tmp_path, monkeypatch):
     assert (settings["retries"], settings["operations"]["probe"]["retries"], settings["reason_limits"]) == (2, 2, {"dns": 1})
 
 
+def test_invalid_environment_policy_names_its_source(monkeypatch):
+    monkeypatch.setenv("PQTLS_RETRY_JSON", '{"retries": "2"}')
+    with pytest.raises(ValueError, match=r"^PQTLS_RETRY_JSON: retries must be a nonnegative integer$"):
+        retries.load_policy()
+    monkeypatch.setenv("PQTLS_RETRY_JSON", "{")
+    with pytest.raises(ValueError, match=r"^PQTLS_RETRY_JSON: "):
+        retries.load_policy()
+
+
+# Shortest unique prefixes in the probe and drift parsers: --retri (--retries), --retry (--retry-config).
+_RESERVED_SPELLINGS = ["--retri", "--retrie", "--retries", "--retri=1", "--retry", "--retry-", "--retry-c",
+                       "--retry-config", "--retry-config=x", "--pqtls-retry-config", "--pqtls-helper-retries"]
+
+
+@pytest.mark.parametrize("kind", ["probe", "drift"])
+@pytest.mark.parametrize("spelling", _RESERVED_SPELLINGS)
+def test_registry_rejects_managed_retry_option_abbreviations(tmp_path, kind, spelling):
+    path = config(tmp_path)
+    data = json.loads(path.read_text())
+    data["targets"]["a"] = {"kind": kind, "args": ["https://example.test", spelling, "1"]}
+    path.write_text(json.dumps(data))
+    with pytest.raises(ValueError, match="configure managed retries"):
+        jobs.read_config(path)
+
+
+@pytest.mark.parametrize("spelling", ["--retr", "--re", "--req", "--require-hybrid"])
+def test_registry_keeps_other_options(tmp_path, spelling):
+    path = config(tmp_path)
+    data = json.loads(path.read_text())
+    data["targets"]["a"] = {"kind": "probe", "args": ["https://example.test", spelling]}
+    path.write_text(json.dumps(data))
+    assert jobs.read_config(path)[1]["a"]["args"][1] == spelling
+
+
+@pytest.mark.parametrize(("spelling", "parsed"), [("--retri", True), ("--retry", True), ("--retr", False)])
+def test_reserved_prefixes_match_what_argparse_accepts(tmp_path, monkeypatch, capsys, spelling, parsed):
+    # The registry guard must cover exactly the abbreviations the child parsers resolve.
+    policy = tmp_path / "retry.json"
+    policy.write_text("{}")
+    value = str(policy) if spelling == "--retry" else "0"
+    monkeypatch.setattr(probe, "check_endpoint", lambda *args: ("hybrid", "negotiated", "X25519MLKEM768"))
+    drift_args = ["check", "--config", "nginx.conf", "--baseline", str(tmp_path / "absent.json"), spelling, value]
+    for main, args, code in [(probe.main, ["https://example.test", spelling, value], 0), (drift.main, drift_args, 2)]:
+        if parsed:
+            assert main(args) == code
+        else:
+            with pytest.raises(SystemExit) as exc:
+                main(args)
+            assert exc.value.code == 2 and "ambiguous option" in capsys.readouterr().err
+    capsys.readouterr()
+
+
 @pytest.mark.parametrize("value,exit_code", [(("classical", "negotiated", "X25519"), 1),
                                             (("inconclusive", "certificate_verification", None), 2)])
 def test_retry_cannot_replace_terminal_observation(monkeypatch, value, exit_code, capsys):
@@ -311,16 +363,31 @@ def test_managed_fixture_verdict_preserves_raw_exit_on_metrics_failure(
     assert saved["state"] == "done" and saved["result"] == inline
 
 
+def force_x25519(context):
+    """Restrict a context to X25519, or skip where this interpreter cannot."""
+    if hasattr(context, "set_groups"):
+        context.set_groups("X25519")
+        return
+    try:
+        context.set_ecdh_curve("X25519")  # Python 3.10 with OpenSSL 3 rejects this name.
+    except ssl.SSLError:
+        pytest.skip(f"Python {sys.version_info.major}.{sys.version_info.minor} cannot restrict "
+                    "a TLS context to X25519")
+
+
+def helper_env():
+    # The runner and probe are stdlib-only, so a bare helper interpreter can load them from here.
+    source = str(Path(plugin.__file__).resolve().parents[1])
+    return dict(os.environ, PYTHONPATH=os.pathsep.join(filter(None, (source, os.environ.get("PYTHONPATH")))))
+
+
 @pytest.mark.hybrid_runtime
 def test_real_retry_then_verified_classical_evidence(pytestconfig, tmp_path):
     python = pytestconfig.getoption("--pqtls-python") or os.getenv("PQTLS_PYTHON") or sys.executable
     plugin.write_credentials(tmp_path)
     ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
     ctx.minimum_version = ctx.maximum_version = ssl.TLSVersion.TLSv1_3
-    if hasattr(ctx, "set_groups"):
-        ctx.set_groups("X25519")
-    else:
-        ctx.set_ecdh_curve("X25519")
+    force_x25519(ctx)
     ctx.load_cert_chain(tmp_path / "server.pem", tmp_path / "key.pem")
     with socket.socket() as listener:
         listener.bind(("127.0.0.1", 0))
@@ -342,7 +409,8 @@ def test_real_retry_then_verified_classical_evidence(pytestconfig, tmp_path):
         path = tmp_path / "checks.json"
         path.write_text(json.dumps(cfg))
         run = subprocess.run([python, "-m", "pytest_pqtls.runner", "trigger", "--type", "reload", "--id", "deploy-38",
-                              "--config", str(path)], timeout=12, capture_output=True, text=True)
+                              "--config", str(path)], timeout=12, capture_output=True, text=True,
+                             env=helper_env())
         thread.join(timeout=8)
     report = json.loads(run.stdout)
     assert seen[-1] == "classical"
@@ -354,6 +422,7 @@ def test_real_retry_then_verified_classical_evidence(pytestconfig, tmp_path):
 def test_worker_death_releases_lock_and_respects_zero_crash_budget(tmp_path, pytestconfig):
     python = pytestconfig.getoption("--pqtls-python") or os.getenv("PQTLS_PYTHON") or sys.executable
     cmd = [python, "-m", "pytest_pqtls.runner"]
+    env = helper_env()
     path = tmp_path / "jobs.json"
     dbfile = str(tmp_path / "queue.sqlite")
     with socket.socket() as listener:
@@ -364,9 +433,9 @@ def test_worker_death_releases_lock_and_respects_zero_crash_budget(tmp_path, pyt
         spec = {"kind": "probe", "args": [f"https://127.0.0.1:{port}", "--timeout", "2"]}
         path.write_text(json.dumps({"targets": {"api": spec}, "events": {"reload": ["api"]}}))
         submit = [*cmd, "trigger", "--type", "reload", "--id", "reload-1", "--config", str(path), "--queue", dbfile]
-        assert json.loads(subprocess.check_output(submit))["status"] == "queued"
+        assert json.loads(subprocess.check_output(submit, env=env))["status"] == "queued"
         with subprocess.Popen([*cmd, "work", "--queue", dbfile], stdout=subprocess.DEVNULL,
-                              stderr=subprocess.DEVNULL) as worker:
+                              stderr=subprocess.DEVNULL, env=env) as worker:
             try:
                 # The child has opened a live connection, so the job is in flight.
                 with listener.accept()[0]:
@@ -376,11 +445,11 @@ def test_worker_death_releases_lock_and_respects_zero_crash_budget(tmp_path, pyt
                 if worker.poll() is None:
                     worker.kill()
     restarted = subprocess.run([*cmd, "work", "--queue", dbfile, "--crash-retries", "0"],
-                               capture_output=True, timeout=5)
+                               capture_output=True, timeout=5, env=env)
     assert restarted.returncode == 2
     assert json.loads(restarted.stdout)["reason"] == "interrupted_job_budget_exhausted"
-    assert json.loads(subprocess.check_output(submit))["status"] == "duplicate"
-    saved = json.loads(subprocess.check_output([*cmd, "result", "--queue", dbfile, "--id", "reload-1"]))
+    assert json.loads(subprocess.check_output(submit, env=env))["status"] == "duplicate"
+    saved = json.loads(subprocess.check_output([*cmd, "result", "--queue", dbfile, "--id", "reload-1"], env=env))
     item, = saved["jobs"]
     assert item["state"] == "done" and item["starts"] == 1 and item["result"]["exit_code"] == 2
 

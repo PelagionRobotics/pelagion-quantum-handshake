@@ -33,6 +33,18 @@ def test_atomic_snapshot_overwrites_old_outcome(tmp_path):
     assert path.read_text() == sample
 
 
+def force_x25519(context):
+    """Restrict a context to X25519, or skip where this interpreter cannot."""
+    if hasattr(context, "set_groups"):
+        context.set_groups("X25519")
+        return
+    try:
+        context.set_ecdh_curve("X25519")  # Python 3.10 with OpenSSL 3 rejects this name.
+    except ssl.SSLError:
+        pytest.skip(f"Python {sys.version_info.major}.{sys.version_info.minor} cannot restrict "
+                    "a TLS context to X25519")
+
+
 def helper_python(pytestconfig):
     return pytestconfig.getoption("--pqtls-python") or os.getenv("PQTLS_PYTHON") or sys.executable
 
@@ -52,10 +64,7 @@ def test_endpoint_cli(tmp_path, pytestconfig, mode, status, code):
     if mode == "tls12":
         ctx.maximum_version = ssl.TLSVersion.TLSv1_2
     if mode in {"classical", "classical_report"}:
-        if hasattr(ctx, "set_groups"):
-            ctx.set_groups("X25519")
-        else:
-            ctx.set_ecdh_curve("X25519")
+        force_x25519(ctx)
     with socket.socket() as listener:
         listener.bind(("127.0.0.1", 0))
         listener.listen()
@@ -140,6 +149,7 @@ def test_hybrid(pq_tls_server):
 
 @pytest.mark.hybrid_runtime
 def test_parallel_session_aggregation(tmp_path, pytestconfig):
+    force_x25519(ssl.create_default_context())  # The client below runs on this interpreter.
     assert_fixture_session(tmp_path, pytestconfig, _FIXTURE_CLIENT + """
 import pytest
 

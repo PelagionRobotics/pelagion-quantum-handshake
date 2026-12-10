@@ -302,8 +302,8 @@ def main(argv=None):
         digest, reason, _ = retries.retry(args.retry_policy, "config", lambda: config_digest(args), lambda item: item[1])
         if digest is None:
             parser.exit(2, f"Cannot capture baseline: {reason}\n")
-        print(json.dumps({"version": 1, "origin": args.origin, "policy": args.policy, "sha256": digest}, indent=2))
-        return 0
+        report = json.dumps({"version": 1, "origin": args.origin, "policy": args.policy, "sha256": digest}, indent=2)
+        return 0 if retries.write_report(report) else 2
     if args.metrics_file:
         try:
             validate_identity(args.service, args.environment)
@@ -327,7 +327,8 @@ def main(argv=None):
                     "reason": "baseline_matches" if matches else "config_digest_changed"}
         findings = {"disk": disk, "runtime": endpoint_result(baseline, args)}
     overall = aggregate([item["status"] for item in findings.values()])
-    print(json.dumps({"status": overall, **findings}))
+    # The comparison is complete, so the metrics are written even when the report is not.
+    written = retries.write_report(json.dumps({"status": overall, **findings}))
     if args.metrics_file:
         try:
             create_only = metrics_create_only(args, dump)
@@ -336,6 +337,8 @@ def main(argv=None):
         except OSError as exc:
             retries.emit("error", "metrics_write_failed", errno=exc.errno)
             return 2
+    if not written:
+        return 2
     return {"match": 0, "drift": 1, "inconclusive": 2}[overall]
 
 

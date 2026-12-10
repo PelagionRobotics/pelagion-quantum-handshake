@@ -2,7 +2,9 @@ import errno
 import hashlib
 import json
 import os
+import ssl
 import subprocess
+from types import SimpleNamespace
 
 import pytest
 
@@ -40,6 +42,46 @@ def test_origin_must_be_https_without_credentials_or_path(origin):
 def test_confirmed_drift_takes_priority_over_unknown():
     assert drift.aggregate(["inconclusive", "drift"]) == "drift"
     assert drift.aggregate(["match", "inconclusive"]) == "inconclusive"
+
+
+_ACCEPT_HYBRID = {"outcome": "accepted", "group": drift.HYBRID, "version": "TLSv1.3"}
+_ACCEPT_CLASSICAL = {"outcome": "accepted", "group": "X25519", "version": "TLSv1.3"}
+_ACCEPT_TLS12 = {"outcome": "accepted", "group": "X25519", "version": "TLSv1.2"}
+_REJECT = {"outcome": "rejected", "reason": "SSLV3_ALERT_HANDSHAKE_FAILURE"}
+_UNKNOWN = {"outcome": "unknown", "reason": "tls_error"}
+
+
+@pytest.mark.parametrize("policy,hybrid,classical,tls12,want", [
+    ("require-hybrid", _ACCEPT_HYBRID, _REJECT, _REJECT, "match"),
+    ("require-hybrid", _ACCEPT_HYBRID, _ACCEPT_CLASSICAL, _REJECT, "drift"),
+    ("require-hybrid", _ACCEPT_HYBRID, _REJECT, _ACCEPT_TLS12, "drift"),
+    ("require-hybrid", _ACCEPT_CLASSICAL, _REJECT, _REJECT, "drift"),
+    ("require-hybrid", _UNKNOWN, _REJECT, _REJECT, "inconclusive"),
+    ("require-hybrid", _REJECT, _REJECT, _REJECT, "inconclusive"),
+    ("require-hybrid", _ACCEPT_HYBRID, _UNKNOWN, _REJECT, "inconclusive"),
+    ("prefer-hybrid", _ACCEPT_HYBRID, _ACCEPT_CLASSICAL, None, "match"),
+    ("prefer-hybrid", _ACCEPT_HYBRID, _REJECT, None, "drift"),
+    ("prefer-hybrid", _ACCEPT_CLASSICAL, _ACCEPT_CLASSICAL, None, "drift"),
+    ("prefer-hybrid", _UNKNOWN, _REJECT, None, "inconclusive"),
+    ("prefer-hybrid", dict(_ACCEPT_HYBRID, group=None), _ACCEPT_CLASSICAL, None, "inconclusive"),
+])
+def test_runtime_verdict_table(monkeypatch, policy, hybrid, classical, tls12, want):
+    # The DRIFT.md runtime table, without NGINX: one result per offer.
+    monkeypatch.setattr(ssl, "SSLSocket", SimpleNamespace(group=True))
+    monkeypatch.setattr(ssl, "SSLContext", SimpleNamespace(set_groups=True))
+    offers = []
+
+    def handshake(host, peer, port, ca, timeout, groups, version):
+        offers.append((groups, version))
+        if version == ssl.TLSVersion.TLSv1_2:
+            return dict(tls12)
+        return dict(hybrid if groups.startswith("*") else classical)
+
+    monkeypatch.setattr(drift, "handshake", handshake)
+    args = SimpleNamespace(connect_ip="127.0.0.1", timeout=1, ca_file=None, retry_policy={})
+    result = drift.endpoint_result({"origin": "https://example.test", "policy": policy}, args)
+    assert result["status"] == want, result
+    assert len(offers) == (3 if policy == "require-hybrid" else 2)
 
 
 def nginx_dump(*paths):

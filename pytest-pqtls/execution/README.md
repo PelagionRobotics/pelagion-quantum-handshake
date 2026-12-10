@@ -1,6 +1,6 @@
 # Running checks on events
 
-Install the wheel in a Python environment that can run the probe and drift checks. Copy `runner.example.json`, replace the example origin with one you operate, and supply your reviewed baseline and NGINX paths. Paths in a target's argument list resolve relative to the directory containing the registry. The runner uses its own interpreter for the checks. The `fixture` target kind runs a trusted pytest suite with the plugin loaded. Point its arguments at your own tests, install their dependencies, and set `PQTLS_PYTHON` if a separate helper interpreter is required. Keep the fixture target's working tree and tests under the same trust boundary as a CI job.
+Install the wheel in a Python environment that can run the probe and drift checks. Copy `runner.example.json`, replace the example origin with one you operate, and supply your reviewed baseline and NGINX paths. Paths in a target's argument list resolve relative to the directory containing the registry. The runner uses its own interpreter for the checks. Probe targets are HTTPS only; the runner does not run the opt-in SSH, mail or PostgreSQL protocol checks. The `fixture` target kind runs a trusted pytest suite with the plugin loaded. Point its arguments at your own tests, install their dependencies, and set `PQTLS_PYTHON` if a separate helper interpreter is required. Keep the fixture target's working tree and tests under the same trust boundary as a CI job.
 
 ## Choose a delivery mode
 
@@ -29,7 +29,7 @@ By default, the Python checks run once. Set `retries` to the number of **additio
 | --- | --- | --- |
 | `retries` | Maximum additional attempts per operation in one job | 0 |
 | `delay`, `factor`, `cap` | First wait in seconds, multiplier (1 for fixed delay), maximum wait in seconds | 0.25, 2, 10 |
-| `jitter` | Fraction from 0 to 1. Sample each wait uniformly between `delay × (1 − jitter)` and the current capped delay. | 0 |
+| `jitter` | Fraction from 0 to 1. Sample each wait uniformly between the current capped delay × (1 − jitter) and the current capped delay. | 0 |
 | `operations` | Override individual operations. Available names are `probe`, `resolve`, `config`, `hybrid_capable`, `classical_only`, `tls12`, `metrics` and `helper_start`. | Inherit |
 | `reason_limits` | Additional attempts allowed for one cause. Use 0 to disable that cause. Supported causes are `timeout`, `dns`, `name_resolution`, `connection_error`, `nginx_timeout`, `io_transient`, `helper_timeout` and `helper_busy`. | Operation budget |
 

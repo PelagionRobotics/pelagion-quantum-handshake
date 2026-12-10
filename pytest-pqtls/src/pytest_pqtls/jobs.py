@@ -37,6 +37,15 @@ def bounded_seconds(value):
     return value
 
 
+def managed_retry_option(name):
+    # The probe and drift parsers accept abbreviations: --retri and --retry are the
+    # shortest unique prefixes; --retr matches both and argparse rejects it. Pytest
+    # disables abbreviations, so its options need their full names.
+    return (name.startswith("--retri") and "--retries".startswith(name)
+            or name.startswith("--retry") and "--retry-config".startswith(name)
+            or name in ("--pqtls-retry-config", "--pqtls-helper-retries"))
+
+
 def read_config(path):
     path = Path(path).resolve()
     cfg = json.loads(path.read_text(encoding="utf-8"))
@@ -62,7 +71,7 @@ def read_config(path):
         args = spec.get("args")
         if not isinstance(args, list) or not args or not all(isinstance(a, str) and "\0" not in a for a in args):
             raise ValueError(f"invalid check arguments for {name}")
-        if any(a in ("-h", "--help") or a.split("=")[0] in ("--retry-config", "--retries", "--pqtls-retry-config", "--pqtls-helper-retries") for a in args):
+        if any(a in ("-h", "--help") or managed_retry_option(a.split("=")[0]) for a in args):
             raise ValueError("configure managed retries in the target policy")
         jobs[name] = dict(kind=kind, args=args, cwd=str(path.parent),
                           retry=retries.merge(default, kinds.get(kind, {}), retries.validate(spec.get("retry", {}))),

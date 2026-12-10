@@ -5,7 +5,7 @@ description: Explain PQ-TLS components, read deployment evidence, or help a team
 
 # Interpret a PQ-TLS result
 
-Start at the extracted release root, the directory containing `pytest-pqtls/` and `editions/`. Open `README.md` to choose the reader's language. Use `pytest-pqtls/TESTING.md` for the precise meaning of a measurement.
+Start at the repository root, the directory containing `pytest-pqtls/` and `editions/`. Open `README.md` to choose the reader's language. Use `pytest-pqtls/TESTING.md` for the precise meaning of a measurement.
 
 Match the user's question to the observation:
 
@@ -17,4 +17,4 @@ Match the user's question to the observation:
 | What did users actually use? | Rust collector metrics from the observed NGINX TLS terminator | Counts represent HTTPS requests. Session reuse can put multiple requests on one connection. |
 | Is the evidence current? | Report timestamps, original check exits, service and environment labels | Compare capture time and source against the deployment being discussed. Surface missing, stale or inconclusive evidence. |
 
-For a worked example, open `local-example/report/report.json` and its sibling PDF. Identify the service, environment, capture time, and which sections support the answer. Describe these as historical loopback measurements. For the release's review findings and test scope, consult `verification/verification.md` and `editions/en/review/technical-review.md`. Finish with the result, the network leg it covers, and anything the available evidence leaves open.
+For a worked example, open `local-example/report/report.json` and its sibling PDF. Identify the service, environment, capture time, and which sections support the answer. Describe these as historical loopback measurements. For the current test scope, consult `docs/milestones/m02f2dc0b/test-evidence.md` and `LIMITATIONS.md`. The original review findings are in `editions/en/review/technical-review.md`, and `LIMITATIONS.md` says which of them version 0.10.0 closes. Finish with the result, the network leg it covers, and anything the available evidence leaves open.

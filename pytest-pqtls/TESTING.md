@@ -1,4 +1,4 @@
-# TLS toolkit validation guide · 0.9.1
+# TLS toolkit validation guide
 
 Run `python -m pytest -q tests/test_discovery.py` for repository discovery, deployment mapping and real loopback hybrid, classical and untrusted-certificate cases. The tests use small source fixtures for each framework. The [command guide](discovery/README.md) defines inventory coverage and CI exit codes.
 
@@ -50,16 +50,16 @@ The [Slack integration smoke test](monitoring/slack/README.md#verify-locally) us
 
 ## Run the suites
 
-Start in the `pytest-pqtls` directory. The commands below reproduce the archived 0.9.1 release. For candidate validation, use the exact wheel and offline profile from the [release inventory](../docs/milestones/m02f2dc0b/release-inventory.md). The following commands assume a POSIX shell and a hybrid-capable Python 3.15+ linked to OpenSSL 3.5+. Installing test dependencies may require network access. The TLS verification tests use loopback.
+Start in the `pytest-pqtls` directory. The commands below install this checkout and run its current suite. To validate the released 0.10.0 wheel instead, use the exact wheel and offline profile from the [release inventory](../docs/milestones/m02f2dc0b/release-inventory.md). The following commands assume a POSIX shell and a hybrid-capable Python 3.15+ linked to OpenSSL 3.5+. Installing test dependencies may require network access. The TLS verification tests use loopback.
 
 ```sh
 python3.15 -m venv .venv
 . .venv/bin/activate
-python -m pip install './dist/pytest_pqtls-0.9.1-py3-none-any.whl[test]'
+python -m pip install -e '.[test]'
 python -m pytest -q -n 2 tests examples
 ```
 
-To test an older application interpreter, install the same wheel with its test extras in a separate Python 3.12 environment. Run its pytest with `--pqtls-python=/absolute/path/to/the/3.15/python`. The client still uses Python 3.12 and its own TLS stack. Its positive hybrid cases require a hybrid-capable TLS library.
+To test an older application interpreter, install this checkout with its test extras in a separate Python 3.12 environment. Run its pytest with `--pqtls-python=/absolute/path/to/the/3.15/python`. The client still uses Python 3.12 and its own TLS stack. Its positive hybrid cases require a hybrid-capable TLS library.
 
 ```sh
 cargo test --manifest-path collector/Cargo.toml --locked --offline
@@ -84,14 +84,15 @@ VIRTUAL_ENV=.venv uv pip install -e '.[test]'
 PQTLS_REQUIRE_HYBRID=1 .venv/bin/python -m pytest -q -n 2 tests examples
 ```
 
-**Current measurements, 2026-12-07, from the repository's source tree.** These are not the packaged 0.10.0 release results.
+**Current measurements, 2026-12-10, from the repository's source tree.** These are not the packaged 0.10.0 release results. The tree has 743 tests, 146 more than the 0.10.0 release: they were added with the fixes made after it.
 
 | Runtime | `PQTLS_REQUIRE_HYBRID` | Result |
 |---|---|---|
-| Linux x86-64, uv CPython 3.15.1, OpenSSL 3.5.9 | `1` | 589 passed, 8 skipped (opt-in vectors and release-only checks) |
-| Linux x86-64, uv CPython 3.10.22, OpenSSL 3.5.9 | unset | 500 passed, 97 skipped |
+| Linux x86-64, uv CPython 3.15.1, OpenSSL 3.5.9 | `1` | 735 passed, 8 skipped (opt-in vectors and release-only checks) |
+| Linux x86-64, uv CPython 3.10.22, OpenSSL 3.5.9 | unset | 642 passed, 101 skipped |
+| Linux x86-64, uv CPython 3.10.22 with a CPython 3.15.1 helper (`--pqtls-python`) | unset | 676 passed, 67 skipped |
 | Linux x86-64, Ubuntu CPython 3.12.3, OpenSSL 3.0.13 | `1` | 24 failed and 19 errors, as intended for an unsupported runtime |
-| Windows 11, CPython 3.12 | unset | 460 passed, 134 skipped, 3 failed |
+| Windows 11, CPython 3.12 | unset | 553 passed, 187 skipped, 3 failed |
 
 The three Windows failures come from the tests' platform assumptions. Release verification on Windows covers offline scans only; see [Limitations](../LIMITATIONS.md).
 
@@ -107,4 +108,4 @@ The three Windows failures come from the tests' platform assumptions. Release ve
 
 The Python suite also covers retry budgets, evidence retention, stream and batch output, transactional queue admission, event identity, restart recovery and job deadlines. The collector executable suite exercises its configurable source retry limit. See the [execution guide](execution/README.md).
 
-The release runs used x86-64 Linux, Python 3.15.2 and Python 3.12.16 with a separate 3.15.2 helper, OpenSSL 3.5.9, NGINX 1.26.3, Rust 1.85.1, and promtool 2.53.3. The suites validate behavior on those configurations. Production throughput, logging overhead, HTTP/2 or HTTP/3 traffic, and other TLS terminators require separate measurements.
+The 0.9.1 release runs used x86-64 Linux, Python 3.15.2 and Python 3.12.16 with a separate 3.15.2 helper, OpenSSL 3.5.9, NGINX 1.26.3, Rust 1.85.1, and promtool 2.53.3. The suites validate behavior on those configurations. Production throughput, logging overhead, HTTP/2 or HTTP/3 traffic, and other TLS terminators require separate measurements.

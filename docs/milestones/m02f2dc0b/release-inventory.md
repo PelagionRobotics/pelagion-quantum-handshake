@@ -2,7 +2,7 @@
 
 > **About this public repository.** The public history starts from a snapshot taken on 2026-12-07. The commits, branches, pull requests and `.temp/` receipts named in these records belong to the earlier private development history and are not published here.
 
-The local delivery uses the exact P2-T09 replacement candidate. The [delivery evidence](test-evidence.md) records Phase 2 results, the Phase 3 local scope and recovery instructions. Publication requires a separate owner decision.
+The local delivery uses the exact P2-T09 replacement candidate. The [delivery evidence](test-evidence.md) records Phase 2 results, the Phase 3 local scope and recovery instructions. Publication requires a separate owner decision. (Version 0.10.0 was published on 7 December 2026.)
 
 ## Phase 2 verified replacement candidate
 

@@ -12,6 +12,7 @@ import tempfile
 import time
 
 from .metrics import validate_identity
+from .retries import write_report
 
 RESULTS = ("hybrid", "classical", "inconclusive")
 CLASSES = ("hybrid", "classical", "missing", "unknown")
@@ -131,7 +132,8 @@ def measure(kind, folder, service, environment, now, max_age, since):
                         state = "Incomplete"
                     panel["message"] = "Certificate- and hostname-verified handshake from the probe path when negotiation succeeds."
                 else:
-                    if code != 0:
+                    # A classical client fails the hybrid assertion, so pytest exits 1.
+                    if code != 0 and not (state == "Classical" and code == 1):
                         state = "Incomplete"
                     panel["message"] = "Completed test-run observations. Counts accompany the original pytest exit."
             panel["rows"].append(("process exit", code))
@@ -209,8 +211,8 @@ def main(argv=None):
             (stage / "report.html").write_text(html_report(report), encoding="utf-8")
             (stage / "report.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
             os.rename(stage, args.output)
-        print(json.dumps({"written": str(args.output), "states": {p["key"]: p["state"] for p in sections}}))
-        return 0
+        summary = json.dumps({"written": str(args.output), "states": {p["key"]: p["state"] for p in sections}})
+        return 0 if write_report(summary) else 2
     except (OSError, ValueError) as exc:
         print(f"Report generation failed: {exc}", file=sys.stderr)
         return 2
