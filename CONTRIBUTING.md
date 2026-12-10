@@ -22,7 +22,7 @@ python -m pytest -q tests/test_discovery.py tests/test_terminal.py
 
 Run `python -m pytest -q tests examples` for changes that cross components. An older application interpreter can point the fixture helper at a capable interpreter with `--pqtls-python`. The client still uses its own TLS stack.
 
-On a runtime without TLS group support, the hybrid TLS tests are skipped with a reason. Set `PQTLS_REQUIRE_HYBRID=1` to make them fail instead, as CI does. Every pull request runs the [test workflow](.github/workflows/tests.yml) on Python 3.15 with that setting and on Python 3.10, plus the collector's Rust tests. Three tests fail on Windows because of platform assumptions. [Validation guide](pytest-pqtls/TESTING.md#runtimes-without-hybrid-tls-support)
+On a runtime without TLS group support, the hybrid TLS tests are skipped with a reason. Set `PQTLS_REQUIRE_HYBRID=1` to make them fail instead, as CI does. Every pull request runs the [test workflow](.github/workflows/tests.yml) on Python 3.15 with that setting and on Python 3.10 to 3.14 without it, plus the collector's Rust tests. Three tests fail on Windows because of platform assumptions. [Validation guide](pytest-pqtls/TESTING.md#runtimes-without-hybrid-tls-support)
 
 ## Match the checks to the change
 

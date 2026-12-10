@@ -102,7 +102,7 @@ The three Windows failures come from the tests' platform assumptions. Release ve
 
 ## Continuous integration
 
-[`.github/workflows/tests.yml`](../.github/workflows/tests.yml) runs on every pull request and push to `main`. It runs this suite on uv-managed Python 3.15 with `PQTLS_REQUIRE_HYBRID=1` and on Python 3.10, and the collector's `cargo test` and release build. It does not run the NGINX, Prometheus, Alertmanager or dashboard checks above.
+[`.github/workflows/tests.yml`](../.github/workflows/tests.yml) runs on every pull request and push to `main`. It runs this suite on uv-managed Python 3.15 with `PQTLS_REQUIRE_HYBRID=1`, on Python 3.10 to 3.14 without it, once more on Python 3.10 with a Python 3.15 helper, and the collector's `cargo test` and release build. It does not run the NGINX, Prometheus, Alertmanager or dashboard checks above.
 
 ## Verification scope
 

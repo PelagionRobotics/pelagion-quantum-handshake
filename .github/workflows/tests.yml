@@ -2,10 +2,12 @@
 #
 # The hybrid lane uses a uv-managed CPython 3.15 with OpenSSL 3.5 and sets
 # PQTLS_REQUIRE_HYBRID=1, so a runtime that cannot set or report TLS key-exchange
-# groups fails the run instead of skipping the hybrid tests. The oldest lane runs
-# Python 3.10, where those tests skip with a reason. The collector job runs the
-# Rust crate's tests and release build. Prometheus rule tests and dashboard checks
-# are not run here; see pytest-pqtls/TESTING.md.
+# groups fails the run instead of skipping the hybrid tests. The Python 3.10 to
+# 3.14 lanes run the same suite, and those tests skip there with a reason. One
+# more Python 3.10 lane passes a Python 3.15 helper to the fixture with
+# --pqtls-python, the setup for an older application interpreter. The collector
+# job runs the Rust crate's tests and release build. Prometheus rule tests and
+# dashboard checks are not run here; see pytest-pqtls/TESTING.md.
 
 name: Tests
 
@@ -32,7 +34,7 @@ env:
 
 jobs:
   python:
-    name: Python ${{ matrix.python }}${{ matrix.require-hybrid == '1' && ' (hybrid required)' || '' }}
+    name: Python ${{ matrix.python }}${{ matrix.helper != '' && format(' with a Python {0} helper', matrix.helper) || '' }}${{ matrix.require-hybrid == '1' && ' (hybrid required)' || '' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     strategy:
@@ -41,8 +43,25 @@ jobs:
         include:
           - python: "3.15"
             require-hybrid: "1"
+            helper: ""
+          - python: "3.14"
+            require-hybrid: "0"
+            helper: ""
+          - python: "3.13"
+            require-hybrid: "0"
+            helper: ""
+          - python: "3.12"
+            require-hybrid: "0"
+            helper: ""
+          - python: "3.11"
+            require-hybrid: "0"
+            helper: ""
           - python: "3.10"
             require-hybrid: "0"
+            helper: ""
+          - python: "3.10"
+            require-hybrid: "0"
+            helper: "3.15"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -57,19 +76,31 @@ jobs:
       - name: Create the test environment
         env:
           PYTHON_VERSION: ${{ matrix.python }}
+          HELPER_VERSION: ${{ matrix.helper }}
         run: |
           uv="$RUNNER_TEMP/uv-venv/bin/uv"
           "$uv" python install "$PYTHON_VERSION"
           "$uv" venv --python "$PYTHON_VERSION" "$RUNNER_TEMP/test-venv"
           VIRTUAL_ENV="$RUNNER_TEMP/test-venv" "$uv" pip install -e "./pytest-pqtls[test]"
           "$RUNNER_TEMP/test-venv/bin/python" -c "import ssl, sys; print(sys.version); print(ssl.OPENSSL_VERSION)"
+          if [ -n "$HELPER_VERSION" ]; then
+            # The fixture starts its TLS helper with this interpreter instead of the test one.
+            "$uv" python install "$HELPER_VERSION"
+            "$uv" venv --python "$HELPER_VERSION" "$RUNNER_TEMP/helper-venv"
+            "$RUNNER_TEMP/helper-venv/bin/python" -c "import ssl, sys; print('helper', sys.version); print(ssl.OPENSSL_VERSION)"
+          fi
 
       - name: Run the tests
         working-directory: pytest-pqtls
         env:
           PQTLS_REQUIRE_HYBRID: ${{ matrix.require-hybrid }}
+          HELPER_VERSION: ${{ matrix.helper }}
         run: |
-          "$RUNNER_TEMP/test-venv/bin/python" -m pytest -q -p no:cacheprovider -n 2 -rfEs tests examples
+          helper=()
+          if [ -n "$HELPER_VERSION" ]; then
+            helper=("--pqtls-python=$RUNNER_TEMP/helper-venv/bin/python")
+          fi
+          "$RUNNER_TEMP/test-venv/bin/python" -m pytest -q -p no:cacheprovider -n 2 -rfEs "${helper[@]}" tests examples
 
   collector:
     name: Collector (Rust)
