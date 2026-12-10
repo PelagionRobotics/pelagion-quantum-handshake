@@ -11,7 +11,11 @@ def upload_document(url, ca_file, contents):
         if hasattr(context, "set_groups"):
             context.set_groups("X25519")
         else:
-            context.set_ecdh_curve("X25519")
+            try:
+                context.set_ecdh_curve("X25519")
+            except ssl.SSLError as exc:
+                raise RuntimeError("PQTLS_DEMO_CLASSICAL=1 cannot force X25519 on this client Python; "
+                                   "run the classical demo with Python 3.12 or later") from exc
     client = build_opener(ProxyHandler({}), HTTPSHandler(context=context))
     with client.open(Request(url + "/documents", data=contents), timeout=5) as response:
         return response.status

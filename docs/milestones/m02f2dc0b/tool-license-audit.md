@@ -1,5 +1,7 @@
 # Build, test and feature-tool license audit
 
+> **About this public repository.** The public history starts from a snapshot taken on 2026-12-07. The commits, branches, pull requests and `.temp/` receipts named in these records belong to the earlier private development history and are not published here. The status below is the Phase 1 position on 5 December 2026. The final dispositions are in [P2-T06 exact-candidate dispositions](#p2-t06-exact-candidate-dispositions).
+
 **m02f2dc0b-P1-T25 · 2026-12-05 · Release readiness blocked.** This Phase 1 inventory applies the [owner's MIT-or-Apache-2.0 policy](todo.md#decisions) to direct, transitive, optional, build, test and required feature dependencies, including required host tools. Exceptions apply only to the approved version, terms and use. The visibility showcase remains separate and opt-in. The existing `[test]` environment and all regression coverage stay in place. No substitutions or new exceptions are proposed.
 
 ## Candidate and evidence boundary

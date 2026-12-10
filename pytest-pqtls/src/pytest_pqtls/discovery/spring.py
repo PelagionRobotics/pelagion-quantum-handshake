@@ -1,4 +1,5 @@
 """Recognize Spring annotation and client declarations in Java and Kotlin source."""
+import functools
 import json
 import re
 from typing import NamedTuple
@@ -11,7 +12,13 @@ class Token(NamedTuple):
     line: int
 
 
-TOKEN = re.compile(r'''//[^\n]*|/\*[\s\S]*?\*/|"""[\s\S]*?"""|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|[A-Za-z_$][\w$]*|\s+|.''', re.DOTALL)
+PARTS = (r'//[^\n]*', r'/\*[\s\S]*?\*/', r'"""[\s\S]*?"""', r'"(?:\\.|[^"\\])*"', r"'(?:\\.|[^'\\])*'",
+         r'[A-Za-z_$][\w$]*', r'\s+', r'.')
+TOKEN = re.compile("|".join(PARTS), re.DOTALL)
+# A comment or literal that has no terminator at one opener has none after any later opener
+# either, because the failed match already searched to the end of the input. The second item is
+# what TOKEN matches at the opener when that part fails.
+UNTERMINATED = {1: ("/*", ("/",)), 2: ('"""', ('""', '"')), 3: ('"', ('"',)), 4: ("'", ("'",))}
 ANNOTATIONS = {name + "Mapping" for name in ("Request", "Get", "Post", "Put", "Patch", "Delete")}
 BIND = "org.springframework.web.bind.annotation."
 CLIENTS = {"org.springframework.web.reactive.function.client.WebClient": "WebClient",
@@ -22,10 +29,40 @@ TEMPLATE_METHODS = {"getForObject", "getForEntity", "postForObject", "postForEnt
                     "optionsForAllow"}
 
 
+@functools.lru_cache(maxsize=None)
+def without(failed):
+    return re.compile("|".join(part for i, part in enumerate(PARTS) if i not in failed), re.DOTALL)
+
+
+FALLBACKS = frozenset(value for _, fallback in UNTERMINATED.values() for value in fallback)
+
+
+def _lexemes(source):
+    """Yield the matches of TOKEN.finditer, but stop retrying a part after it finds no terminator.
+
+    Every position matches (the last part is "." with DOTALL), so finditer yields contiguous
+    matches, and restarting it at the end of the last match with fewer parts continues the scan.
+    """
+    failed, pattern, pos = frozenset(), TOKEN, 0
+    while True:
+        for match in pattern.finditer(source, pos):
+            value = match.group()
+            yield value
+            if value in FALLBACKS:
+                start = match.start()
+                new = {i for i, (opener, fallback) in UNTERMINATED.items()
+                       if i not in failed and value in fallback and source.startswith(opener, start)}
+                if new:
+                    failed |= new
+                    pattern, pos = without(failed), match.end()
+                    break
+        else:
+            return
+
+
 def tokenize(source):
     line = 1
-    for match in TOKEN.finditer(source):
-        value = match.group()
+    for value in _lexemes(source):
         if not (value.isspace() or value.startswith(("//", "/*"))):
             yield Token(value, line)
         line += value.count("\n")

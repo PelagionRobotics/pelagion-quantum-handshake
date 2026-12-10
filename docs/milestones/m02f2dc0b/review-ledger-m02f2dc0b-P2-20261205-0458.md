@@ -1,5 +1,7 @@
 # Phase 2 independent review
 
+> **About this public repository.** The public history starts from a snapshot taken on 2026-12-07. The commits, branches, pull requests and `.temp/` receipts named in these records belong to the earlier private development history and are not published here. This review examined the first Phase 2 build. The released 0.10.0 wheel is a later build, recorded in the [release inventory](release-inventory.md).
+
 - Review revision: `2fe1e3aa090797f42f3cffa16921e4b34123b3c88ea49ccb399d17cf459626b9`
 - Milestone base: `7fcfaac8d892a69e002c60ef17e21938bff0a29bde5f71f413140ad655a1e828`
 - Candidate wheel SHA-256: `bfea696d2fe3628f6740952cf145080746fb4500cbe19064293c320437535160`

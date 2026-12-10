@@ -1,6 +1,6 @@
 # Agent workflows
 
-This is a manual entry point for tools that open a named project guide. Point your agent at a skill below from the extracted release root. Claude Code users can also invoke `/pqtls-demo` from that root.
+This is a manual entry point for tools that open a named project guide. Point your agent at a skill below from the repository root. Claude Code users can also invoke `/pqtls-demo` from that root.
 
 | Skill | Try asking |
 |---|---|

@@ -1,6 +1,6 @@
 # pqtls-collector 0.8.0
 
-A standalone Rust executable for observing the key-exchange groups that NGINX logs for HTTPS requests. It tails a dedicated local file and serves Prometheus metrics over HTTP. The Python fixture and the deployment probe can be installed independently.
+A standalone Rust executable for observing the key-exchange groups that NGINX logs for HTTPS requests. It tails a dedicated local file and serves Prometheus metrics over HTTP. The Python fixture and the deployment probe can be installed independently. The collector is versioned on its own and has not changed since 0.8.0; PQ-TLS 0.10.0 ships this same collector.
 
 ## Run on a Linux host
 

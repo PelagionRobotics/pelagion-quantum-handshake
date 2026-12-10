@@ -65,7 +65,8 @@ def main(argv=None):
         from .protocol_ssh import check_recording
 
         evidence = check_recording(args.url, args.protocol_config)
-        print(json.dumps(evidence))
+        if not retries.write_report(json.dumps(evidence)):
+            return 2
         return 0 if evidence["result"] == "verified_recording" else 2
     if args.protocol in _MAIL_PROTOCOLS:
         if args.require_hybrid or any(value is not None for value in (
@@ -75,7 +76,8 @@ def main(argv=None):
         from .protocol_mail import check_mail
 
         evidence = check_mail(args.protocol, args.url, args.protocol_config, groups=_TLS_GROUPS)
-        print(json.dumps(evidence))
+        if not retries.write_report(json.dumps(evidence)):
+            return 2
         return 0 if evidence["result"] == "verified_loopback" else 2
     if args.protocol == "postgres":
         if args.require_hybrid or any(value is not None for value in (
@@ -85,7 +87,8 @@ def main(argv=None):
         from .protocol_postgres import check_postgres
 
         evidence = check_postgres(args.url, args.protocol_config, groups=_TLS_GROUPS)
-        print(json.dumps(evidence))
+        if not retries.write_report(json.dumps(evidence)):
+            return 2
         return 0 if evidence["result"] == "verified_loopback" else 2
     if args.protocol_config is not None:
         parser.error("--protocol-config is only for opt-in protocol checks")
@@ -116,8 +119,9 @@ def main(argv=None):
         lambda item: item[1] if item[0] == "inconclusive" else None,
     )
     elapsed = time.monotonic() - started
-    print(json.dumps({"result": result, "reason": reason, "group": group,
-                      "duration_seconds": round(elapsed, 6)}))
+    # The measurement is complete, so the metrics are written even when the report is not.
+    written = retries.write_report(json.dumps({"result": result, "reason": reason, "group": group,
+                                               "duration_seconds": round(elapsed, 6)}))
     if args.metrics_file:
         try:
             retries.io_call(policy, "metrics", lambda: write_metrics(
@@ -125,6 +129,8 @@ def main(argv=None):
         except OSError as exc:
             retries.emit("error", "metrics_write_failed", errno=exc.errno)
             return 2
+    if not written:
+        return 2
     return {"hybrid": 0, "classical": 1, "inconclusive": 2}[result] if args.require_hybrid else 0
 
 

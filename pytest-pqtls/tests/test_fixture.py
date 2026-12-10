@@ -20,15 +20,24 @@ from pytest_pqtls import _server, plugin
 from pytest_pqtls.plugin import local_server
 
 
+def force_x25519(context):
+    """Restrict a context to X25519, or skip where this interpreter cannot."""
+    if hasattr(context, "set_groups"):
+        context.set_groups("X25519")
+        return
+    try:
+        context.set_ecdh_curve("X25519")  # Python 3.10 with OpenSSL 3 rejects this name.
+    except ssl.SSLError:
+        pytest.skip(f"Python {sys.version_info.major}.{sys.version_info.minor} cannot restrict "
+                    "a TLS client to X25519")
+
+
 def send(server, *, classical=False, trust=True, tls12_only=False):
     context = ssl.create_default_context(cafile=server.ca_file if trust else None)
     if tls12_only:
         context.maximum_version = ssl.TLSVersion.TLSv1_2
     if classical:
-        if hasattr(context, "set_groups"):
-            context.set_groups("X25519")
-        else:
-            context.set_ecdh_curve("X25519")
+        force_x25519(context)
     opener = build_opener(ProxyHandler({}), HTTPSHandler(context=context))
     with opener.open(Request(server.url, data=b"document"), timeout=5) as response:
         return response.status

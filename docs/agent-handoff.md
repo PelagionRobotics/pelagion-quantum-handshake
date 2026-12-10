@@ -1,6 +1,8 @@
 # PQ-TLS local setup and development-team handoff
 
-**For Hirad:** Download this file and both linked ZIPs into one folder. Open your coding agent in the intended project workspace and tell it, **“Read PQTLS-AGENT-HANDOFF.md and carry out the local onboarding through the handoff checklist. Preserve my existing work.”** The agent can handle the rest of the local setup.
+> **About this public repository.** This is the note that handed the 0.9.1 archive to a coding agent for local setup, kept as a record. It is addressed to the maintainer and to that agent. The two input archives are not published here; their SHA-256 values identify them. The public history starts from a snapshot taken on 2026-12-07.
+
+**For the maintainer:** Put this file and both ZIPs named below into one folder. Open your coding agent in the intended project workspace and tell it, **“Read PQTLS-AGENT-HANDOFF.md and carry out the local onboarding through the handoff checklist. Preserve my existing work.”** The agent can handle the rest of the local setup.
 
 **For the first agent:** You own local onboarding. Assemble one repository, establish a reproducible baseline, make the Markdown and PDF policy discoverable, and leave the next developers a prioritized queue with evidence and the capability requirements specified in section 6. Perform the steps on this machine. Record the commands that actually ran and the results they produced. This assignment covers repository setup and local validation. A cloud deployment is a later task with its own account, budget and target environment.
 
@@ -10,8 +12,8 @@
 
 | Input | Purpose |
 |---|---|
-| [pqtls-0.9.1-complete-accessibility.zip](https://chatgpt.com/library?file_id=libfile_fde3_f-c86f936a2f848191b52c05ae8d780d64_e9ba734ea8bc8191854dc9a8983ca2bf&account_id=personal) | Main project including ACCESSIBILITY.md, the 0.9.1 wheel, code, tests, historical evidence and documentation. |
-| [pqtls-cloud-examples.zip](https://chatgpt.com/library?file_id=libfile_fde3_f-c28a4cfeb0948191a210cedb5415e08d_e9ba734ea8bc8191854dc9a8983ca2bf&account_id=personal) | AWS, GCP and Azure templates, offline validator, local demo, sample reports and a pinned 0.8.0 wheel. |
+| `pqtls-0.9.1-complete-accessibility.zip`, SHA-256 `eff73f1aad31f3e94203b2e1f77800de1a372145e7dcb9a8dee14cfd043f6e49` | Main project including ACCESSIBILITY.md, the 0.9.1 wheel, code, tests, historical evidence and documentation. |
+| `pqtls-cloud-examples.zip`, SHA-256 `b269202b7d5aa9a2dd5fd863f6510f1c6c9d8c97caafffe5cd86167000a796dd` | AWS, GCP and Azure templates, offline validator, local demo, sample reports and a pinned 0.8.0 wheel. |
 
 Start by checking the current directory and Git status. Use an existing PQ-TLS checkout if it is clearly the intended project. Preserve its remote, branch history and local edits. When starting fresh, use the requested workspace and initialize Git locally if it has no repository. A remote or a cloud login is unnecessary for onboarding.
 

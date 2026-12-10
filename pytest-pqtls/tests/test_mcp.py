@@ -414,6 +414,19 @@ def test_source_limits_pins_and_preserved_relative_names(tmp_path):
         assert _content(client.call("inventory_source", "ok"), error=True)["reason"] == "digest_mismatch"
 
 
+def test_source_too_complex_to_parse_is_incomplete_not_an_internal_error(tmp_path):
+    root = tmp_path.resolve()
+    (root / "repo").mkdir()
+    raw = b"x = " + b"-" * 200_000 + b"1\n"  # CPython's parser reports MemoryError for this nesting.
+    (root / "repo" / "deep.py").write_bytes(raw)
+    config = _registry(root, sources={"deep": {"root": "repo", "files": {"deep.py": _hash(raw)}}})
+    with _server(config) as client:
+        client.ready()
+        result = _content(client.call("inventory_source", "deep"))
+        assert result["status"] == "incomplete"
+        assert [row["file"] for row in result["report"]["diagnostics"]] == ["deep.py"]
+
+
 def _der(tag, body):
     size = len(body)
     if size < 128:

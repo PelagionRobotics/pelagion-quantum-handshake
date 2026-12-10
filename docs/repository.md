@@ -1,21 +1,23 @@
 # Repository map
 
-Paths below start at the extracted release root. The Python and Rust tooling share the `pytest-pqtls/` project directory.
+Paths below start at the repository root. The Python and Rust tooling share the `pytest-pqtls/` project directory.
 
 | Path | Contents and responsibility |
 |---|---|
 | `README.md`, `docs/` | Project overview, documentation index, philosophy, architecture, first-run guide and repository navigation. |
-| `mkdocs.yml`, `docs/mkdocs/`, `docs/assets/`, `.github/workflows/docs-site.yml` | HTML documentation site: configuration, build hook, landing page, theme overrides, language picker, Quick help script, flag icons, artwork, pinned build tools and the GitHub Pages workflow. The README banner and the documentation diagrams are hand-written SVG files in `docs/assets/` and `docs/assets/diagrams/`. The build output `site/` is ignored. |
-| `ROADMAP.md`, `LIMITATIONS.md`, `CONTRIBUTING.md`, `SECURITY.md`, `LICENSE`, `CITATION.cff` | Direction, release boundaries, development process, vulnerability reporting, redistribution terms and how to cite the project. |
+| `mkdocs.yml`, `docs/mkdocs/`, `docs/assets/`, `.github/workflows/docs-site.yml` | HTML documentation site: configuration, build hook, landing page, theme overrides, language picker, Quick help script, flag icons, artwork, pinned build tools and the GitHub Pages workflow. The README banner and the documentation diagrams are hand-written SVG files in `docs/assets/` and `docs/assets/diagrams/`; the README and site buttons are in `docs/assets/buttons/` and the language flags in `docs/assets/flags/`. The build output `site/` is ignored. |
+| `docs/milestones/` | 0.10.0 plan, test evidence, release inventory and licence audits. |
+| `ROADMAP.md`, `LIMITATIONS.md`, `CONTRIBUTING.md`, `SECURITY.md`, `ACCESSIBILITY.md`, `LICENSE`, `CITATION.cff` | Direction, release boundaries, development process, vulnerability reporting, accessibility guide, redistribution terms and how to cite the project. |
 | `.github/ISSUE_TEMPLATE/`, `.github/pull_request_template.md`, `.github/dependabot.yml` | Issue forms for bugs, accessibility barriers and feature requests, links for private security reports and the documentation, the pull request checklist, and weekly update proposals for the pinned GitHub Actions. |
+| `.github/actions/pqtls-pr-check/` | Composite GitHub Action for the pull-request gate. |
 | `.github/workflows/tests.yml`, `pytest-pqtls/conftest.py` | Continuous integration for the Python suite on Python 3.15 and 3.10 and for the Rust collector, and the test setting that skips or requires the hybrid TLS tests. |
 | `pytest-pqtls/pyproject.toml`, `pytest-pqtls/dist/` | Python package metadata, six CLI entry points and the wheels of earlier releases. The 0.10.0 wheel is attached to the [v0.10.0 release](https://github.com/PelagionRobotics/pelagion-quantum-handshake/releases/tag/v0.10.0); 0.8.0 is retained for archived edition instructions. |
-| `pytest-pqtls/src/pytest_pqtls/discovery/` | Source traversal, Python and Spring recognition, finding records, origin mapping, scan-and-check orchestration, terminal presentation. |
-| `pytest-pqtls/src/pytest_pqtls/` | Fixture plugin and TLS helper, endpoint probe, drift checker, metrics, runner, retries, job queue and reports. |
+| `pytest-pqtls/src/pytest_pqtls/discovery/` | Source traversal, Python and Spring recognition, finding records, origin mapping, scan-and-check orchestration, terminal presentation, SARIF and CycloneDX CBOM export, cryptography and infrastructure inventory, packet capture reader and MCP tools. |
+| `pytest-pqtls/src/pytest_pqtls/` | Fixture plugin and TLS helper, endpoint probe, drift checker, metrics, runner, retries, job queue, reports, SSH, mail and PostgreSQL protocol checks, ACVP known-answer controls and the PR gate. |
 | `pytest-pqtls/tests/`, `pytest-pqtls/examples/` | Python regression suites, the upload fixture example and the small orders service used in the first-run guide. |
 | [`examples/cloud/`](../examples/cloud/README.md) | AWS, Google Cloud and Azure templates, offline validation and original loopback samples. The companion retains its vendored 0.8.0 wheel. |
-| `pytest-pqtls/discovery/`, `pytest-pqtls/execution/` | User-facing CLI references and sample deployment/runner configuration. |
-| `pytest-pqtls/collector/` | Rust crate, tests, log formats and alert rules. Build the collector from source. |
+| `pytest-pqtls/discovery/`, `pytest-pqtls/execution/`, `pytest-pqtls/protocols/` | User-facing CLI references and sample deployment/runner configuration. |
+| `pytest-pqtls/collector/` | Rust crate, tests, log formats and alert rules. Build the collector from source. The collector is versioned on its own and has not changed since 0.8.0. |
 | `pytest-pqtls/nginx/` | Optional TLS policy profiles, drift guide and local integration tests. |
 | `pytest-pqtls/monitoring/`, `pytest-pqtls/visibility/`, `pytest-pqtls/ci/` | Prometheus and Slack configuration, Grafana dashboard and Compose stack, GitLab job template. |
 | `local-example/` | Captured loopback evidence and the HTML, JSON and PDF reports generated from it. |

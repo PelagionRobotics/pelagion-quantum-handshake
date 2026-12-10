@@ -1,6 +1,6 @@
 # Codex
 
-Open the extracted release root in Codex. Ask in plain language or invoke `$pqtls-demo`. The repository skill manifests live under `.agents/skills/`.
+Open the repository root in Codex. Ask in plain language or invoke `$pqtls-demo`. The repository skill manifests live under `.agents/skills/`.
 
 | Skill | Try asking |
 |---|---|

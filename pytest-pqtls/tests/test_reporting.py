@@ -30,6 +30,8 @@ def test_all_missing_is_explicit(tmp_path):
     ("probe", 0, {"hybrid": 1}, "Hybrid"), ("probe", 1, {"classical": 1}, "Classical"),
     ("probe", -15, {"hybrid": 1}, "Incomplete"), ("fixture", 1, {"hybrid": 1}, "Incomplete"),
     ("fixture", 0, {"hybrid": 0}, "Inconclusive"), ("fixture", 0, {"hybrid": 2, "classical": 1}, "Classical"),
+    # A classical client fails the hybrid assertion, so pytest exits 1: still a confirmed classical result.
+    ("fixture", 1, {"classical": 1}, "Classical"), ("fixture", 2, {"classical": 1}, "Incomplete"),
 ])
 def test_original_status_and_counts(tmp_path, kind, code, counts, want):
     snapshot(tmp_path, kind, counts, code)

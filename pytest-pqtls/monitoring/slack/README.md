@@ -36,7 +36,7 @@ Remove the Slack child route and its receiver, then reload to disable. For a cha
 
 ## Verify locally
 
-With Alertmanager and amtool available, run this from the extracted toolkit root:
+With Alertmanager and amtool available, run this from the toolkit directory (`pytest-pqtls/`):
 
 ```sh
 python3 monitoring/slack/smoke.py --alertmanager alertmanager --amtool amtool

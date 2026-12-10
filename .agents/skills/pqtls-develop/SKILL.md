@@ -5,7 +5,7 @@ description: Develop or review changes to PQ-TLS source, CLI behavior, NGINX col
 
 # Develop the toolkit
 
-Work in `pytest-pqtls/` within the extracted release. Read `pyproject.toml` for package entry points and `TESTING.md` for runtime requirements. Use the prepared project environment. When the checkout instructions authorize provisioning, install the current test extra in editable mode so the checks import the source you edit.
+Work in `pytest-pqtls/` at the repository root. Read `pyproject.toml` for package entry points and `TESTING.md` for runtime requirements. Use the prepared project environment. When the checkout instructions authorize provisioning, install the current test extra in editable mode so the checks import the source you edit.
 
 ```sh
 python -m pip install -e '.[test]'
@@ -25,4 +25,4 @@ Confirm the printed path points into this checkout's `src/`. Keep change-specifi
 
 Run `python -m pytest -q tests examples` for changes that cross Python components. With an older application interpreter, pass `--pqtls-python=/absolute/path/to/python3.15` for the capable fixture helper. For dashboard changes, use the shipped query cases in `../verification/dashboard-promql.yml` and the dashboard setup in `visibility/README.md`; a rendered browser check is a separate result.
 
-Report the command, interpreter and TLS backend for TLS tests, counts of passes/skips, and any untested path. When packaging a software change, rebuild the wheel from the edited source, test the packaged entry point, and refresh the release checksums. The current review scope and outstanding findings are in `../verification/verification.md`.
+Report the command, interpreter and TLS backend for TLS tests, counts of passes/skips, and any untested path. When packaging a software change, rebuild the wheel from the edited source, test the packaged entry point, and refresh the release checksums. The current test scope and open items are in `../LIMITATIONS.md` and `../docs/development-queue.md`.

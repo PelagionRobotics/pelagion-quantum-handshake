@@ -4,11 +4,11 @@ Start with the question you need to answer. The current project documentation is
 
 For a stationary CLI display, text-based reports or help reporting a barrier, see the [accessibility guide](../ACCESSIBILITY.md).
 
-Maintain current guidance in Markdown and preserve the archived PDFs in place. The project overview features one captured loopback report. Generate a new PDF only for an explicitly requested release or deployment report, using that run’s evidence in a fresh output directory. [Contribution policy](../CONTRIBUTING.md#documentation-and-pdfs)
+Maintain current guidance in Markdown and preserve the archived PDFs in place. The project overview features one captured loopback report. Generate a new PDF only for an explicitly requested release or deployment report, using that run’s evidence in a fresh output directory. A new language edition also adds its own PDFs. [Contribution policy](../CONTRIBUTING.md#documentation-and-pdfs)
 
 ## Browse the documentation as HTML
 
-The same Markdown builds into a searchable HTML site with [MkDocs](https://www.mkdocs.org/) and the Material theme. Once the repository is public, every push to `main` publishes it to GitHub Pages at <https://pelagionrobotics.github.io/pelagion-quantum-handshake/>. [Site workflow](../.github/workflows/docs-site.yml)
+The same Markdown builds into a searchable HTML site with [MkDocs](https://www.mkdocs.org/) and the Material theme. Every push to `main` publishes it to GitHub Pages at <https://pelagionrobotics.github.io/pelagion-quantum-handshake/>. [Site workflow](../.github/workflows/docs-site.yml)
 
 To build or preview the site yourself, run these commands from the repository root with Python 3.11.5 or later. The toolkit itself still supports 3.10, but the pinned site tools do not. On Windows, use `.venv-docs\Scripts\python.exe`.
 

@@ -493,6 +493,28 @@
   unicode-bidi: isolate;
 }
 
+/* Material keys its right-to-left rules on an ancestor of .md-typeset. The
+   edition wrapper carries dir itself, so restate the ones the editions use. */
+.md-typeset [dir="rtl"] table:not([class]) :is(td, th):not([align]) {
+  text-align: right;
+}
+
+.md-typeset [dir="rtl"] :is(ol, ul),
+.md-typeset [dir="rtl"] :is(ol, ul) li :is(ol, ul) {
+  margin-right: 0.625em;
+  margin-left: 0;
+}
+
+.md-typeset [dir="rtl"] :is(ol, ul) li {
+  margin-right: 1.25em;
+  margin-left: 0;
+}
+
+.md-typeset [dir="rtl"] .headerlink {
+  margin-right: 0.5rem;
+  margin-left: 0;
+}
+
 /* ---------- Tables ---------- */
 
 .md-typeset__table {

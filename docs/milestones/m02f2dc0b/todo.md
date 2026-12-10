@@ -1,5 +1,7 @@
 # PQ-TLS · From 0.9.1 to a publish-ready candidate
 
+> **About this public repository.** This is the working plan and log of the 0.10.0 milestone, kept as a record. The public history starts from a snapshot taken on 2026-12-07. The commits, branches, pull requests, agent messages and `.temp/` receipts named here belong to the earlier private development history and are not published here.
+
 ## 1. Milestone
 
 | Field | Value |
