@@ -104,6 +104,73 @@ The Rust collector counts hybrid and classical requests in NGINX access logs and
 </div>
 </div>
 
+## More in the toolkit
+
+The three steps above are the core. The toolkit also ships these, each with its own evidence scope.
+
+<div class="pq-grid pq-grid--3" markdown>
+<div class="pq-card" markdown>
+### Inventory cryptography
+
+<span class="pq-card__observer">Evidence: source and configuration files</span>
+
+`pqtls-scan --crypto-inventory` lists recognized hash and HMAC calls in Python, JavaScript, TypeScript, Go, Java, C, C++ and Rust. `--infra-inventory` reads TLS policy, certificate, encryption and key declarations from Terraform and OpenTofu JSON and from CloudFormation and ARM templates.
+
+[Source crypto](../../pytest-pqtls/discovery/README.md#inventory-source-crypto) · [Infrastructure](../../pytest-pqtls/discovery/README.md#inventory-infrastructure-declarations)
+{: .pq-card__links }
+</div>
+<div class="pq-card" markdown>
+### Export to your scanners
+
+<span class="pq-card__observer">Evidence: a saved report</span>
+
+`--format sarif` writes findings as SARIF 2.1.0 with stable IDs, for code scanning. A converter turns a saved report into a CycloneDX 1.6 cryptographic bill of materials.
+
+[SARIF](../../pytest-pqtls/discovery/README.md#export-sarif) · [CycloneDX CBOM](../../pytest-pqtls/discovery/README.md#export-a-cyclonedx-cbom)
+{: .pq-card__links }
+</div>
+<div class="pq-card" markdown>
+### Gate a pull request
+
+<span class="pq-card__observer">Evidence: two source checkouts</span>
+
+The offline gate compares the source findings of a baseline and a candidate checkout without running the candidate's code. It ships as a GitHub composite action, and a separate GitLab job template runs the deployment checks.
+
+[CI checks](../../pytest-pqtls/ci/README.md)
+{: .pq-card__links }
+</div>
+<div class="pq-card" markdown>
+### Check other protocols
+
+<span class="pq-card__observer">Evidence: recorded or loopback exchanges</span>
+
+`pqtls-check --protocol` covers SSH from a recorded exchange, and SMTP, IMAP, POP3 and PostgreSQL against loopback peers you own. An offline reader reports TLS and SSH flow evidence from a packet capture.
+
+[Protocol checks](../../pytest-pqtls/protocols/README.md) · [Packet captures](../../pytest-pqtls/discovery/PCAP.md)
+{: .pq-card__links }
+</div>
+<div class="pq-card" markdown>
+### Run checks unattended
+
+<span class="pq-card__observer">Evidence: one result per target</span>
+
+`pqtls-run` triggers test suites, probes and drift checks with retry budgets, batches, streams and a durable queue. Prometheus alert rules, optional Slack delivery and HTML and JSON reports carry the results to your team.
+
+[Execution](../../pytest-pqtls/execution/README.md) · [Monitoring](../../pytest-pqtls/monitoring/README.md) · [Reports](../../pytest-pqtls/visibility/README.md)
+{: .pq-card__links }
+</div>
+<div class="pq-card" markdown>
+### Work with a coding agent
+
+<span class="pq-card__observer">Evidence: only the files and targets you list</span>
+
+Three local MCP tools let a coding agent scan source, read saved evidence and probe a loopback endpoint. Opt-in known-answer controls compare selected NIST ACVP cases with a local OpenSSL build.
+
+[MCP tools](../../pytest-pqtls/discovery/MCP.md) · [Known-answer controls](../../pytest-pqtls/discovery/conformance.md)
+{: .pq-card__links }
+</div>
+</div>
+
 ## What a result looks like
 
 In the archived loopback example, the three observers reported this. <span class="pq-badge">Packaged sample, not a live measurement</span>
@@ -232,6 +299,31 @@ Recorded on 2026-12-06 by running the command above against this repository's so
 
 **Next:** map these findings to an endpoint you operate and measure it. [Check a deployment you operate](../first-run.md#check-a-deployment-you-operate)
 </div>
+
+## How it is tested
+
+Measured on the source in this repository. <span class="pq-badge">Current measurement, 2026-12-10</span>
+
+<div class="pq-stats">
+  <div class="pq-stat">
+    <span class="pq-stat__value">743 tests</span>
+    <span class="pq-stat__label">in 23 files, plus 7 Rust unit tests for the collector</span>
+  </div>
+  <div class="pq-stat">
+    <span class="pq-stat__value">87.9% of lines</span>
+    <span class="pq-stat__label">and 81.2% of branches executed by the suite, subprocesses included</span>
+  </div>
+  <div class="pq-stat">
+    <span class="pq-stat__value">Python 3.10 to 3.15</span>
+    <span class="pq-stat__label">tested on every pull request; the hybrid TLS tests run on Python 3.15</span>
+  </div>
+  <div class="pq-stat">
+    <span class="pq-stat__value">Real TLS handshakes</span>
+    <span class="pq-stat__label">on loopback, including classical, TLS 1.2-only and untrusted-certificate cases</span>
+  </div>
+</div>
+
+The tests span source discovery, the TLS measurements, the protocol checks, the runner and the reports. PQ-TLS installs on Python 3.10 or later; measuring a negotiated group needs Python 3.15+ linked to hybrid-capable OpenSSL 3.5+. Continuous integration does not run the NGINX, Prometheus, Alertmanager or dashboard checks. [What the suite contains](../../pytest-pqtls/TESTING.md#what-the-suite-contains) · [Continuous integration](../../pytest-pqtls/TESTING.md#continuous-integration) · [Validation status](../../LIMITATIONS.md#validation-status)
 
 ## Choose your path
 

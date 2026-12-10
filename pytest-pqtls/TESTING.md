@@ -84,13 +84,14 @@ VIRTUAL_ENV=.venv uv pip install -e '.[test]'
 PQTLS_REQUIRE_HYBRID=1 .venv/bin/python -m pytest -q -n 2 tests examples
 ```
 
-**Current measurements, 2026-12-10, from the repository's source tree.** These are not the packaged 0.10.0 release results. The tree has 743 tests, 146 more than the 0.10.0 release: they were added with the fixes made after it.
+**Current measurements, 2026-12-10, from the repository's source tree.** These are not the packaged 0.10.0 release results. The tree has 743 tests, 146 more than the 0.10.0 release: they were added with the fixes made after it. The CI workflow on GitHub Actions reproduced the first three rows with the same counts, and its Python 3.11 to 3.14 jobs gave the fourth row.
 
 | Runtime | `PQTLS_REQUIRE_HYBRID` | Result |
 |---|---|---|
 | Linux x86-64, uv CPython 3.15.1, OpenSSL 3.5.9 | `1` | 735 passed, 8 skipped (opt-in vectors and release-only checks) |
 | Linux x86-64, uv CPython 3.10.22, OpenSSL 3.5.9 | unset | 642 passed, 101 skipped |
 | Linux x86-64, uv CPython 3.10.22 with a CPython 3.15.1 helper (`--pqtls-python`) | unset | 676 passed, 67 skipped |
+| Linux x86-64 on GitHub Actions, uv CPython 3.11.17, 3.12.15, 3.13.17 and 3.14.9, OpenSSL 3.5.9 | unset | 642 passed, 101 skipped on each |
 | Linux x86-64, Ubuntu CPython 3.12.3, OpenSSL 3.0.13 | `1` | 24 failed and 19 errors, as intended for an unsupported runtime |
 | Windows 11, CPython 3.12 | unset | 553 passed, 187 skipped, 3 failed |
 
@@ -100,9 +101,59 @@ The three Windows failures come from the tests' platform assumptions. Release ve
 - `tests/test_drift.py::test_multiline_dump_path_preserves_include_through_directory_alias` creates a file name containing a colon and a newline, which Windows rejects.
 - `tests/test_drift.py::test_create_only_preserves_destination_entry[dangling-symlink]` compares a symlink target, and Windows returns it with a `\\?\` prefix.
 
+## What the suite contains
+
+**Current measurement, 2026-12-10, of the repository's source tree.** The Python suite has 743 tests in 23 files. They come from 307 test functions, many of which run with several inputs. The test code is 8,113 lines, for 7,820 lines of toolkit source in 34 files. The Rust collector has 7 unit tests of its own. The collector's smoke harness and the suites that need NGINX, promtool or Alertmanager are not part of these counts.
+
+| Area | Tests | Test files |
+|---|---|---|
+| Source discovery and inventories: HTTP routes and clients, source and infrastructure cryptography, packet captures | 204 | `test_discovery.py`, `test_discovery_hardening.py`, `test_crypto_inventory.py`, `test_infra_inventory.py`, `test_pcap.py` |
+| SARIF, CycloneDX CBOM, MCP tools and the pull-request gate | 123 | `test_sarif.py`, `test_cbom.py`, `test_mcp.py`, `test_pr_gate.py` |
+| Protocol checks: SSH, SMTP, IMAP, POP3 and PostgreSQL | 89 | `test_protocol_ssh.py`, `test_protocol_mail.py`, `test_protocol_postgres.py` |
+| Reports that cannot be written, and unexpected errors | 87 | `test_output_failure.py` |
+| TLS measurements: fixture, endpoint probe, drift and the upload demo | 80 | `test_fixture.py`, `test_probe.py`, `test_drift.py`, `examples/test_upload.py` |
+| Runner, retries and job queue | 75 | `test_execution.py` |
+| Reports, metrics and terminal output | 38 | `test_reporting.py`, `test_telemetry.py`, `test_terminal.py` |
+| Release and packaging checks | 24 | `test_release.py` |
+| ACVP known-answer controls | 23 | `test_conformance.py` |
+| **Total** | **743** | 23 files |
+
+### Code coverage
+
+**Current measurement, 2026-12-10, on Linux x86-64 with uv CPython 3.15.1, OpenSSL 3.5.9 and `PQTLS_REQUIRE_HYBRID=1`.** The suite executed 87.9% of the toolkit's statements (5,287 of 6,018) and 81.2% of its branches (2,128 of 2,620). The measurement used coverage.py 7.18.0 with branch tracking, and it counted the subprocesses the tests start, such as the command-line tools and the TLS helper. The result was 735 passed and 8 skipped, the same as without measurement.
+
+| Part of `src/pytest_pqtls` | Statements | Lines executed | Branches executed |
+|---|---|---|---|
+| `discovery/`: scanners, inventories, exports, packet captures and MCP tools | 3,396 | 91.8% | 84.9% |
+| Fixture, probe, drift, runner, reports, protocol checks and known-answer controls | 2,622 | 82.7% | 74.4% |
+| **All 34 files** | **6,018** | **87.9%** | **81.2%** |
+
+The least covered file is `conformance.py`, at 52.5% of lines: six of its tests need vectors and a reference build that you supply, and a standard run skips them. Coverage counts the code that ran, not the behavior that was checked; the [cases above](#cases-you-can-reproduce) say what the tests assert. coverage.py is not a project dependency, and the CI workflow does not measure coverage.
+
+To repeat the measurement, use the `.venv` environment created [above](#runtimes-without-hybrid-tls-support), from this directory:
+
+```sh
+VIRTUAL_ENV=.venv uv pip install coverage
+work=$(mktemp -d)
+cat > "$work/coveragerc" <<EOF
+[run]
+branch = True
+source_pkgs = pytest_pqtls
+parallel = True
+patch = subprocess
+sigterm = True
+data_file = $work/.coverage
+EOF
+PQTLS_REQUIRE_HYBRID=1 .venv/bin/python -m coverage run --rcfile="$work/coveragerc" -m pytest -q -p no:cacheprovider -p no:xdist tests examples
+.venv/bin/python -m coverage combine --rcfile="$work/coveragerc"
+.venv/bin/python -m coverage json --rcfile="$work/coveragerc" -o "$work/coverage.json"
+```
+
+The `totals` object in `coverage.json` holds `num_statements`, `covered_lines`, `num_branches` and `covered_branches`. `coverage report` prints one combined figure instead, 85.8% for this run.
+
 ## Continuous integration
 
-[`.github/workflows/tests.yml`](../.github/workflows/tests.yml) runs on every pull request and push to `main`. It runs this suite on uv-managed Python 3.15 with `PQTLS_REQUIRE_HYBRID=1`, on Python 3.10 to 3.14 without it, once more on Python 3.10 with a Python 3.15 helper, and the collector's `cargo test` and release build. It does not run the NGINX, Prometheus, Alertmanager or dashboard checks above.
+[`.github/workflows/tests.yml`](../.github/workflows/tests.yml) runs on every pull request and push to `main`. It runs this suite on uv-managed Python 3.15 with `PQTLS_REQUIRE_HYBRID=1`, on Python 3.10 to 3.14 without it, once more on Python 3.10 with a Python 3.15 helper, and the collector's `cargo test` and release build. It does not run the NGINX, Prometheus, Alertmanager or dashboard checks above. CodeQL, enabled in the repository's code scanning settings, also scans the Python, Rust and workflow code on each pull request.
 
 ## Verification scope
 

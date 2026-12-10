@@ -18,6 +18,8 @@ The optional [NGINX drift check](nginx/DRIFT.md) compares a reviewed configurati
 
 For setup, follow the [fixture example below](#run-the-demo), the [probe and telemetry guide](monitoring/README.md), or the [collector quick start](collector/README.md). To compare results, reproduce the suites, and see the tested limits, use the [validation guide](TESTING.md).
 
+**Python versions.** The toolkit installs on Python 3.10 or later, and the project's CI runs the test suite on Python 3.10 to 3.15. Measuring a negotiated group needs Python 3.15+ linked to hybrid-capable OpenSSL 3.5+. On an older interpreter the probe reports an inconclusive result with the reason `unsupported_runtime`, and the fixture can [start its TLS helper on a separate interpreter](#use-your-applications-actual-python-runtime). [Test counts and coverage](TESTING.md#what-the-suite-contains)
+
 ## Run the demo
 
 From the `pytest-pqtls` directory of the matching source checkout, set `PQTLS_WHEEL` to the path of a reviewed wheel and verify its SHA-256 against the reviewed checksum. Do not select a candidate by filename alone or use an archived wheel as the current installer. The simplest setup uses a Python 3.15+ installation linked to OpenSSL 3.5+ with the hybrid group available.
