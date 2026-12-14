@@ -1,6 +1,6 @@
 # Repository discovery and TLS checks
 
-Install PQ-TLS 0.10.0 as in the [first-run guide](../../docs/first-run.md), or from the toolkit directory as below. The offline scanner runs on Python 3.10+. For a measured endpoint result use a Python with TLS group reporting, such as Python 3.15 with OpenSSL 3.5.
+Install PQ-TLS 0.10.1 as in the [first-run guide](../../docs/first-run.md), or from the toolkit directory as below. The offline scanner runs on Python 3.10+. For a measured endpoint result use a Python with TLS group reporting, such as Python 3.15 with OpenSSL 3.5.
 
 ```sh
 python -m pip install .
@@ -67,7 +67,7 @@ The [cloud demo](../../examples/cloud/README.md) keeps its pinned `pytest_pqtls-
 | `pqtls-scan-check` | 0 after writing the report, including when a measured endpoint is classical. Invalid input, an unexpected error or a report that cannot be written to stdout exits 2. |
 | `pqtls-scan-check --require-hybrid` | 0 when at least one matched origin was tested, every result is hybrid, and recognized findings are fully mapped. 1 for a conclusive classical result with complete coverage of the findings. 2 for insufficient evidence, including zero checks, scan diagnostics, unresolved findings, or an inconclusive handshake. |
 
-Exit 2 for an unexpected error or an unwritable report is newer than the 0.10.0 release and is in this repository's source. The released 0.10.0 wheel prints a traceback and exits 1 in those cases, or 120 when the write fails only as Python exits. On CPython 3.10 it can also lose a report of about 4 to 8 KB and still exit with its usual code and no message. With that wheel, check that the report is complete JSON before trusting the exit code.
+Exit 2 for an unexpected error or an unwritable report is new in 0.10.1. The 0.10.0 wheel prints a traceback and exits 1 in those cases, or 120 when the write fails only as Python exits. On CPython 3.10 it can also lose a report of about 4 to 8 KB and still exit with its usual code and no message. With that wheel, check that the report is complete JSON before trusting the exit code.
 
 In enforcement mode, insufficient evidence takes precedence in the exit code. The report retains every classical result. A successful gate applies to the recognized and matched inventory in this run.
 

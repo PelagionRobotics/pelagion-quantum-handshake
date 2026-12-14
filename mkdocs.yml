@@ -203,6 +203,7 @@ nav:
           - Azure: examples/cloud/azure/README.md
           - Archived verification: examples/cloud/VERIFICATION.md
   - Evidence:
+      - 0.10.1 release checks: verification/0.10.1.md
       - 0.10.0 test evidence: docs/milestones/m02f2dc0b/test-evidence.md
       - 0.10.0 release inventory: docs/milestones/m02f2dc0b/release-inventory.md
       - 0.10.0 plan and log: docs/milestones/m02f2dc0b/todo.md
