@@ -1,6 +1,6 @@
 # pytest-pqtls
 
-Version 0.10.0 is the current release. The source in this repository also has fixes made after that release: the probe, the drift checker and the scan commands exit 2 when their report cannot be written to stdout, the scan commands exit 2 on an unexpected error, the report keeps a classical fixture result when pytest exits 1, and the runner rejects abbreviated forms of its reserved retry options. Version 0.9.1 introduced terminal progress to the scan commands. Start with the [first-run guide](../docs/first-run.md) or browse the [project documentation](../docs/README.md).
+Version 0.10.1 is the current release. It is a fix release: the probe, the drift checker and the scan commands exit 2 when their report cannot be written to stdout, the scan commands exit 2 on an unexpected error, the scanner reports a file it cannot parse and carries on, the report keeps a classical fixture result when pytest exits 1, and the runner rejects abbreviated forms of its reserved retry options. [What changed and how it was checked](../verification/0.10.1.md). Version 0.9.1 introduced terminal progress to the scan commands. Start with the [first-run guide](../docs/first-run.md) or browse the [project documentation](../docs/README.md).
 
 Version 0.9.0 added [offline repository discovery and automatic endpoint checks](discovery/README.md). Run `pqtls-scan` to inventory recognized source declarations, or `pqtls-scan-check` to map them to deployment origins and collect verified handshakes.
 

@@ -6,7 +6,7 @@
 
 Find it in the source → Check the handshake → Count live traffic
 
-Version 0.10.0 · Python 3.10+ · X25519MLKEM768 · [MIT license](LICENSE) · [First run](docs/first-run.md) · [Documentation](docs/README.md) · [Test evidence](docs/milestones/m02f2dc0b/test-evidence.md)
+Version 0.10.1 · Python 3.10+ · X25519MLKEM768 · [MIT license](LICENSE) · [First run](docs/first-run.md) · [Documentation](docs/README.md) · [Release checks](verification/0.10.1.md)
 
 **743 tests** · **87.9% line coverage** · **Tested on Python 3.10 to 3.15** · [How it is tested](#how-it-is-tested)
 
@@ -85,7 +85,7 @@ The five tools above answer the main questions. The toolkit also ships these, ea
 
 ## How it is tested
 
-**Current measurement, 2026-12-10, of the source in this repository.** The released 0.10.0 wheel has its own [test evidence](docs/milestones/m02f2dc0b/test-evidence.md).
+**Current measurement, 2026-12-10, of the source that version 0.10.1 is built from.** The released wheel has its own [release checks](verification/0.10.1.md).
 
 - **743 tests in 23 files**, with more test code (8,113 lines) than toolkit source (7,820 lines). The Rust collector adds 7 unit tests.
 - **87.9% of lines and 81.2% of branches** of the toolkit are executed by the suite on Python 3.15.1, counting the subprocesses the tests start.
@@ -123,7 +123,7 @@ Continuous integration does not run the checks that need a real NGINX (the polic
 | [Accessibility](ACCESSIBILITY.md) | How to read results as text, turn off motion and color, and report a barrier. |
 | [Contributing](CONTRIBUTING.md) | How to make a focused change and verify it through the installed entry point. |
 
-The toolkit is available as a Python wheel alongside a separate Rust collector. The 0.10.0 wheel was verified in Linux/WSL2, including hybrid loopback TLS, and in Windows offline checks. The project is MIT-licensed. The reviewed dependency artifacts have their own terms and notices. [Release inventory](docs/milestones/m02f2dc0b/release-inventory.md) · [Earlier 0.9.1 checks](verification/0.9.1.md) · [Coding-agent workflows](AGENTS.md)
+The toolkit is available as a Python wheel alongside a separate Rust collector. The 0.10.1 wheel was verified in Linux/WSL2, including hybrid loopback TLS and a real NGINX, and with an offline scan on Windows. The project is MIT-licensed. The reviewed dependency artifacts have their own terms and notices. [0.10.1 release checks](verification/0.10.1.md) · [0.10.0 release inventory](docs/milestones/m02f2dc0b/release-inventory.md) · [Earlier 0.9.1 checks](verification/0.9.1.md) · [Coding-agent workflows](AGENTS.md)
 
 ## Read it in your language
 
