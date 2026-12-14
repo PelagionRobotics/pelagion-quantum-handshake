@@ -140,10 +140,10 @@
       question: "How is it tested?",
       keywords: ["tested", "test", "tests", "verified", "verification", "ci", "coverage", "passes", "quality", "release", "how many tests", "pull request"],
       answer: [
-        "For the installed 0.10.0 wheel, WSL recorded 591 passes and six separately verified vector skips, and the stable WSL Python 3.15.2 profile exercised hybrid loopback TLS. Windows verification covers offline scans. Live cloud checks are deferred.",
+        "The installed 0.10.1 wheel passed 737 tests in WSL on Python 3.15.1, with six skips for opt-in vectors, and its policy and drift checks passed against a real NGINX. Windows verification covers offline scans. Live cloud checks are deferred.",
         "The current source has 743 tests. Every pull request runs them on Python 3.10 to 3.15, and on Python 3.15.1 they execute 87.9% of the toolkit's lines. Measured on 2026-12-10."
       ],
-      links: [link("docs/milestones/m02f2dc0b/test-evidence.html", "0.10.0 test evidence"), link("LIMITATIONS.html#validation-status", "Validation status"), link("pytest-pqtls/TESTING.html#what-the-suite-contains", "What the suite contains")]
+      links: [link("verification/0.10.1.html", "0.10.1 release checks"), link("LIMITATIONS.html#validation-status", "Validation status"), link("pytest-pqtls/TESTING.html#what-the-suite-contains", "What the suite contains")]
     },
     {
       id: "python",

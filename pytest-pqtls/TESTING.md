@@ -50,7 +50,7 @@ The [Slack integration smoke test](monitoring/slack/README.md#verify-locally) us
 
 ## Run the suites
 
-Start in the `pytest-pqtls` directory. The commands below install this checkout and run its current suite. To validate the released 0.10.0 wheel instead, use the exact wheel and offline profile from the [release inventory](../docs/milestones/m02f2dc0b/release-inventory.md). The following commands assume a POSIX shell and a hybrid-capable Python 3.15+ linked to OpenSSL 3.5+. Installing test dependencies may require network access. The TLS verification tests use loopback.
+Start in the `pytest-pqtls` directory. The commands below install this checkout and run its current suite. To validate the released 0.10.1 wheel instead, follow the [0.10.1 release checks](../verification/0.10.1.md#check-the-wheel-yourself). The following commands assume a POSIX shell and a hybrid-capable Python 3.15+ linked to OpenSSL 3.5+. Installing test dependencies may require network access. The TLS verification tests use loopback.
 
 ```sh
 python3.15 -m venv .venv
@@ -84,7 +84,7 @@ VIRTUAL_ENV=.venv uv pip install -e '.[test]'
 PQTLS_REQUIRE_HYBRID=1 .venv/bin/python -m pytest -q -n 2 tests examples
 ```
 
-**Current measurements, 2026-12-10, from the repository's source tree.** These are not the packaged 0.10.0 release results. The tree has 743 tests, 146 more than the 0.10.0 release: they were added with the fixes made after it. The CI workflow on GitHub Actions reproduced the first three rows with the same counts, and its Python 3.11 to 3.14 jobs gave the fourth row.
+**Current measurements, 2026-12-10, from the repository's source tree.** Version 0.10.1 is built from this source; the packaged wheel has its own [release checks](../verification/0.10.1.md). The tree has 743 tests, 146 more than the 0.10.0 release: they were added with the fixes in 0.10.1. The CI workflow on GitHub Actions reproduced the first three rows with the same counts, and its Python 3.11 to 3.14 jobs gave the fourth row.
 
 | Runtime | `PQTLS_REQUIRE_HYBRID` | Result |
 |---|---|---|

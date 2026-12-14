@@ -19,7 +19,7 @@ For a combined scan, use `pqtls-scan-check --no-progress` with the repository an
 - **Turn off motion.** Pass `--no-progress`. You can still read the final JSON or save it from standard output. Diagnostic messages can still appear on standard error.
 - **Turn off color and keep progress.** In a POSIX shell, run `NO_COLOR=1 pqtls-scan .`. In PowerShell, set `$env:NO_COLOR = "1"` before running the command. The pulse still moves in an interactive terminal. Use `--no-progress` when you also want a stationary display.
 - **Save output.** In a POSIX shell, run `pqtls-scan --no-progress . > inventory.json`. Open the resulting file in your preferred editor. Redirecting standard output alone can leave progress visible on an interactive standard error stream.
-- **Terminal settings.** Progress is automatically suppressed when standard error is redirected, when the `CI` environment variable has a nonempty value, or when `TERM=dumb`. There is no automatic check for an operating-system reduced-motion preference in version 0.10.0.
+- **Terminal settings.** Progress is automatically suppressed when standard error is redirected, when the `CI` environment variable has a nonempty value, or when `TERM=dumb`. There is no automatic check for an operating-system reduced-motion preference in version 0.10.1.
 
 The banner at the top of the README animates once, for under four seconds, and stays still when your system asks for reduced motion. Each diagram in the documentation sits next to a table, list or paragraph that carries the same information.
 
