@@ -17,7 +17,8 @@ import sys
 import time
 from urllib.parse import urlsplit
 
-from . import retries
+from . import client_auth, retries
+from .handshake import Observer
 from .metrics import validate_identity, write_textfile
 
 HYBRID = "X25519MLKEM768"
@@ -147,6 +148,7 @@ def metrics_create_only(args, dump):
     if executable:
         must_exist.add(Path(executable))
     inputs.extend(Path(name) for name in (args.config, args.baseline, args.ca_file, args.retry_config,
+                                          args.client_cert, args.client_key,
                                           executable, args.nginx if os.path.dirname(args.nginx) else None)
                   if name)
     destination, dest_identity, dest_known = path_identity(Path(args.metrics_file))
@@ -171,17 +173,64 @@ def load_baseline(path):
     return data
 
 
-def handshake(host, peer, port, ca, timeout, groups, version):
+def _refused_in_handshake(exc, tls, version, credentials):
+    """A refusal of the configured certificate that ended a TLS 1.2 handshake, or None.
+
+    TLS 1.2 checks the client certificate inside the handshake. TLS 1.3 checks it only after the
+    handshake, so there an alert inside the handshake has another cause."""
+    if credentials is None or version != ssl.TLSVersion.TLSv1_2:
+        return None
+    alert = client_auth.ALERTS.get(getattr(exc, "reason", None))
+    delivered = client_auth.sent(tls)  # Still known after a failed handshake.
+    if alert is None or not client_auth.refuses(alert, delivered):
+        return None
+    return {"outcome": "refused", "reason": client_auth.refusal(delivered), "alert": alert}
+
+
+def handshake(host, peer, port, ca, timeout, groups, version, credentials=None):
+    listener = Observer()  # Shows whether the server asked for a client certificate.
     try:
         ctx = ssl.create_default_context(cafile=ca)
         ctx.minimum_version = ctx.maximum_version = version
         ctx.set_groups(groups)
+        listener.attach(ctx)
     except (OSError, ValueError):
         return {"outcome": "unknown", "reason": "local_tls_configuration"}
+    if credentials is not None:
+        problem = client_auth.load(ctx, credentials)
+        if problem is not None:
+            return {"outcome": "unknown", "reason": problem}
     try:
         with socket.create_connection((peer, port), timeout=timeout) as raw:
-            with ctx.wrap_socket(raw, server_hostname=host) as tls:
-                return {"outcome": "accepted", "group": tls.group(), "version": tls.version()}
+            with ctx.wrap_socket(raw, server_hostname=host, do_handshake_on_connect=False) as tls:
+                started = time.monotonic()
+                try:
+                    tls.do_handshake()
+                except ssl.SSLError as exc:
+                    refused = _refused_in_handshake(exc, tls, version, credentials)
+                    if refused is not None:
+                        return refused
+                    raise
+                handshake = time.monotonic() - started
+                result = {"outcome": "accepted", "group": tls.group(), "version": tls.version()}
+                delivered = credentials is not None and client_auth.sent(tls)
+                alert = None
+                # A server that asked for no client certificate cannot refuse one, so this offer is not
+                # waited for. None means the request could not be seen: then the wait is made.
+                if listener.certificate_requested() is not False:
+                    try:
+                        alert = client_auth.verdict(tls, handshake, timeout, delivered)
+                    except OSError:
+                        # Closed, reset, or an alert that refuses nothing. The handshake stands, and the
+                        # server's verdict on it is missing.
+                        return {"outcome": "unknown", "reason": "closed_after_handshake",
+                                "group": result["group"], "version": result["version"]}
+                if alert is not None:
+                    return {"outcome": "refused", "reason": client_auth.refusal(delivered), "alert": alert,
+                            "group": result["group"], "version": result["version"]}
+                if credentials is not None:
+                    result["client_certificate"] = "presented" if delivered else "not_sent"
+                return result
     except ssl.SSLCertVerificationError:
         reason = "certificate_verification"
     except ssl.SSLError as exc:
@@ -198,6 +247,15 @@ def handshake(host, peer, port, ca, timeout, groups, version):
 def endpoint_result(baseline, args):
     if not hasattr(ssl.SSLSocket, "group") or not hasattr(ssl.SSLContext, "set_groups"):
         return {"status": "inconclusive", "reason": "unsupported_runtime"}
+    credentials = getattr(args, "credentials", None)
+    if credentials is not None:
+        if not hasattr(ssl.SSLSocket, "client_sigalg"):
+            return {"status": "inconclusive", "reason": "unsupported_runtime"}
+        # A local credential problem is the same for every offer: report it without connecting.
+        problem = client_auth.load(ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT), credentials)
+        if problem is not None:
+            return {"status": "inconclusive", "reason": problem}
+    extra = {} if credentials is None else {"credentials": credentials}
     host, port = target(baseline["origin"])
     def resolve():
         try:
@@ -218,32 +276,51 @@ def endpoint_result(baseline, args):
     probes = {}
     for name, groups, ver in offers:
         probes[name] = retries.retry(args.retry_policy, name,
-            lambda: handshake(host, peer, port, args.ca_file, args.timeout, groups, ver),
+            lambda: handshake(host, peer, port, args.ca_file, args.timeout, groups, ver, **extra),
             lambda item: item.get("reason") if item["outcome"] == "unknown" else None)
     states = []
     for name, result in probes.items():
         outcome = result["outcome"]
-        if outcome == "unknown":
+        # An offer with a group completed its handshake, also when the server then refused this client or
+        # the connection ended before its verdict. That group is judged like the group of an accepted
+        # offer, so neither of the two can hide drift.
+        completed = outcome == "accepted" or bool(result.get("group"))
+        if outcome == "unknown" and not completed:
             state = "inconclusive"
         elif name == "hybrid_capable":
-            if outcome == "rejected" or not result.get("group"):
+            if not completed or not result.get("group"):
                 state = "inconclusive"
             else:
                 state = "match" if result["group"].upper() == HYBRID else "drift"
         elif strict:
-            state = "drift" if outcome == "accepted" else "match"
+            # A refusal that shows no group, as inside a TLS 1.2 handshake, is no rejection of the offer.
+            state = "drift" if completed else "inconclusive" if outcome == "refused" else "match"
         else:
             # A verified hybrid control and a rejected classical offer violate the
             # expected compatibility behavior, even when the underlying cause differs.
             if outcome == "accepted":
                 state = "match"
-            elif probes["hybrid_capable"]["status"] == "match":
+            elif outcome == "rejected" and probes["hybrid_capable"]["status"] == "match":
                 state = "drift"
             else:
                 state = "inconclusive"
+        if outcome in ("refused", "unknown") and state == "match":
+            state = "inconclusive"  # The server did not accept this client, so the offer is never a pass.
         result["status"] = state
         states.append(state)
-    return {"status": aggregate(states), "peer": peer, "probes": probes}
+    status = aggregate(states)
+    refused = [result["reason"] for result in probes.values() if result["outcome"] == "refused"]
+    closed = [result["reason"] for result in probes.values()
+              if result["outcome"] == "unknown" and result.get("group")]
+    if status == "drift":
+        # An offer showed a group the policy forbids. A refusal, and a connection that ended before the
+        # server's verdict, are named beside the drift.
+        beside = {**({"refusal": refused[0]} if refused else {}), **({"reason": closed[0]} if closed else {})}
+        return {"status": "drift", **beside, "peer": peer, "probes": probes}
+    if refused:
+        # No offer showed a forbidden group, and a refused offer is no pass: inconclusive, and why.
+        return {"status": "inconclusive", "reason": refused[0], "peer": peer, "probes": probes}
+    return {"status": status, "peer": peer, "probes": probes}
 
 
 def aggregate(states):
@@ -283,6 +360,7 @@ def main(argv=None):
     check = commands.add_parser("check", parents=[common], help="Compare against a previously approved baseline")
     check.add_argument("--baseline", required=True)
     check.add_argument("--ca-file")
+    client_auth.add_options(check)
     check.add_argument("--connect-ip", type=ipaddress.ip_address, help="Pin one replica or origin IP, preserving SNI and hostname verification")
     check.add_argument("--metrics-file")
     check.add_argument("--service", default=os.environ.get("PQTLS_SERVICE"))
@@ -304,6 +382,14 @@ def main(argv=None):
             parser.exit(2, f"Cannot capture baseline: {reason}\n")
         report = json.dumps({"version": 1, "origin": args.origin, "policy": args.policy, "sha256": digest}, indent=2)
         return 0 if retries.write_report(report) else 2
+    try:
+        args.credentials = client_auth.from_args(args)
+        client_auth.guard_keylog(args.credentials, [
+            ("--config", args.config), ("--baseline", args.baseline), ("--ca-file", args.ca_file),
+            ("--retry-config", args.retry_config), ("--metrics-file", args.metrics_file),
+            ("--nginx", shutil.which(args.nginx))])
+    except ValueError as exc:
+        parser.error(str(exc))
     if args.metrics_file:
         try:
             validate_identity(args.service, args.environment)
@@ -319,6 +405,12 @@ def main(argv=None):
                     for key in ("disk", "runtime")}
     else:
         digest, reason, dump = retries.retry(args.retry_policy, "config", lambda: config_digest(args), lambda item: item[1])
+        try:
+            # Only the dump names the files that the configuration includes. Nothing has connected yet.
+            client_auth.guard_keylog(None, [("an included NGINX configuration file", path)
+                                            for path in dump_inputs(dump, args.config)[0]])
+        except ValueError as exc:
+            parser.error(str(exc))
         if digest is None:
             disk = {"status": "inconclusive", "reason": reason}
         else:

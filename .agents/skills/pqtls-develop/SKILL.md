@@ -16,10 +16,12 @@ Confirm the printed path points into this checkout's `src/`. Keep change-specifi
 
 | Change | First check from the toolkit directory |
 |---|---|
-| Pytest client fixture or helper | `python -m pytest -q tests/test_fixture.py examples/test_upload.py` |
-| Endpoint probing or drift | `python -m pytest -q tests/test_probe.py tests/test_drift.py` |
-| Runner, queue or retry behavior | `python -m pytest -q tests/test_execution.py` |
-| Reporting or metrics | `python -m pytest -q tests/test_reporting.py tests/test_telemetry.py` |
+| Pytest client fixture or helper | `python -m pytest -q tests/test_fixture.py tests/test_fixture_mtls.py examples/test_upload.py examples/test_upload_mtls.py` |
+| Endpoint probing or drift, with or without client certificates | `python -m pytest -q tests/test_probe.py tests/test_handshake.py tests/test_hybrid_only_offer.py tests/test_drift.py tests/test_client_auth.py tests/test_mtls_probe.py tests/test_mtls_drift.py tests/test_mtls_handshake.py` |
+| Source scan, `pqtls-scan-check` or the MCP server | `python -m pytest -q tests/test_discovery.py tests/test_mcp.py tests/test_mtls_scan_check.py tests/test_mtls_mcp.py` |
+| Runner, queue or retry behavior | `python -m pytest -q tests/test_execution.py tests/test_handshake.py tests/test_hybrid_only_offer.py` |
+| Reporting or metrics | `python -m pytest -q tests/test_reporting.py tests/test_telemetry.py tests/test_handshake.py tests/test_hybrid_only_offer.py` |
+| Opt-in protocol checks (recorded SSH, loopback mail and PostgreSQL) | `python -m pytest -q tests/test_protocol_ssh.py tests/test_protocol_mail.py tests/test_protocol_postgres.py` |
 | Rust log collector | `cargo test --manifest-path collector/Cargo.toml --locked` |
 | Prometheus alert rules | `promtool test rules monitoring/pqtls.rules.test.yml` and `promtool test rules collector/examples/pqtls-live.rules.test.yml` |
 

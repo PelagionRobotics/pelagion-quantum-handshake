@@ -25,7 +25,7 @@ The positional argument is a configured name, not a URL or a hostname to discove
 }
 ```
 
-Replace the placeholder with the base64 field of the provisioned `ssh-rsa` public key, not the full authorized-key line, a fingerprint, or a key copied from an untrusted recording. Only explicit `recorded` mode is supported. No peer is contacted, even for an unconfigured target or an unsupported mode. HTTPS service, environment, CA, socket timeout, retry, metrics and hybrid-enforcement options are rejected rather than ignored. SSH records cannot publish a `deployed_endpoint` metric and are not an input to the managed HTTPS verdict.
+Replace the placeholder with the base64 field of the provisioned `ssh-rsa` public key, not the full authorized-key line, a fingerprint, or a key copied from an untrusted recording. Only explicit `recorded` mode is supported. No peer is contacted, even for an unconfigured target or an unsupported mode. HTTPS service, environment, CA, socket timeout, retry, metrics and hybrid-enforcement options are rejected rather than ignored, and so are the client certificate options (`--client-cert`, `--client-key` and `--client-key-passphrase-env`), which apply to HTTPS only. SSH records cannot publish a `deployed_endpoint` metric and are not an input to the managed HTTPS verdict.
 
 ## Synthetic fixture format
 
@@ -41,8 +41,22 @@ Configuration and fixture files are each limited to 64 KiB, with at most six pay
 
 - `observer: "recorded_fixture"` and `protocol: "ssh"` label the source. `target` holds the configured name, host and port; these labels are not live connection evidence.
 - `offered.client` and `offered.server` contain the available KEXINIT lists. `selected` is derived from both lists using client preference order, with unavailable selections left null. Neither a proposal nor a selection implies completion.
+- `kex` labels the key exchange names in the recording. `selected_class` is `hybrid`, `post_quantum`, `classical` or `unknown` for the selected name, and null when nothing was selected. `client_offers_hybrid` and `server_offers_hybrid` say whether that side's list holds a hybrid name, and stay null until that side's KEXINIT has been read. When both sides offer a hybrid and the selection is classical, there are two possible causes, and the labels do not say which. The two lists may share no hybrid name. Or they share one, and the client's list puts a classical name that the server also lists ahead of it, because the client's order decides among the shared names. Compare `offered.client.kex` with `offered.server.kex` to see which. The labels are in the source tree after 0.10.1, not in the 0.10.1 wheel.
 - `trust` records the `ssh_host_key_pin` mode, the provisioned key's SHA-256 reference when available, and `not_checked`, `failed`, or `verified`. Verified trust means the provisioned key authenticated the recorded exchange hash, even if a later record is missing. `completed` requires verified trust and the two recorded NEWKEYS messages; it is not proof of a live or usable session.
 - Exit 0 with `result: "verified_recording"` means a complete, verified recording. Exit 2 with `result: "inconclusive"` includes a reason such as `unconfigured_target`, `unsupported_mode`, `missing_fixture`, `truncated_exchange`, `unsupported_profile`, `host_key_mismatch`, or `invalid_signature`. Earlier valid offers and selections survive a later failure. Both kinds of result are one JSON object on stdout. Incompatible command-line options are usage errors on stderr with exit 2 and no JSON.
+
+### Key exchange labels
+
+The labels come from a fixed table of names, matched exactly, because SSH algorithm names are case-sensitive. The table holds the names of the [IANA key exchange method registry](https://www.iana.org/assignments/ssh-parameters/ssh-parameters.xhtml#ssh-parameters-16) as read on 2026-12-08, and two `@` names that OpenSSH lists.
+
+| Label | Names |
+|---|---|
+| `hybrid` | `mlkem768x25519-sha256`, `mlkem768nistp256-sha256`, `mlkem1024nistp384-sha384`, `sntrup761x25519-sha512`, `sntrup761x25519-sha512@openssh.com` |
+| `post_quantum` | `mlkem512-sha256`, `mlkem768-sha256`, `mlkem1024-sha384`. These use ML-KEM on its own, without a classical exchange beside it. |
+| `classical` | `curve25519-sha256`, `curve25519-sha256@libssh.org`, `curve448-sha512`, `ecdh-sha2-nistp256`, `ecdh-sha2-nistp384`, `ecdh-sha2-nistp521`, `ecmqv-sha2`, the `diffie-hellman-group…` and `diffie-hellman-group-exchange-…` names of the registry, `rsa1024-sha1`, `rsa2048-sha256` |
+| `unknown` | Every other name. That includes the GSS-API names, `ecdh-sha2-` names for other curves, vendor names, and the names that mark an extension and are not key exchanges, such as `ext-info-c` and `kex-strict-c-v00@openssh.com`. |
+
+A label is read from the names alone. The check still verifies one classical profile only. A recording that selects a hybrid name gets the label `hybrid` and ends as `unsupported_profile` with `trust.status: not_checked`, so that label describes recorded bytes that nothing authenticated. In a verified recording the lists are covered by the signature, because the exchange hash includes both KEXINIT payloads.
 
 ## Configured loopback mail evidence
 
@@ -116,8 +130,8 @@ PostgreSQL adds `request` to the protocol v1 envelope. It is `SSLRequest` only a
 
 | Adapter | Evidence source and limit |
 |---|---|
-| SSH | Offline RFC 4253-family recording for one configured target and one supported classical profile. A provisioned host key verifies the recorded exchange, not a live SSH service. |
+| SSH | Offline RFC 4253-family recording for one configured target and one supported classical profile. A provisioned host key verifies the recorded exchange, not a live SSH service. Key exchange names are labelled from a fixed table. A hybrid selection is labelled and not verified. |
 | SMTP, IMAP, POP3 | The check client's owned loopback socket. An explicit mail upgrade and verified TLS prove only that fixture negotiation, not mail delivery or access. IMAP uses one `IMAP4rev2` listing; POP3 requires the CAPA dot terminator. |
 | PostgreSQL | The check client's owned loopback socket at the PostgreSQL 17 SSLRequest boundary. A verified handshake does not prove a database session, deployed service behavior, or compatibility with later server versions. |
 
-These are opt-in checks. They do not replace the live HTTPS probe, feed HTTPS deployment metrics, or discover endpoints.
+These are opt-in checks. They do not replace the live HTTPS probe, feed HTTPS deployment metrics, or discover endpoints. None of them accepts the client certificate options of the [HTTPS probe](../README.md#check-an-endpoint-that-asks-for-a-client-certificate); each rejects them.

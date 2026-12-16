@@ -14,7 +14,7 @@ import time
 from .metrics import validate_identity
 from .retries import write_report
 
-RESULTS = ("hybrid", "classical", "inconclusive")
+RESULTS = ("hybrid", "classical", "inconclusive", "refused")
 CLASSES = ("hybrid", "classical", "missing", "unknown")
 STATES = ("match", "drift", "inconclusive")
 CHECKS = {"probe": "deployed_endpoint", "fixture": "client_fixture", "drift": "policy_drift"}
@@ -60,9 +60,11 @@ def parse_snapshot(path):
     return metrics
 
 
-def sample(metrics, name, **labels):
+def sample(metrics, name, *, optional=False, **labels):
     key = (name, tuple(sorted(labels.items())))
     if key not in metrics:
+        if optional:
+            return None
         raise ValueError(f"missing scoped sample {name}")
     return metrics[key]
 
@@ -115,25 +117,44 @@ def measure(kind, folder, service, environment, now, max_age, since):
                     state = "Incomplete"
                 panel["message"] = "Disk fingerprint and sampled fresh TLS offers against the approved policy."
             else:
-                counts = {s: whole(sample(metrics, "pqtls_last_run_observations", **labels, result=s)) for s in RESULTS}
+                counts = {}
+                for s in RESULTS:
+                    # Snapshots written before the refused result have no refused series.
+                    value = sample(metrics, "pqtls_last_run_observations", optional=s == "refused", **labels, result=s)
+                    if value is not None:
+                        counts[s] = whole(value)
                 panel["rows"] = list(counts.items())
-                state = ("Classical" if counts["classical"] else "Inconclusive" if counts["inconclusive"]
-                         or not counts["hybrid"] else "Hybrid")
+                state = ("Classical" if counts["classical"] else "Refused" if counts.get("refused")
+                         else "Inconclusive" if counts["inconclusive"] or not counts["hybrid"] else "Hybrid")
                 if kind == "probe":
                     if sum(counts.values()) != 1:
                         raise ValueError("expected one endpoint result")
                     if details:
                         if details.get("result") != state.lower():
                             raise ValueError("probe JSON disagrees with snapshot")
-                        for key in ("group", "reason"):
+                        for key in ("group", "reason", "alert", "client_certificate"):
                             if details.get(key) is not None:
                                 panel["rows"].append((key, str(details[key])[:96]))
-                    if code not in {"Hybrid": (0,), "Classical": (0, 1), "Inconclusive": (0, 2)}[state]:
+                    allowed = {"Hybrid": (0,), "Classical": (0, 1), "Inconclusive": (0, 2), "Refused": (0, 3)}[state]
+                    offer = details.get("hybrid_only")
+                    if isinstance(offer, dict) and offer.get("outcome") in ("accepted", "rejected", "unknown"):
+                        shown = offer["outcome"]
+                        if shown == "unknown" and isinstance(offer.get("reason"), str):
+                            shown += f" ({offer['reason'][:64]})"
+                        panel["rows"].append(("hybrid-only offer", shown))
+                    finding = details.get("handshake_drift")
+                    if isinstance(finding, dict) and isinstance(finding.get("status"), str):
+                        panel["rows"].append(("handshake drift", finding["status"][:96]))
+                        # --fail-on-drift exits 4 for a changed server and for nothing else. Its exit 2 for a
+                        # comparison that cannot tell is also the exit of a failed write, so it stays unexplained.
+                        if finding["status"] == "server_changed":
+                            allowed += (4,)
+                    if code not in allowed:
                         state = "Incomplete"
                     panel["message"] = "Certificate- and hostname-verified handshake from the probe path when negotiation succeeds."
                 else:
-                    # A classical client fails the hybrid assertion, so pytest exits 1.
-                    if code != 0 and not (state == "Classical" and code == 1):
+                    # A classical or refused client fails the hybrid assertion, so pytest exits 1.
+                    if code != 0 and not (state in ("Classical", "Refused") and code == 1):
                         state = "Incomplete"
                     panel["message"] = "Completed test-run observations. Counts accompany the original pytest exit."
             panel["rows"].append(("process exit", code))
@@ -144,13 +165,23 @@ def measure(kind, folder, service, environment, now, max_age, since):
             panel["rows"].append(("recorded outcome", state))
             state = "Stale"
         panel["state"] = state
+        if _failed_drift_gate(panel):
+            panel["message"] = ("The negotiated group is hybrid, and the drift gate failed. The probe exited 4 "
+                                "because the server side of the handshake differs from the saved record.")
     except (OSError, ValueError, OverflowError) as exc:
         panel.update(state="Incomplete", message=f"Evidence could not be verified. {exc}")
     return panel
 
 
+def _failed_drift_gate(panel):
+    """The one probe panel whose state reads well while its process exit says that a gate failed."""
+    rows = [tuple(row) for row in panel["rows"]]
+    return (panel.get("key") == "probe" and panel["state"] == "Hybrid"
+            and ("process exit", 4) in rows and ("handshake drift", "server_changed") in rows)
+
+
 def _tone(state):
-    if state in {"Classical", "Drift", "Source down"}:
+    if state in {"Classical", "Refused", "Drift", "Source down"}:
         return "alert"
     if state in {"Missing", "Stale", "Incomplete", "Quiet", "Inconclusive"}:
         return "unknown"
@@ -161,7 +192,11 @@ def html_report(report):
     e = lambda x: escape(str(x), quote=True)
     cards = []
     for panel in report["sections"]:
-        rows = "".join(f"<tr><th scope='row'>{e(k)}</th><td>{e(v)}</td></tr>" for k, v in panel["rows"])
+        # The marker is drawn here and nowhere else: report.json keeps its rows as pairs and its states.
+        marked = "handshake drift" if _failed_drift_gate(panel) else None
+        rows = "".join(
+            f"<tr class='alert'><th scope='row'>{e(k)}</th><td>{e(v)} · drift gate failed</td></tr>" if k == marked
+            else f"<tr><th scope='row'>{e(k)}</th><td>{e(v)}</td></tr>" for k, v in panel["rows"])
         cards.append(f"<section><div class='line'><h2>{e(panel['title'])}</h2>"
                      f"<strong class='{_tone(panel['state'])}'>{e(panel['state'])}</strong></div>"
                      f"<p>{e(panel['message'])}</p><table>{rows}</table></section>")
@@ -175,7 +210,7 @@ p{{color:#405963}}.meta,td{{font-variant-numeric:tabular-nums}}.grid{{display:gr
 section{{background:#fff;border:1px solid #c8d3cd;border-radius:6px;padding:21px}}.line{{display:flex;align-items:center;justify-content:space-between;gap:12px}}
 strong{{font-size:.82rem;padding:3px 8px;border-radius:4px}}.observed{{background:#e2eee8;color:#175743}}.alert{{background:#f8e3dc;color:#782b18}}.unknown{{background:#f4ebd0;color:#694912}}
 table{{width:100%;border-collapse:collapse;font-size:.88rem}}th,td{{padding:5px 0;border-top:1px solid #e6e9e5;text-align:left;overflow-wrap:anywhere}}
-th{{font-weight:500}}td{{text-align:right}}footer{{font-size:.85rem;color:#48616b}}@media print{{main{{padding:0}}section{{break-inside:avoid}}}}
+th{{font-weight:500}}td{{text-align:right}}tr.alert th,tr.alert td{{padding:5px 6px}}footer{{font-size:.85rem;color:#48616b}}@media print{{main{{padding:0}}section{{break-inside:avoid}}}}
 </style><main><header><div class="meta">{e(report['service'])} / {e(report['environment'])}</div>
 <h1>TLS deployment evidence</h1><div>Deployment <b>{e(report['deployment'])}</b> · {e(report['generated'])}</div></header>
 <div class="grid">{''.join(cards)}</div><footer>Freshness window: {report['max_age']} seconds. Missing or incomplete evidence requires investigation.

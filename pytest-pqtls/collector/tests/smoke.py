@@ -64,6 +64,14 @@ def records(metrics, **expected):
     return all(int(actual[key]) == val for key, val in expected.items())
 
 
+def sessions(metrics, **expected):
+    """Compare the fresh/resumed split, keyed as <session>_<class>."""
+    text = metrics()
+    found = re.findall(r'pqtls_live_session_requests_total\{class="(\w+)",session="(\w+)"\} (\d+)', text)
+    actual = {f"{session}_{name}": int(count) for name, session, count in found}
+    return all(actual[key] == val for key, val in expected.items())
+
+
 def append(path, text):
     with path.open("a") as out:
         out.write(text)
@@ -108,6 +116,26 @@ def test_replay_and_restart(binary, root):
     print("PASS replay and default restart semantics", flush=True)
 
 
+def test_session_split(binary, root):
+    log = root / "sessions.log"
+    log.write_text("")
+    with collector(binary, log) as metrics:
+        wait(lambda: counter(metrics, "pqtls_live_log_source_up", 1))
+        # Two full handshakes, three resumed sessions, and one record in the older format without the flag.
+        append(log, "pqtls2|TLSv1.3|X25519MLKEM768|.\npqtls2|TLSv1.3|X25519MLKEM768|r\n"
+                    "pqtls2|TLSv1.3|0x11ec|r\npqtls2|TLSv1.3|X25519|.\npqtls2|TLSv1.2|prime256v1|r\n"
+                    "pqtls1|TLSv1.3|X25519MLKEM768\n")
+        wait(lambda: records(metrics, hybrid=4, classical=2, missing=0, unknown=0))
+        assert sessions(metrics, fresh_hybrid=1, resumed_hybrid=2, fresh_classical=1, resumed_classical=1,
+                        fresh_missing=0, resumed_missing=0, fresh_unknown=0, resumed_unknown=0)
+        # A flag outside NGINX's two values is a malformed record, never a guess.
+        append(log, "pqtls2|TLSv1.3|X25519|x\npqtls2|TLSv1.3|X25519\n")
+        wait(lambda: counter(metrics, "pqtls_live_invalid_records_total", 2))
+        assert records(metrics, hybrid=4, classical=2)
+        assert sessions(metrics, fresh_classical=1, resumed_classical=1)
+    print("PASS fresh and resumed sessions counted separately, older format still counted", flush=True)
+
+
 def test_created_after_start(binary, root):
     log = root / "created-later.log"
     with collector(binary, log) as metrics:
@@ -138,7 +166,7 @@ def test_retry_limit(binary, root):
     print("PASS disabled and bounded source retries, bad arguments", flush=True)
 
 
-def test_nginx(binary, nginx, root, mode):
+def test_nginx(binary, nginx, root, mode, config="nginx-http.conf", flagged=False):
     log = root / "nginx.log"
     log.touch()
     port = unused_port()
@@ -149,13 +177,13 @@ def test_nginx(binary, nginx, root, mode):
     subprocess.run(["openssl", "req", "-x509", "-newkey", "rsa:2048", "-nodes", "-days", "1",
                     "-subj", "/CN=localhost", "-addext", "subjectAltName=DNS:localhost",
                     "-keyout", key, "-out", cert], check=True, capture_output=True)
-    snippet = Path(__file__).resolve().parents[1] / "examples" / "nginx-http.conf"
+    snippet = Path(__file__).resolve().parents[1] / "examples" / config
     preset = snippet.parent / "log-modes" / f"{mode}.conf"
     local_preset = root / "log-mode.conf"
     # Preserve the shipped configuration and redirect its log into the test directory.
     local_preset.write_text(preset.read_text().replace("/var/log/nginx/pqtls-live.log", f'"{log}"'))
-    config = root / "nginx.conf"
-    config.write_text(f"""
+    generated = root / "nginx.conf"
+    generated.write_text(f"""
 daemon off;
 worker_processes 1;
 pid "{root}/nginx.pid";
@@ -183,7 +211,7 @@ http {{
     def ready():
         with socket.create_connection(("127.0.0.1", port), timeout=0.25):
             return True
-    args = [nginx, "-p", str(root) + "/", "-e", "stderr", "-c", config]
+    args = [nginx, "-p", str(root) + "/", "-e", "stderr", "-c", generated]
     subprocess.run([*args, "-t"], check=True)
     with ExitStack() as stack:
         stack.enter_context(process(args))
@@ -225,9 +253,33 @@ http {{
         finally:
             conn.close()
         wait(lambda: records(metrics, hybrid=1, classical=99, unknown=0, missing=0))
+        # No client so far offers a saved session, so a format with the reuse flag puts every request on a
+        # full handshake. Records in the default format carry no flag and stay out of the session split.
+        fresh_hybrid, fresh_classical = (1, 99) if flagged else (0, 0)
+        assert sessions(metrics, fresh_hybrid=fresh_hybrid, fresh_classical=fresh_classical,
+                        resumed_hybrid=0, resumed_classical=0)
         assert len(log.read_text().splitlines()) == 100
+
+        # One client saves its session and offers it twice, so NGINX resumes twice.
+        saved = root / "session.pem"
+        for option, resumed in (("-sess_out", False), ("-sess_in", True), ("-sess_in", True)):
+            result = subprocess.run(
+                ["openssl", "s_client", "-connect", f"127.0.0.1:{port}", "-servername", "localhost",
+                 "-verify_return_error", "-verify_hostname", "localhost", "-CAfile", cert,
+                 "-tls1_3", "-groups", "X25519MLKEM768", "-ign_eof", option, saved],
+                input=b"GET / HTTP/1.0\r\nHost: localhost\r\nConnection: close\r\n\r\n",
+                capture_output=True, timeout=5, check=True)
+            assert b"200 OK" in result.stdout, result.stdout
+            # A session that NGINX did not resume would be a third full handshake, counted as fresh.
+            assert (b"Reused, TLSv1.3" in result.stdout) is resumed, result.stdout
+        wait(lambda: records(metrics, hybrid=4, classical=99, unknown=0, missing=0))
+        fresh_hybrid, fresh_classical, resumed_hybrid = (2, 99, 2) if flagged else (0, 0, 0)
+        assert sessions(metrics, fresh_hybrid=fresh_hybrid, fresh_classical=fresh_classical,
+                        resumed_hybrid=resumed_hybrid, resumed_classical=0)
+        assert len(log.read_text().splitlines()) == 103
         assert counter(metrics, "pqtls_live_invalid_records_total", 0)
-    print(f"PASS NGINX {mode}: 100 TLS requests (1 hybrid, 99 classical), exactly 100 records", flush=True)
+    print(f"PASS NGINX {config} {mode}: 103 TLS requests (4 hybrid, 2 of them on a resumed session, and "
+          "99 classical), exactly 103 records", flush=True)
 
 
 if __name__ == "__main__":
@@ -239,10 +291,13 @@ if __name__ == "__main__":
         root = Path(temp)
         test_log(args.binary.resolve(), root)
         test_replay_and_restart(args.binary.resolve(), root)
+        test_session_split(args.binary.resolve(), root)
         test_created_after_start(args.binary.resolve(), root)
         test_retry_limit(args.binary.resolve(), root)
         if args.nginx:
-            for mode in ("unbuffered", "buffered"):
-                directory = root / mode
-                directory.mkdir()
-                test_nginx(args.binary.resolve(), args.nginx, directory, mode)
+            # The default format first, then the one that carries the session reuse flag.
+            for config, flagged in (("nginx-http.conf", False), ("nginx-http-sessions.conf", True)):
+                for mode in ("unbuffered", "buffered"):
+                    directory = root / f"{Path(config).stem}-{mode}"
+                    directory.mkdir()
+                    test_nginx(args.binary.resolve(), args.nginx, directory, mode, config, flagged)

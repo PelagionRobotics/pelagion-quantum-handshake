@@ -1,10 +1,14 @@
 use std::fmt::Write as _;
 
 const CLASSES: [&str; 4] = ["hybrid", "classical", "missing", "unknown"];
+// A resumed session can report the group of the handshake that created it, so it is counted apart.
+const SESSIONS: [&str; 2] = ["fresh", "resumed"];
 
 #[derive(Default, Clone)]
 pub struct Metrics {
     requests: [u64; 4],
+    // Indexed by session, then class. Only records that carry the reuse flag land here.
+    sessions: [[u64; 4]; 2],
     pub invalid: u64,
     pub source_up: bool,
 }
@@ -24,27 +28,50 @@ fn class(group: &str) -> usize {
 
 impl Metrics {
     pub fn record(&mut self, line: &[u8]) {
-        let line = line.strip_suffix(b"\r").unwrap_or(line);
-        if let Ok(text) = std::str::from_utf8(line) {
-            let mut fields = text.split('|');
-            if let (
-                Some("pqtls1"),
-                Some("TLSv1" | "TLSv1.1" | "TLSv1.2" | "TLSv1.3"),
-                Some(group),
-                None,
-            ) = (fields.next(), fields.next(), fields.next(), fields.next())
-            {
-                self.requests[class(group)] += 1;
-                return;
+        match Self::parse(line) {
+            Some((class, session)) => {
+                self.requests[class] += 1;
+                if let Some(session) = session {
+                    self.sessions[session][class] += 1;
+                }
             }
+            None => self.invalid += 1,
         }
-        self.invalid += 1;
+    }
+
+    // A valid record gives its class and, when the format carries the reuse flag, its session.
+    // pqtls1 has no flag. pqtls2 ends with NGINX's $ssl_session_reused: "." or "r".
+    fn parse(line: &[u8]) -> Option<(usize, Option<usize>)> {
+        let line = line.strip_suffix(b"\r").unwrap_or(line);
+        let mut fields = std::str::from_utf8(line).ok()?.split('|');
+        let format = fields.next()?;
+        let protocol = fields.next()?;
+        let group = fields.next()?;
+        let reuse = fields.next();
+        if fields.next().is_some()
+            || !matches!(protocol, "TLSv1" | "TLSv1.1" | "TLSv1.2" | "TLSv1.3")
+        {
+            return None;
+        }
+        let session = match (format, reuse) {
+            ("pqtls1", None) => None,
+            ("pqtls2", Some(".")) => Some(0),
+            ("pqtls2", Some("r")) => Some(1),
+            _ => return None,
+        };
+        Some((class(group), session))
     }
 
     pub fn render(&self) -> String {
         let mut out = String::from("# HELP pqtls_live_requests_total HTTPS access-log requests by negotiated key exchange class.\n# TYPE pqtls_live_requests_total counter\n");
         for (name, count) in CLASSES.iter().zip(self.requests) {
             writeln!(out, "pqtls_live_requests_total{{class=\"{name}\"}} {count}").unwrap();
+        }
+        out.push_str("# HELP pqtls_live_session_requests_total HTTPS access-log requests in the pqtls2 format, by key exchange class and fresh or resumed TLS session.\n# TYPE pqtls_live_session_requests_total counter\n");
+        for (session, counts) in SESSIONS.iter().zip(self.sessions) {
+            for (name, count) in CLASSES.iter().zip(counts) {
+                writeln!(out, "pqtls_live_session_requests_total{{class=\"{name}\",session=\"{session}\"}} {count}").unwrap();
+            }
         }
         writeln!(out, "# HELP pqtls_live_invalid_records_total Invalid or oversized completed log records.\n# TYPE pqtls_live_invalid_records_total counter\npqtls_live_invalid_records_total {}", self.invalid).unwrap();
         writeln!(out, "# HELP pqtls_live_log_source_up Last file poll could read the configured source.\n# TYPE pqtls_live_log_source_up gauge\npqtls_live_log_source_up {}", u8::from(self.source_up)).unwrap();
@@ -176,6 +203,161 @@ mod tests {
         }
         assert_eq!(m.invalid, 6);
         assert_eq!(m.requests, [0; 4]);
+    }
+
+    fn session_count(output: &str, class: &str, session: &str) -> Option<u64> {
+        let prefix = format!(
+            "pqtls_live_session_requests_total{{class=\"{class}\",session=\"{session}\"}} "
+        );
+        output
+            .lines()
+            .find_map(|line| line.strip_prefix(prefix.as_str()))
+            .and_then(|value| value.parse().ok())
+    }
+
+    #[test]
+    fn reuse_flag_splits_fresh_from_resumed_requests() {
+        let mut m = Metrics::default();
+        for line in [
+            "pqtls2|TLSv1.3|X25519MLKEM768|.",
+            "pqtls2|TLSv1.3|X25519MLKEM768|r",
+            "pqtls2|TLSv1.3|0x11ec|r",
+            "pqtls2|TLSv1.2|prime256v1|r",
+            "pqtls2|TLSv1.3|-|.",
+            "pqtls2|TLSv1.3|future-value|.",
+        ] {
+            m.record(line.as_bytes());
+        }
+        assert_eq!(m.invalid, 0);
+        // The request totals keep their meaning: every valid record, resumed or not.
+        assert_eq!(m.requests, [3, 1, 1, 1]);
+        let output = m.render();
+        for (class, session, count) in [
+            ("hybrid", "fresh", 1),
+            ("hybrid", "resumed", 2),
+            ("classical", "fresh", 0),
+            ("classical", "resumed", 1),
+            ("missing", "fresh", 1),
+            ("missing", "resumed", 0),
+            ("unknown", "fresh", 1),
+            ("unknown", "resumed", 0),
+        ] {
+            assert_eq!(
+                session_count(&output, class, session),
+                Some(count),
+                "{class} {session}"
+            );
+        }
+    }
+
+    #[test]
+    fn records_without_a_reuse_flag_stay_out_of_the_session_split() {
+        let mut m = Metrics::default();
+        m.record(b"pqtls1|TLSv1.3|X25519MLKEM768");
+        m.record(b"pqtls1|TLSv1.2|prime256v1");
+        assert_eq!(m.invalid, 0);
+        assert_eq!(m.requests, [1, 1, 0, 0]);
+        let output = m.render();
+        for class in CLASSES {
+            for session in ["fresh", "resumed"] {
+                assert_eq!(
+                    session_count(&output, class, session),
+                    Some(0),
+                    "{class} {session}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn reuse_flag_must_be_exactly_r_or_dot() {
+        let mut m = Metrics::default();
+        let bad = [
+            &b"pqtls2|TLSv1.3|X25519|"[..],
+            b"pqtls2|TLSv1.3|X25519|R",
+            b"pqtls2|TLSv1.3|X25519|reused",
+            b"pqtls2|TLSv1.3|X25519|r|extra",
+            b"pqtls2||X25519|r",
+            b"pqtls1|TLSv1.3|X25519|r",
+            b"pqtls1|TLSv1.3|X25519|.",
+            b"pqtls3|TLSv1.3|X25519|r",
+        ];
+        for line in bad {
+            m.record(line);
+        }
+        assert_eq!(m.invalid, bad.len() as u64);
+        assert_eq!(m.requests, [0; 4]);
+        let output = m.render();
+        for class in CLASSES {
+            for session in ["fresh", "resumed"] {
+                assert_eq!(
+                    session_count(&output, class, session),
+                    Some(0),
+                    "{class} {session}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn reuse_flag_survives_every_two_chunk_split() {
+        let wire = b"pqtls2|TLSv1.3|0x11ed|r\r\npqtls2|TLSv1.2|prime256v1|.\npqtls1|TLSv1.3|\npqtls2|TLSv1.3|new|r\n";
+        for split in 0..=wire.len() {
+            let mut lines = Lines::default();
+            let mut m = Metrics::default();
+            lines.feed(&wire[..split], &mut m);
+            lines.feed(&wire[split..], &mut m);
+            assert_eq!(m.requests, [1, 1, 1, 1], "split at {split}");
+            assert_eq!(m.invalid, 0);
+            let output = m.render();
+            assert_eq!(
+                session_count(&output, "hybrid", "resumed"),
+                Some(1),
+                "split at {split}"
+            );
+            assert_eq!(
+                session_count(&output, "classical", "fresh"),
+                Some(1),
+                "split at {split}"
+            );
+            assert_eq!(
+                session_count(&output, "unknown", "resumed"),
+                Some(1),
+                "split at {split}"
+            );
+            assert_eq!(
+                session_count(&output, "missing", "fresh"),
+                Some(0),
+                "split at {split}"
+            );
+        }
+    }
+
+    #[test]
+    fn session_split_exposes_a_fixed_set_of_series() {
+        let mut m = Metrics::default();
+        for i in 0..128 {
+            m.record(format!("pqtls2|TLSv1.3|future-group-{i}|r").as_bytes());
+        }
+        let output = m.render();
+        assert_eq!(
+            output
+                .lines()
+                .filter(|s| s.starts_with("pqtls_live_session_requests_total{"))
+                .count(),
+            8
+        );
+        assert!(!output.contains("future-group"));
+        assert_eq!(session_count(&output, "unknown", "resumed"), Some(128));
+        // The original request series are unchanged in name, labels and number.
+        assert_eq!(
+            output
+                .lines()
+                .filter(|s| s.starts_with("pqtls_live_requests_total{"))
+                .count(),
+            4
+        );
+        assert!(output.contains("pqtls_live_requests_total{class=\"unknown\"} 128\n"));
     }
 
     #[test]

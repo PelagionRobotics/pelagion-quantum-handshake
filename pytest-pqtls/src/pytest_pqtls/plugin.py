@@ -1,8 +1,8 @@
-"""The public pq_tls_server pytest fixture."""
+"""The public pq_tls_server and pq_mtls_server pytest fixtures."""
 
 from contextlib import contextmanager, ExitStack
 from collections import Counter
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 import errno
 import json
 import os
@@ -24,6 +24,13 @@ from .metrics import classify_group, validate_identity, write_metrics
 
 _OBSERVATION_EXPECTED = pytest.StashKey[bool]()
 _EVIDENCE_TIMEOUT = 5  # Allow the helper's four-second socket timeout to settle first.
+# Half a second in all: Windows refuses to open a file in the instant the helper replaces it.
+_READ_ATTEMPTS = 50
+_READ_PAUSE = 0.01
+# Two seconds in all: on Windows a helper behind a virtual environment's launcher ends a moment after the
+# launcher, and until then its log file cannot be removed.
+_REMOVE_ATTEMPTS = 100
+_REMOVE_PAUSE = 0.02
 
 
 def pytest_addoption(parser):
@@ -109,15 +116,39 @@ class SessionMetrics:
                 session.exitstatus = 2
 
 
+def _remove_tree(directory):
+    for attempt in range(_REMOVE_ATTEMPTS):
+        try:
+            shutil.rmtree(directory)
+            return
+        except PermissionError:
+            if attempt == _REMOVE_ATTEMPTS - 1:
+                raise
+            time.sleep(_REMOVE_PAUSE)
+
+
+def _read_json(path):
+    for attempt in range(_READ_ATTEMPTS):
+        try:
+            return json.loads(path.read_text(encoding="utf-8"))
+        except PermissionError:
+            if attempt == _READ_ATTEMPTS - 1:
+                raise
+            time.sleep(_READ_PAUSE)
+
+
 @dataclass(frozen=True)
 class TLSFixture:
     url: str
     ca_file: str
     _directory: Path
     _process: subprocess.Popen
+    client_cert_file: str | None = None
+    client_key_file: str | None = None
+    _client_ca: trustme.CA | None = field(default=None, repr=False, compare=False)
 
     def _read_evidence(self):
-        return json.loads((self._directory / "evidence.json").read_text(encoding="utf-8"))
+        return _read_json(self._directory / "evidence.json")
 
     def _evidence(self):
         if self._process.poll() is not None:
@@ -158,6 +189,9 @@ class TLSFixture:
         if unavailable is not None:
             raise AssertionError(f"TLS fixture evidence unavailable: {unavailable}")
         groups = evidence["groups"]
+        if evidence.get("refused"):
+            raise AssertionError(f"Refused client handshakes: {evidence['refused']}. "
+                                 f"Completed request groups: {groups}")
         if evidence["handshake_errors"]:
             raise AssertionError(f"TLS handshake errors: {evidence['handshake_errors']}. "
                                  f"Completed request groups: {groups}")
@@ -179,6 +213,16 @@ def write_credentials(directory):
     leaf.private_key_pem.write_to_path(directory / "key.pem")
 
 
+def write_client_credentials(directory):
+    """Write a client CA for the helper and a certificate it issued; return that CA."""
+    ca = trustme.CA()
+    leaf = ca.issue_cert("client.test")
+    ca.cert_pem.write_to_path(directory / "client-ca.pem")
+    leaf.cert_chain_pems[0].write_to_path(directory / "client.pem")
+    leaf.private_key_pem.write_to_path(directory / "client-key.pem")
+    return ca
+
+
 class HelperTransient(RuntimeError):
     def __init__(self, reason, message):
         super().__init__(message)
@@ -186,12 +230,17 @@ class HelperTransient(RuntimeError):
 
 
 @contextmanager
-def local_server(interpreter):
+def local_server(interpreter, *, client_auth=False):
     directory = Path(tempfile.mkdtemp(prefix="pytest-pqtls-", dir=os.environ.get(_MANAGED_FIXTURE_ROOT)))
     process = None
     spawn_attempted = False
     try:
         write_credentials(directory)
+        client = {}
+        if client_auth:
+            client = dict(client_cert_file=str(directory / "client.pem"),
+                          client_key_file=str(directory / "client-key.pem"),
+                          _client_ca=write_client_credentials(directory))
         command = [interpreter, "-I", str(Path(__file__).with_name("_server.py")), str(directory)]
         log_path = directory / "helper.log"
         with log_path.open("wb") as log:
@@ -216,9 +265,9 @@ def local_server(interpreter):
                     if time.monotonic() >= deadline:
                         raise HelperTransient("helper_timeout", "TLS helper initialization timed out")
                     time.sleep(0.02)
-                port = json.loads(ready.read_text(encoding="utf-8"))["port"]
+                port = _read_json(ready)["port"]
                 yield TLSFixture(f"https://127.0.0.1:{port}", str(directory / "ca.pem"),
-                                 directory, process)
+                                 directory, process, **client)
             finally:
                 if process.poll() is None:
                     process.terminate()
@@ -232,15 +281,16 @@ def local_server(interpreter):
                         raise RuntimeError(f"TLS helper did not exit after kill; retained {directory}") from exc
     finally:
         if not spawn_attempted or (process is not None and process.returncode is not None):
-            shutil.rmtree(directory)
+            _remove_tree(directory)
 
 
 @contextmanager
-def fixture_server(interpreter, policy):
+def fixture_server(interpreter, policy, *, client_auth=False):
+    options = {"client_auth": True} if client_auth else {}
     with ExitStack() as stack:
         def start():
             try:
-                return stack.enter_context(local_server(interpreter)), None
+                return stack.enter_context(local_server(interpreter, **options)), None
             except HelperTransient as exc:
                 return None, exc
         server, error = retries.retry(policy, "helper_start", start,
@@ -252,16 +302,27 @@ def fixture_server(interpreter, policy):
 
 @pytest.fixture
 def pq_tls_server(pytestconfig, request):
+    yield from _serve(pytestconfig, request, client_auth=False)
+
+
+@pytest.fixture
+def pq_mtls_server(pytestconfig, request):
+    """Like pq_tls_server, but the handshake demands a certificate from a separate client CA."""
+    yield from _serve(pytestconfig, request, client_auth=True)
+
+
+def _serve(pytestconfig, request, client_auth):
     interpreter = (pytestconfig.getoption("--pqtls-python")
                    or os.environ.get("PQTLS_PYTHON") or sys.executable)
+    policy = pytestconfig._pqtls_retry_policy
     if not pytestconfig.getoption("--pqtls-metrics-file"):
-        with fixture_server(interpreter, pytestconfig._pqtls_retry_policy) as server:
+        with fixture_server(interpreter, policy, client_auth=client_auth) as server:
             yield server
         return
     request.node.stash[_OBSERVATION_EXPECTED] = True
     counts = Counter()
     try:
-        with fixture_server(interpreter, pytestconfig._pqtls_retry_policy) as server:
+        with fixture_server(interpreter, policy, client_auth=client_auth) as server:
             try:
                 yield server
             finally:
@@ -272,6 +333,9 @@ def pq_tls_server(pytestconfig, request):
                     errors = sum(evidence["handshake_errors"].values())
                     if errors:
                         counts["inconclusive"] += errors
+                    refused = sum(evidence.get("refused", {}).values())
+                    if refused:
+                        counts["refused"] += refused
                 if unavailable is not None:
                     counts["inconclusive"] += 1
     finally:

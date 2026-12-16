@@ -27,10 +27,23 @@ def test_atomic_snapshot_overwrites_old_outcome(tmp_path):
     sample = path.read_text()
     assert 'result="hybrid"} 1' in sample
     assert 'result="classical"} 0' in sample
+    assert 'result="refused"} 0' in sample
     assert sorted(path.parent.iterdir()) == [path]
     with pytest.raises(ValueError):
         write_metrics(path, 'bad"label', "ci", "deployed_endpoint", {}, 0.2)
     assert path.read_text() == sample
+
+
+@pytest.mark.parametrize("check", ["deployed_endpoint", "client_fixture"])
+def test_snapshot_has_one_series_per_result_in_fixed_order(tmp_path, check):
+    path = tmp_path / "api.prom"
+    write_metrics(path, "api", "ci", check, {"refused": 2}, 0.2)
+    observations = [line for line in path.read_text().splitlines()
+                    if line.startswith("pqtls_last_run_observations{")]
+    labels = f'service="api",environment="ci",check="{check}"'
+    assert observations == [f'pqtls_last_run_observations{{{labels},result="{result}"}} {count}'
+                            for result, count in (("hybrid", 0), ("classical", 0), ("inconclusive", 0),
+                                                  ("refused", 2))]
 
 
 def force_x25519(context):
@@ -64,7 +77,14 @@ def test_endpoint_cli(tmp_path, pytestconfig, mode, status, code):
     if mode == "tls12":
         ctx.maximum_version = ssl.TLSVersion.TLSv1_2
     if mode in {"classical", "classical_report"}:
-        force_x25519(ctx)
+        if hasattr(ctx, "set_groups"):
+            ctx.set_groups("X25519")
+        else:
+            try:
+                ctx.set_ecdh_curve("X25519")
+            except ssl.SSLError:
+                # Python 3.10 rejects X25519 here as an unknown group, so its server is held to P-256 instead.
+                ctx.set_ecdh_curve("prime256v1")
     with socket.socket() as listener:
         listener.bind(("127.0.0.1", 0))
         listener.listen()
@@ -122,7 +142,8 @@ def assert_fixture_session(tmp_path, pytestconfig, source, *, exitstatus, counts
     snapshot = path.read_text()
     lines = snapshot.splitlines()
     metric = 'pqtls_last_run_observations{service="api",environment="ci",check="client_fixture",'
-    for result, count in zip(("hybrid", "classical", "inconclusive"), counts):
+    assert len(counts) == 4
+    for result, count in zip(("hybrid", "classical", "inconclusive", "refused"), counts):
         assert metric + f'result="{result}"}} {count}' in lines, snapshot
     return run
 
@@ -156,7 +177,7 @@ import pytest
 @pytest.mark.parametrize("index", range(4))
 def test_call(pq_tls_server, index):
     send(pq_tls_server, classical=(index == 0))
-""", options=("-p", "xdist.plugin", "-n", "2"), exitstatus=0, counts=(3, 1, 0))
+""", options=("-p", "xdist.plugin", "-n", "2"), exitstatus=0, counts=(3, 1, 0, 0))
 
 
 @pytest.mark.hybrid_runtime
@@ -172,7 +193,7 @@ def test_worker_loss():
 def test_after_restart():
     pass
 """, options=("-p", "xdist.plugin", "-n", "1", "--max-worker-restart=1"),
-        exitstatus=1, counts=(1, 0, 1))
+        exitstatus=1, counts=(1, 0, 1, 0))
     assert "crashed while running" in run.stdout
     assert "2 passed" in run.stdout
 
@@ -200,7 +221,7 @@ import pytest
 @pytest.mark.parametrize("index", range(2))
 def test_missing(pq_tls_server, index):
     pass
-""", options=options, exitstatus=0, counts=(1, 0, 1))
+""", options=options, exitstatus=0, counts=(1, 0, 1, 0))
 
 
 @pytest.mark.hybrid_runtime
@@ -210,7 +231,7 @@ def test_unrelated_failure(pytestconfig):
     node_down = getattr(pytestconfig.hook, "pytest_testnodedown", None)
     assert node_down is None or not node_down.has_spec()
     assert False, "ordinary unrelated assertion failure"
-""", exitstatus=1, counts=(1, 0, 0))
+""", exitstatus=1, counts=(1, 0, 0, 0))
     assert "AssertionError: ordinary unrelated assertion failure" in run.stdout
 
 
@@ -219,4 +240,4 @@ def test_fixture_session_records_missing_evidence_separately(tmp_path, pytestcon
     assert_fixture_session(tmp_path, pytestconfig, """\
 def test_idle(pq_tls_server):
     assert pq_tls_server.observed_groups == {}
-""", exitstatus=0, counts=(0, 0, 1))
+""", exitstatus=0, counts=(0, 0, 1, 0))

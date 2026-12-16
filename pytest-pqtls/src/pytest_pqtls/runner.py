@@ -14,6 +14,15 @@ def output(record):
     print(json.dumps(record, separators=(",", ":"), ensure_ascii=True), flush=True)
 
 
+# The process exit over several job exits, in the order of the pqtls-scan-check gate: 2 (incomplete)
+# over 3 (refused) over 1 (classical) over 0. Any other value ranks by its number, as with max().
+_RANK = {0: 0, 1: 1, 3: 2, 2: 3}
+
+
+def worst(*codes):
+    return max(codes, key=lambda code: _RANK.get(code, code))
+
+
 def positive(value):
     n = int(value)
     if n < 1:
@@ -53,7 +62,7 @@ def consume(args, registry, db):
                 db.execute("BEGIN IMMEDIATE")
             groups = [process_line(item, registry, db, args.capacity) for item in chunk]
         # Publish queue acknowledgements only after the transaction commits.
-        code = max(code, max(r["exit_code"] for group in groups for r in group))
+        code = worst(code, *(r["exit_code"] for group in groups for r in group))
         if args.cmd == "batch":
             output({"events": groups})
         else:
@@ -66,8 +75,8 @@ def consume(args, registry, db):
 def work(args, db):
     processed = code = 0
     with queue.worker_lock(args.queue):
-        for record in queue.recover(db, args.crash_retries):
-            code = max(code, record.get("exit_code", 0))
+        for record in queue.recover(db, args.crash_retries, jobs.unrepeatable):
+            code = worst(code, record.get("exit_code", 0))
             output(record)
         while args.limit is None or processed < args.limit:
             row = queue.take(db)
@@ -80,7 +89,7 @@ def work(args, db):
             queue.finish(db, row, result)
             output(result)
             processed += 1
-            code = max(code, result["exit_code"])
+            code = worst(code, result["exit_code"])
     return code
 
 

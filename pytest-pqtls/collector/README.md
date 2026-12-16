@@ -1,6 +1,6 @@
-# pqtls-collector 0.8.0
+# pqtls-collector 0.9.0
 
-A standalone Rust executable for observing the key-exchange groups that NGINX logs for HTTPS requests. It tails a dedicated local file and serves Prometheus metrics over HTTP. The Python fixture and the deployment probe can be installed independently. The collector is versioned on its own and has not changed since 0.8.0; PQ-TLS 0.10.1 ships this same collector.
+A standalone Rust executable for observing the key-exchange groups that NGINX logs for HTTPS requests. It tails a dedicated local file and serves Prometheus metrics over HTTP. The Python fixture and the deployment probe can be installed independently. The collector is versioned on its own. PQ-TLS 0.10.1 was released with collector 0.8.0. This source is collector 0.9.0, which also counts fresh and resumed sessions apart and has no release yet.
 
 ## Run on a Linux host
 
@@ -35,7 +35,7 @@ The executable is `collector/target/release/pqtls-collector`. Its tests and the 
 
    If the server inherits access logs from its parent, repeat the inherited directives in the server or add the collector log alongside them at the parent level. Check for location-level access-log overrides. Keep the NGINX writer and collector reader pointed at the same file. Containers should mount the log directory, so the reader can see replacement files after rotation.
 
-2. Run `nginx -t` and reload NGINX through your usual deployment process. NGINX 1.21.5+ with OpenSSL 3.0+ supports the negotiated group variable. Actual hybrid negotiation also needs a group supported by the client and the terminator. The included live test used NGINX 1.26.3 on OpenSSL 3.5.9.
+2. Run `nginx -t` and reload NGINX through your usual deployment process. NGINX 1.21.5+ with OpenSSL 3.0+ supports the negotiated group variable. Actual hybrid negotiation also needs a group supported by the client and the terminator. The included live test last ran on 2026-12-14 with collector 0.9.0, on NGINX 1.30.8 built with OpenSSL 3.5.9. The release run used collector 0.8.0, NGINX 1.26.3 and OpenSSL 3.5.9. This default log format is read by collector 0.8.0 and 0.9.0 alike. To count fresh and resumed sessions apart, read [Fresh and resumed sessions](#fresh-and-resumed-sessions) first: that format needs collector 0.9.0.
 
 3. Start the collector as a user with read access to that log.
 
@@ -53,7 +53,7 @@ The executable is `collector/target/release/pqtls-collector`. Its tests and the 
 
 ## What gets counted
 
-Each completed access-log entry increases one request counter. Connection reuse and HTTP/2 multiplexing can produce many entries for one handshake. Failed handshakes and TLS traffic that never generates an access-log entry are outside this metric. Scope the dedicated log to the TLS terminator serving the clients of interest. If a CDN terminates public TLS, an origin-side collector observes the origin leg.
+Each completed access-log entry increases one request counter. Connection reuse and HTTP/2 multiplexing can produce many entries for one handshake. Failed handshakes and TLS traffic that never generates an access-log entry are outside this metric. Scope the dedicated log to the TLS terminator serving the clients of interest. If a CDN terminates public TLS, an origin-side collector observes the origin leg. On mutual TLS traffic the collector cannot tell an accepted client from a refused one. With `ssl_verify_client`, NGINX wrote the same `pqtls1|$ssl_protocol|$ssl_curve` line for a valid certificate, no certificate, an expired one and one from an untrusted CA, so each counts under the negotiated group. This was established from the log lines the real NGINX wrote and from the collector's source; the [measured table](../nginx/README.md#require-client-certificates-with-nginx) has the details.
 
 | Metric or class | Meaning |
 | --- | --- |
@@ -61,10 +61,39 @@ Each completed access-log entry increases one request counter. Connection reuse 
 | `classical` | Allowlisted X25519, X448, NIST P-256/P-384/P-521 or FFDHE groups, including common aliases and their TLS hex IDs. |
 | `missing` | The log includes an empty group or the NGINX missing-value marker. |
 | `unknown` | The group field has a value outside those lists. This includes other hybrid, experimental and standalone PQ groups until mappings are added. |
+| `pqtls_live_session_requests_total` | The requests whose log record carries the reuse flag, split by `session`: `fresh` or `resumed`. See [Fresh and resumed sessions](#fresh-and-resumed-sessions). |
 | `pqtls_live_invalid_records_total` | Complete lines with an unexpected schema, invalid encoding or a length above 512 bytes. |
 | `pqtls_live_log_source_up` | File-follow health at the last poll. Zero during a missing or unreadable source. |
 
-The dedicated format is `pqtls1|$ssl_protocol|$ssl_curve`. It includes no client addresses, URLs, request bodies or user-supplied labels. NGINX can log the negotiated group by name or in hexadecimal. The plural `$ssl_curves` variable describes groups offered by the client. [NGINX SSL variables](https://nginx.org/en/docs/http/ngx_http_ssl_module.html#var_ssl_curve) · [IANA TLS Supported Groups](https://www.iana.org/assignments/tls-parameters/tls-parameters.xhtml#tls-parameters-8)
+The dedicated format is `pqtls1|$ssl_protocol|$ssl_curve`. A second format adds one field for session reuse: see [Fresh and resumed sessions](#fresh-and-resumed-sessions). Neither includes client addresses, URLs, request bodies or user-supplied labels. NGINX can log the negotiated group by name or in hexadecimal. The plural `$ssl_curves` variable describes groups offered by the client. [NGINX SSL variables](https://nginx.org/en/docs/http/ngx_http_ssl_module.html#var_ssl_curve) · [IANA TLS Supported Groups](https://www.iana.org/assignments/tls-parameters/tls-parameters.xhtml#tls-parameters-8)
+
+### Fresh and resumed sessions
+
+A client that connected recently can resume its TLS session and skip the full handshake. The default log format does not record this. To record it, include `collector/examples/nginx-http-sessions.conf` in place of `nginx-http.conf`, never beside it: both files define the same format name. Its format is `pqtls2|$ssl_protocol|$ssl_curve|$ssl_session_reused`. In the last field NGINX writes `.` when the connection did a full handshake and `r` when it resumed a session. Collector 0.9.0 or later counts the two apart:
+
+```text
+pqtls_live_session_requests_total{class="hybrid",session="fresh"} 12
+pqtls_live_session_requests_total{class="hybrid",session="resumed"} 3
+```
+
+- **`fresh`:** the connection did a full handshake, so the logged group was negotiated on that connection.
+- **`resumed`:** the logged group is not confirmed for that connection. TLS 1.3 can resume with a new key exchange, or from the saved secret alone (PSK-only). In the PSK-only case the logged group can come from the earlier handshake. The log does not show which case applied.
+- **`fresh` can undercount new key exchanges,** because a resumed session may have run one too. It is the count where the group is known to belong to the connection.
+- **These are still request counts.** Every request on a connection is counted under that connection's session, so a keep-alive connection can add many `fresh` requests for one handshake.
+- **`pqtls_live_requests_total` has not changed.** It counts every valid record, fresh and resumed together. The shipped dashboard and sample alert rules read it, so they still mix the two. Nothing shipped reads the session series yet.
+- **Any other value in the last field is an invalid record.** The collector does not guess.
+- **With the default format there is no split.** Those records carry no flag. They are counted in `pqtls_live_requests_total` only, and the session series stay at zero.
+
+The four classes mean the same as in the table above. [NGINX `$ssl_session_reused`](https://nginx.org/en/docs/http/ngx_http_ssl_module.html#var_ssl_session_reused)
+
+### Upgrading from collector 0.8.0
+
+Toolkit 0.10.1 ships collector 0.8.0. A prebuilt `bin/linux-x86_64/pqtls-collector`, where your copy of the toolkit has one, is that collector. It reads the default format, so it keeps working with `nginx-http.conf`. It counts every `pqtls2` record as invalid, so to switch to `nginx-http-sessions.conf` the order matters:
+
+1. Replace the collector with 0.9.0 or later. `pqtls-collector --version` shows which one is running.
+2. Then change the include in the `http` block to `nginx-http-sessions.conf` and reload NGINX.
+
+Collector 0.9.0 reads both formats, so step 1 is safe on its own. While both formats are in one log, the difference between `pqtls_live_requests_total` and the sum of the session series is the number of requests logged in the default format.
 
 ## Alerts and operating limits
 
@@ -90,9 +119,29 @@ python3 tests/smoke.py target/release/pqtls-collector --nginx /usr/sbin/nginx
 promtool test rules examples/pqtls-live.rules.test.yml
 ```
 
-The NGINX test exercises both shipped log modes with the same collector binary. Each mode receives one hybrid HTTPS request and 99 classical HTTPS requests, including 98 on a single keep-alive connection. The test also sends plain HTTP and opens a TLS connection without sending HTTP. It waits for the full count while NGINX is running, so the buffered preset exercises the timed flush. Both NGINX and the OpenSSL CLI must support X25519MLKEM768 for this test.
+The run without `--nginx` follows real temporary files. It includes records with each reuse flag, a record in the earlier format and records with an invalid flag.
 
-If the endpoint is reachable but all request counts are zero, check the file health gauge, send an HTTPS request after the collector has started, and verify that the relevant NGINX server or location emits the dedicated log. A handshake-only probe produces no request sample in the tested configuration. See the [validation guide](../TESTING.md) for startup, replay and alert cases.
+The NGINX test exercises both shipped log modes with each of the two formats, four runs with the same collector binary. Each run first receives one hybrid HTTPS request and 99 classical HTTPS requests, including 98 on a single keep-alive connection. Every one of them uses a full handshake. Then one OpenSSL client saves its hybrid session and offers it twice, and the test fails unless that client reports both sessions as reused. With `nginx-http-sessions.conf` the test expects 101 requests under `session="fresh"` and 2 under `session="resumed"`. With the default `nginx-http.conf` it expects the session series to stay at zero. Both expect 103 records in the request total. The test also sends plain HTTP and opens a TLS connection without sending HTTP. It waits for the full count while NGINX is running, so the buffered preset exercises the timed flush. Both NGINX and the OpenSSL CLI must support X25519MLKEM768 for this test.
+
+**Measurements with collector 0.9.0 built from this source tree.** These are not release results. The rows dated 2026-12-09 ran in WSL2 with Ubuntu 24.04 and Rust 1.100.1. The rows dated 2026-12-14 ran with the same Rust version and with the tools of that day: NGINX 1.30.8 built with OpenSSL 3.5.9, and promtool 2.53.3. The output of these runs is not in the repository.
+
+| Check | Date | Result |
+| --- | --- | --- |
+| `cargo test --manifest-path collector/Cargo.toml --locked --offline` | 2026-12-09 | 12 passed |
+| `tests/smoke.py` without `--nginx`, Python 3.12.3 | 2026-12-09 | Five scenarios passed |
+| `tests/smoke.py --nginx`, NGINX 1.30.8 built with OpenSSL 3.5.10, OpenSSL CLI 3.5.10 | 2026-12-09 | Four live runs passed: each example config, unbuffered and buffered. Each counted 100 TLS requests, 1 hybrid and 99 classical, from exactly 100 records. |
+| `tests/smoke.py --nginx`, NGINX 1.30.8 built with OpenSSL 3.5.9, OpenSSL CLI 3.5.9, Python 3.15.1 | 2026-12-14 | Four live runs passed, twice: each example config, unbuffered and buffered. Each counted 103 TLS requests from exactly 103 records: 4 hybrid, 2 of them on a resumed session, and 99 classical. With session tickets turned off in the test's NGINX, the test failed at the client that should have resumed. One earlier attempt stopped in its fourth run with a certificate "not yet valid": the clock of that WSL2 machine steps, and the test makes a new certificate for every run. |
+| One request on a full handshake and one on a resumed session, for X25519 and for X25519MLKEM768, sent by a one-off script to the NGINX of 2026-12-09 (built with OpenSSL 3.5.10) with `nginx-http-sessions.conf`, on TLS 1.3 with the unbuffered log mode | 2026-12-09 | NGINX wrote `.` for each full handshake and `r` for each resumed session. The collector counted one request under `session="fresh"` and one under `session="resumed"` for each class, and no invalid record. |
+| `promtool test rules`, both suites, promtool 3.16.0 | 2026-12-09 | Both passed |
+| `cargo test --manifest-path collector/Cargo.toml --locked --offline`, Rust 1.100.1 | 2026-12-14 | 12 passed |
+| `cargo clippy --manifest-path collector/Cargo.toml --locked --offline --all-targets` and `cargo fmt --check`, Rust 1.100.1 | 2026-12-14 | No warnings, and nothing to reformat |
+| `tests/smoke.py` without `--nginx`, Python 3.15.1 | 2026-12-14 | Five scenarios passed |
+| `promtool test rules`, both suites, and `promtool check rules`, promtool 2.53.3 | 2026-12-14 | Both suites passed. 9 and 7 rules found. |
+| `cargo clippy -- -W clippy::incompatible_msrv -D warnings`, Rust 1.99.1 | 2026-12-07 | No warnings: the source uses no standard-library item newer than the declared Rust 1.70. A build with Rust 1.70 itself was not run. Not repeated on 2026-12-09, and its output was not kept. |
+
+The other live NGINX results in this guide and in the [validation guide](../TESTING.md) are release results, recorded with collector 0.8.0 and the earlier log format. The `pqtls2` format has been run against one NGINX version, on loopback and on TLS 1.3. Since 2026-12-14 `tests/smoke.py` sends its own requests on resumed sessions, in both log modes. They offer the hybrid group. A resumed session on a classical group came only from scripts outside the test. Other NGINX versions and TLS libraries have not been checked.
+
+If the endpoint is reachable but all request counts are zero, check the file health gauge, send an HTTPS request after the collector has started, and verify that the relevant NGINX server or location emits the dedicated log. A handshake-only probe produces no request sample in the tested configuration. If the request counts stay at zero while `pqtls_live_invalid_records_total` rises with every request, the collector is older than the log format: NGINX includes `nginx-http-sessions.conf`, and `pqtls-collector --version` must show 0.9.0 or later to read its `pqtls2` records. See the [validation guide](../TESTING.md) for startup, replay and alert cases.
 
 ### Configure log source retries
 

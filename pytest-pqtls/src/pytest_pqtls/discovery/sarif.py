@@ -96,9 +96,9 @@ def source_evidence(finding, seen):
 
 def observation(target, check, uri, line, source_id):
     state = check.get("result")
-    known = state in ("hybrid", "classical")
+    known = state in ("hybrid", "classical", "refused")
     properties = {"evidenceKind": "observed" if known else "unresolved", "target": target}
-    for key in ("result", "reason", "group"):
+    for key in ("result", "reason", "group", "alert", "client_certificate"):
         if check.get(key) is not None:
             properties[key] = check[key]
     if not known and not properties.get("reason"):
@@ -108,7 +108,7 @@ def observation(target, check, uri, line, source_id):
         properties["sourceFinding"] = source_id
         identity = fingerprint(NEGOTIATION, source_id, target)
     message = f"Mapped TLS probe for {target}: {state if known else 'insufficient evidence'}"
-    if not known:
+    if not known or state == "refused" and properties.get("reason"):
         message += f" ({properties['reason']})"
     return result(NEGOTIATION, "note" if state == "hybrid" else "warning", message, properties,
                   uri=uri, line=line, identity=identity)

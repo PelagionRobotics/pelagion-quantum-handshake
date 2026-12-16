@@ -28,7 +28,9 @@ The build currently reports one warning, for a link to the `pytest-pqtls/example
 
 | Goal | Guide |
 |---|---|
+| See every feature and every supported service in one picture | [Feature map](../README.md#what-is-in-the-toolkit) · [Works with](../README.md#works-with) |
 | Understand the purpose and the evidence model | [Philosophy](philosophy.md) |
+| Learn why key exchange comes first and which runtime versions support the hybrid group | [Readiness basics](readiness-basics.md) |
 | Follow a finding from source to a deployment | [Architecture and data flow](architecture.md) |
 | Find the relevant implementation, tests or docs | [Repository map](repository.md) |
 | Try a real scan using only bundled example source | [First run](first-run.md) |

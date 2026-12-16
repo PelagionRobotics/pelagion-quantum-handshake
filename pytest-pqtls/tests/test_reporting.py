@@ -8,6 +8,11 @@ import pytest
 
 from pytest_pqtls import drift, metrics, reporting
 
+# The report refuses a snapshot whose timestamp is later than its own clock reading. A wall clock that steps,
+# as the WSL clock does, or the rounding of the written time would fail these tests for a reason they are
+# not about. So the report reads the clock a little later than the test wrote.
+CLOCK_SLACK = 60
+
 
 def write(folder, name, text):
     (folder / name).write_text(text)
@@ -19,7 +24,7 @@ def snapshot(folder, kind, counts, code):
 
 
 def get(folder, kind, now=None):
-    return reporting.measure(kind, folder, "api", "test", now or time.time(), 1800, None)
+    return reporting.measure(kind, folder, "api", "test", now or time.time() + CLOCK_SLACK, 1800, None)
 
 
 def test_all_missing_is_explicit(tmp_path):
@@ -32,10 +37,68 @@ def test_all_missing_is_explicit(tmp_path):
     ("fixture", 0, {"hybrid": 0}, "Inconclusive"), ("fixture", 0, {"hybrid": 2, "classical": 1}, "Classical"),
     # A classical client fails the hybrid assertion, so pytest exits 1: still a confirmed classical result.
     ("fixture", 1, {"classical": 1}, "Classical"), ("fixture", 2, {"classical": 1}, "Incomplete"),
+    # A refused probe exits 3 with --require-hybrid and 0 without it.
+    ("probe", 3, {"refused": 1}, "Refused"), ("probe", 0, {"refused": 1}, "Refused"),
+    ("probe", 1, {"refused": 1}, "Incomplete"), ("probe", 2, {"refused": 1}, "Incomplete"),
+    ("probe", 3, {"hybrid": 1}, "Incomplete"), ("probe", 3, {"classical": 1}, "Incomplete"),
+    ("probe", 3, {"inconclusive": 1}, "Incomplete"),
+    # A refused handshake fails the hybrid assertion, so pytest exits 1.
+    ("fixture", 1, {"hybrid": 2, "refused": 1}, "Refused"), ("fixture", 0, {"refused": 1}, "Refused"),
+    ("fixture", 3, {"refused": 1}, "Incomplete"), ("fixture", 2, {"refused": 1}, "Incomplete"),
+    ("fixture", 1, {"classical": 1, "refused": 1}, "Classical"),
+    ("fixture", 1, {"inconclusive": 1, "refused": 1}, "Refused"),
 ])
 def test_original_status_and_counts(tmp_path, kind, code, counts, want):
     snapshot(tmp_path, kind, counts, code)
     assert get(tmp_path, kind)["state"] == want
+
+
+def test_refused_probe_shows_alert_and_certificate_rows(tmp_path):
+    snapshot(tmp_path, "probe", {"refused": 1}, 3)
+    write(tmp_path, "probe.json", json.dumps({
+        "result": "refused", "reason": "client_certificate_rejected", "group": "X25519MLKEM768",
+        "duration_seconds": .01, "client_certificate": "presented", "alert": "certificate_expired"}))
+    panel = get(tmp_path, "probe")
+    assert panel["state"] == "Refused" and reporting._tone("Refused") == "alert"
+    assert panel["rows"][:8] == [
+        ("hybrid", 0), ("classical", 0), ("inconclusive", 0), ("refused", 1), ("group", "X25519MLKEM768"),
+        ("reason", "client_certificate_rejected"), ("alert", "certificate_expired"),
+        ("client_certificate", "presented")]
+    write(tmp_path, "probe.json", '{"result":"inconclusive"}')
+    assert get(tmp_path, "probe")["state"] == "Incomplete"
+
+
+def strip_refused(path):
+    text = path.read_text(encoding="ascii")
+    path.write_text("".join(line for line in text.splitlines(True) if 'result="refused"' not in line))
+
+
+@pytest.mark.parametrize("kind,code,counts,want", [
+    ("probe", 0, {"hybrid": 1}, "Hybrid"), ("probe", 1, {"classical": 1}, "Classical"),
+    ("probe", 2, {"inconclusive": 1}, "Inconclusive"), ("fixture", 0, {"hybrid": 2}, "Hybrid"),
+    ("fixture", 1, {"hybrid": 1, "classical": 1}, "Classical"), ("fixture", 0, {}, "Inconclusive"),
+])
+def test_snapshot_without_refused_series_reads_as_before(tmp_path, kind, code, counts, want):
+    snapshot(tmp_path, kind, counts, code)
+    strip_refused(tmp_path / f"{kind}.prom")
+    panel = get(tmp_path, kind)
+    assert panel["state"] == want
+    assert [name for name, _ in panel["rows"][:4]] == ["hybrid", "classical", "inconclusive", "process exit"]
+
+
+def test_released_local_example_renders_unchanged(tmp_path):
+    # Evidence and report written by 0.10.0; the evidence has no refused series.
+    example = Path(__file__).resolve().parents[2] / "local-example"
+    if not example.is_dir():
+        pytest.skip("needs the repository's local-example folder")
+    saved = json.loads((example / "report" / "report.json").read_text(encoding="utf-8"))
+    output = tmp_path / "report"
+    args = ["--service", saved["service"], "--environment", saved["environment"],
+            "--deployment", saved["deployment"], "--artifacts", str(example / "evidence"),
+            "--output", str(output), "--max-age", str(10 ** 9)]
+    assert reporting.main(args) == 0
+    report = json.loads((output / "report.json").read_text(encoding="utf-8"))
+    assert report["sections"] == saved["sections"]
 
 
 def test_stale_mismatch_and_wrong_identity(tmp_path):
@@ -44,7 +107,8 @@ def test_stale_mismatch_and_wrong_identity(tmp_path):
     assert panel["state"] == "Stale" and ("recorded outcome", "Classical") in panel["rows"]
     write(tmp_path, "probe.json", '{"result":"hybrid"}')
     assert get(tmp_path, "probe")["state"] == "Incomplete"
-    assert reporting.measure("probe", tmp_path, "other", "test", time.time(), 100, None)["state"] == "Incomplete"
+    now = time.time() + CLOCK_SLACK
+    assert reporting.measure("probe", tmp_path, "other", "test", now, 100, None)["state"] == "Incomplete"
 
 
 def test_drift_dimensions(tmp_path):
@@ -62,6 +126,18 @@ def test_collector_count_and_source_health(tmp_path):
     write(tmp_path, "collector.prom", raw + "pqtls_live_invalid_records_total 3\npqtls_live_log_source_up 0\n")
     panel = get(tmp_path, "collector")
     assert panel["state"] == "Source down" and ("unknown",1) in panel["rows"]
+
+
+def test_collector_session_series_leave_the_request_counts_unchanged(tmp_path):
+    # Collector 0.9.0 adds a fresh/resumed split beside the request totals. The panel reads the totals only.
+    write(tmp_path, "collector.time", str(time.time()))
+    raw = "".join(f'pqtls_live_requests_total{{class="{name}"}} {int(name=="hybrid") * 3}\n' for name in reporting.CLASSES)
+    raw += "".join(f'pqtls_live_session_requests_total{{class="{name}",session="{kind}"}} {int(name=="hybrid")}\n'
+                   for kind in ("fresh", "resumed") for name in reporting.CLASSES)
+    write(tmp_path, "collector.prom", raw + "pqtls_live_invalid_records_total 0\npqtls_live_log_source_up 1\n")
+    panel = get(tmp_path, "collector")
+    assert panel["state"] == "Observed"
+    assert panel["rows"][:4] == [("hybrid", 3), ("classical", 0), ("missing", 0), ("unknown", 0)]
 
 
 def test_html_escapes_supplied_evidence(tmp_path):

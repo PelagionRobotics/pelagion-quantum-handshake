@@ -42,7 +42,7 @@ def pytest_collection_modifyitems(config, items):
     needs_hybrid = [
         item for item in items
         if item.get_closest_marker("hybrid_runtime")
-        or "pq_tls_server" in getattr(item, "fixturenames", ())
+        or {"pq_tls_server", "pq_mtls_server"} & set(getattr(item, "fixturenames", ()))
     ]
     if not needs_hybrid:
         return
