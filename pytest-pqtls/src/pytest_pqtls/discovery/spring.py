@@ -27,6 +27,13 @@ CLIENTS = {"org.springframework.web.reactive.function.client.WebClient": "WebCli
 TEMPLATE_METHODS = {"getForObject", "getForEntity", "postForObject", "postForEntity", "postForLocation",
                     "patchForObject", "put", "delete", "exchange", "execute", "headForHeaders",
                     "optionsForAllow"}
+IDENTIFIER = re.compile(r"[A-Za-z_$][\w$]*")
+# Java words that can stand directly before a name that they do not declare.
+NOT_A_TYPE = {"return", "new", "else", "throw", "case", "assert", "do", "yield", "import", "package"}
+TYPES = {"class", "interface", "object", "record", "enum"}
+# Where a Kotlin function without braces ends at the latest.
+NEXT_DECLARATION = {"fun", "val", "var", "class", "interface", "private", "public", "internal", "protected",
+                    "override", "@", "}", ")"}
 
 
 @functools.lru_cache(maxsize=None)
@@ -154,7 +161,7 @@ def on_type(tokens, start, pairs):
                    "data", "sealed", "static", "non-sealed"}:
             start += 1
         else:
-            return t in {"class", "interface", "object", "record", "enum"}
+            return t in TYPES
     return False
 
 
@@ -178,7 +185,159 @@ def chain(tokens, start, pairs):
         j = close + 2
 
 
-def client_bindings(tokens, names, pairs, kotlin):
+def elsewhere(tokens, i):
+    """Whether the name at i belongs to another object, as in holder.client."""
+    return i >= 1 and tokens[i - 1] == "." and tokens[i - 2:i - 1] != ["this"]
+
+
+def type_header(tokens, opening, kotlin):
+    """The (name, whether it is a companion object) of the class whose body the brace opens, or None."""
+    i = opening
+    while i and tokens[i - 1] not in {";", "{", "}", "fun"}:
+        i -= 1
+        named = IDENTIFIER.fullmatch(tokens[i + 1]) and tokens[i + 1] != "instanceof"    # record is also a plain name.
+        if (tokens[i] in {"class", "interface"} | ({"object"} if kotlin else {"record", "enum"})
+                and (named or tokens[i] == "object")
+                and tokens[i - 1:i] != [":"]):    # Not App::class.
+            return tokens[i + 1], tokens[i - 1:i] == ["companion"]
+    return None
+
+
+def extension_body(tokens, start, pairs):
+    """Where the body of the Kotlin function at start lies, if the function extends another class."""
+    i = start + 1
+    while i < len(tokens) and tokens[i] not in {"(", "{", "}", ";", "fun"}:
+        i += 1
+    if tokens[i:i + 1] != ["("] or "." not in tokens[i - 2:i]:
+        return None
+    i = pairs[i] + 1
+    while i < len(tokens) and tokens[i] not in {"{", "=", "}", "fun"}:
+        i = pairs.get(i, i) + 1
+    if tokens[i:i + 1] == ["{"]:
+        return i, pairs[i]
+    if tokens[i:i + 1] != ["="]:
+        return None
+    body = i
+    while i < len(tokens) and tokens[i] not in NEXT_DECLARATION:
+        i = pairs.get(i, i) + 1
+    return body, i
+
+
+class Places:
+    """What surrounds each token: the innermost bracket, class body and Kotlin block with a receiver.
+
+    In such a block, as in with(holder) { client.get() }, a plain name can mean a property of the other object.
+    """
+
+    def __init__(self, tokens, pairs, kotlin):
+        self.tokens, self.pairs = tokens, pairs
+        self.bracket, self.body, self.receiver = [], [], []
+        self.types = {}
+        stack, closes = [(-1, len(tokens), -1, -1, -1)], {end: start for start, end in pairs.items()}
+        for i, t in enumerate(tokens):
+            while stack[-1][1] <= i:
+                stack.pop()
+            _, _, bracket, body, receiver = stack[-1]
+            self.bracket.append(bracket)
+            self.body.append(body)
+            self.receiver.append(receiver)
+            if t == "{":
+                header = type_header(tokens, i, kotlin)
+                if header:
+                    self.types[i] = header
+                    body = i
+                before = tokens[i - 1] if i else ""
+                if kotlin and (before == ")" and tokens[closes[i - 1] - 1] == "with"
+                               or before in {"run", "apply"} and tokens[i - 2] == "."):
+                    receiver = i
+            if i in pairs:
+                stack.append((i, pairs[i], i, body, receiver))
+            elif kotlin and t == "fun":
+                extended = extension_body(tokens, i, pairs)
+                if extended:
+                    stack.append((i, extended[1], bracket, body, i))
+
+    def within(self, i, opening):
+        return opening < i < self.pairs.get(opening, len(self.tokens))
+
+    def declare(self, block):
+        """Where a name is valid that this block declares."""
+        if block in self.types:
+            name, companion = self.types[block]
+            outer = self.bracket[block]
+            if companion and outer in self.types:
+                return Place(outer, None, False, self.types[outer][0], self.bracket[outer])
+            return Place(block, block, False, name, outer)
+        return Place(block, None, block != -1, None, -1)
+
+    def means(self, i, place):
+        """Whether the name at i can only be the one that was declared in this place."""
+        before, owner, further = ([""] * 3 + self.tokens[max(0, i - 3):i])[:-4:-1]
+        if before != ".":
+            return self.within(i, place.start) and (place.local or self.receiver[i] <= place.start)
+        if owner == "this":
+            if further == ".":
+                return self.tokens[i - 4] == place.owner and self.within(i, place.start)
+            return place.body is not None and self.body[i] == place.body and self.receiver[i] <= place.start
+        return further != "." and owner == place.owner and self.within(i, place.known)
+
+
+class Place(NamedTuple):
+    start: int            # The bracket that opens the block in which the plain name is valid, or -1 for the file.
+    body: int | None      # The class body, if this.name is valid.
+    local: bool
+    owner: str | None     # The class, as in Owner.name.
+    known: int            # The block in which the class is known by its name.
+
+
+def declared_places(tokens, wanted, pairs, kotlin, places):
+    """Where each wanted name has the one value that its declaration gives it.
+
+    A name with a second declaration has no such place. Neither has a parameter or a loop variable, because its
+    value comes from somewhere else.
+    """
+    found = {name: [] for name in wanted}
+    def given(names):
+        for name in names:
+            if name in found:
+                found[name].append(None)
+
+    for i, t in enumerate(tokens):
+        before, after = tokens[i - 1] if i else "", tokens[i + 1] if i + 1 < len(tokens) else ""
+        if t in found:
+            block = places.bracket[i]
+            if kotlin:
+                value = before in {"val", "var"}
+                # name: Type is a parameter, and name::member is not a declaration.
+                declared = value or after == ":" and tokens[i + 2:i + 3] != [":"]
+                # A constructor or function parameter can have a default, and the caller can still pass another value.
+                outside = not value or block != -1 and tokens[block] == "("
+            else:
+                declared = after != "(" and (
+                    before in {">", "]"} or IDENTIFIER.fullmatch(before) and before not in NOT_A_TYPE)
+                outside = after not in {"=", ";"}
+            if declared and outside:
+                given([t])
+            elif declared:
+                found[t].append(block)
+        if kotlin and t == "(" and before in {"val", "var", "for"}:
+            # for (name in all) and val (first, second) = pair
+            j = i + 1
+            while j < pairs[i] and tokens[j] not in {"in", "for", "val", "var", "{"}:
+                given([tokens[j]])
+                j += 1
+        if t == "-" and after == ">":
+            # The parameters of a lambda expression: name -> and (first, second) ->, or { first, second -> in Kotlin.
+            j = i - 2 if before == ")" else i - 1
+            between = {",", ":", "?", "(", ")"} if kotlin else {","} if before == ")" else set()
+            while j >= 0 and (IDENTIFIER.fullmatch(tokens[j]) or tokens[j] in between):
+                given([tokens[j]])
+                j -= 1
+    return {name: places.declare(blocks[0]) for name, blocks in found.items()
+            if len(blocks) == 1 and blocks[0] is not None}
+
+
+def client_bindings(tokens, names, pairs, kotlin, places):
     receivers, candidates, writes = {}, {}, {}
     for i, t in enumerate(tokens):
         if i >= 1 and t == "=":
@@ -195,15 +354,15 @@ def client_bindings(tokens, names, pairs, kotlin):
         if i + 1 < len(tokens) and re.fullmatch(r"[a-zA-Z_$][\w$]*", tokens[i + 1]):
             receivers[tokens[i + 1]] = kind
         if i >= 2 and tokens[i - 1] == "=":
-            variable = tokens[i - 2]
-            if i >= 4 and tokens[i - 3] == ":":
-                variable = tokens[i - 4]
+            at = i - 4 if i >= 4 and tokens[i - 3] == ":" else i - 2
+            variable = tokens[at]
             receivers[variable] = kind
-            if tokens[i + 1:i + 2] == ["."]:
+            if tokens[i + 1:i + 2] == ["."] and not elsewhere(tokens, at):
                 for _, op, arg in chain(tokens, i + 2, pairs):
                     if op in {"create", "baseUrl"}:
                         candidates[variable] = destination(arg, kotlin)
-    return receivers, {k: v for k, v in candidates.items() if writes.get(k) == 1}
+    declared = declared_places(tokens, [k for k in candidates if writes.get(k) == 1], pairs, kotlin, places)
+    return receivers, {k: (candidates[k], place) for k, place in declared.items()}
 
 
 def inventory(path, source):
@@ -214,7 +373,8 @@ def inventory(path, source):
     kotlin = path.endswith(".kt")
     result = []
     # Only associate method names with receivers for which a Spring client type is visible.
-    receivers, bases = client_bindings(tokens, names, pairs, kotlin)
+    places = Places(tokens, pairs, kotlin)
+    receivers, bases = client_bindings(tokens, names, pairs, kotlin, places)
     for i, token in enumerate(tokens):
         if token == "@" and i + 1 < len(tokens):
             name, opening, end = annot_end(tokens, i, pairs)
@@ -227,7 +387,9 @@ def inventory(path, source):
         kind = CLIENTS.get(names.get(token)) or receivers.get(token)
         if not kind or tokens[i + 1:i + 2] != ["."]:
             continue
-        base = bases.get(token, (None, None))
+        base, place = bases.get(token, ((None, None), None))
+        if place and not places.means(i, place):
+            base = None, None
         for j, op, arg in chain(tokens, i + 2, pairs):
             if ((kind == "RestTemplate" and op in TEMPLATE_METHODS)
                     or (kind in {"WebClient", "RestClient"} and op in {"uri", "baseUrl", "create"} and arg)):

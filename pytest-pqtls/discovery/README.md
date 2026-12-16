@@ -30,7 +30,7 @@ Copy [deployment.example.json](deployment.example.json) to `deployment.json` for
 - A route under `services/orders` maps to the orders origin. Use `"."` for a single-service repository. The most specific matching directory wins. Assign the same directory to multiple origins to check multiple public listeners.
 - A supported client call that names `https://billing.example.com/invoices` maps to the billing origin directly. For a recognized reference such as `httpx.get(os.getenv("BILLING_URL"))`, the explicit env-key mapping supplies the origin. The scanner never reads environment values from the application or its .env files.
 - Each distinct matched HTTPS hostname and port is probed once by default, using that hostname for certificate verification and, where applicable, SNI. Paths and queries do not create extra probes. Configured origins with no matching declarations are listed at the end. Hosts seen only in source stay untested until mapped in the configuration.
-- Supply `--ca-file internal-ca.pem` for private PKI. The connector also accepts the existing probe timeout and retry settings such as `--timeout 4 --retries 1`.
+- Supply `--ca-file internal-ca.pem` for private PKI. An empty value stops the check with exit 2. The connector also accepts the existing probe timeout and retry settings such as `--timeout 4 --retries 1`.
 - To present a client certificate to an origin (source tree only, not in the 0.10.1 wheel), add `client_cert` and `client_key` to its target entry, and `client_key_passphrase_env` (the name of an environment variable that holds the passphrase) for an encrypted key. Relative paths are resolved against the directory of the config file; absolute paths are kept. A certificate is presented only to the origin it is configured for. The [probe guide](../README.md#check-an-endpoint-that-asks-for-a-client-certificate) lists the rules for the files and the passphrase.
 
 ```json
@@ -50,10 +50,50 @@ A source declaration or configured mapping is not a measurement. The `group` rec
 | Flask | App and blueprint method decorators, `route` and `add_url_rule`. |
 | Django | Imported `django.urls.path` and `re_path` handler declarations across the source tree. |
 | Spring on Java and Kotlin | Spring Web method mapping annotations including literal path arrays. Class-level mapping prefixes are excluded from the method inventory. |
-| Python outbound | Common Requests and HTTPX methods, including locally bound sessions/clients, HTTPX base URLs, and direct environment-key references. |
-| JVM outbound | Common typed RestTemplate calls and WebClient/RestClient construction and fluent URI expressions. Literal HTTPS origins and direct `System.getenv` keys are recognized. |
+| Python outbound | Common Requests and HTTPX methods, including locally bound sessions/clients, HTTPX base URLs, and direct environment-key references. A name is followed through the whole file, and [every value it can have](#when-a-destination-stays-unresolved) counts. |
+| JVM outbound | Common typed RestTemplate calls and WebClient/RestClient construction and fluent URI expressions. Literal HTTPS origins and direct `System.getenv` keys are recognized. A client name counts when the file declares it once. |
 
-Source discovery is best effort. Route strings are local declaration fragments. Mounted prefixes, Django includes, and runtime router registration can change the deployed URL. Unsupported wrappers, generated routes, Spring functional routers, and dynamic metaprogramming can be missed. Source presence alone does not establish that a declaration is active. Point the scan at the intended application checkout or service subtree. Python environments, common build/vendor directories, symbolic links and Windows reparse points are skipped. Unreadable or unparseable supported files appear in `diagnostics`.
+Source discovery is best effort. Route strings are local declaration fragments. Mounted prefixes, Django includes, and runtime router registration can change the deployed URL. Unsupported wrappers, generated routes, Spring functional routers, and dynamic metaprogramming can be missed. Source presence alone does not establish that a declaration is active. Point the scan at the intended application checkout or service subtree. Python environments, common build/vendor directories, symbolic links and Windows reparse points are skipped. Unreadable or unparseable supported files appear in `diagnostics`. So does a Python file that takes too much work to follow, with the reason `too_complex`. Its findings name no destination.
+
+### When a destination stays unresolved
+
+The scanner names a destination only when, as far as the file shows, the request can go to no other one. If it finds a second possible destination, the finding has no origin and counts as unresolved, so `pqtls-scan-check --require-hybrid` exits 2. In this example the request can go to two servers:
+
+```python
+url = "https://orders.example.com/v1"
+if use_backup:
+    url = "https://backup.example.com/v1"
+httpx.get(url)
+```
+
+The same happens when a loop or another function changes the name, when the address is a function parameter, and when the file sets the `base_url` of an existing client.
+
+In Python, the scanner also follows a client into the attributes, properties and functions of the same file, so it finds a call such as `self.client.get(f"/orders/{number}")`. It names the server when the file gives that attribute the same server everywhere. The call is found but stays unresolved when:
+
+- the client comes in as a parameter, as in `Api(client)`, or only a type annotation shows that it is a client
+- the attribute is a field of a data class, or the file sets it on an object that the scanner does not follow
+- a related class in the file gives the attribute another client
+- the address itself is kept in an attribute, as in `httpx.get(self.url)`
+
+In Java and Kotlin, the client name must have a single declaration in the file, and the call must stand where that declaration applies. A parameter, a loop variable or a field of another object does not count. In Kotlin, a property of the class or file also does not count inside `with(x) { }`, `x.run { }`, `x.apply { }` and an extension function, because the name can mean a property of the other object there.
+
+To resolve such a finding, give each destination a name of its own, or write the address in the call. If the code has to stay as it is, check each possible server with `pqtls-check --require-hybrid`.
+
+The 0.10.1 wheel and earlier wheels name one of the possible destinations in most of these cases. That can be the wrong one, and the check then passes without testing the server that the code uses. They also leave every call through an attribute out of the report. A project that passed with such a wheel can therefore exit 2 with this source tree.
+
+The scanner follows a Python client within one file and does not run the code. Some calls therefore do not appear in the report at all:
+
+- A call through a client from another file. This includes an attribute of a base class from another file, and a parameter without a type annotation if only other files pass the client.
+- A call through a client in a list or dictionary, as in `clients["orders"].get("/x")`.
+
+A passing gate says nothing about such a call. An annotation such as `client: httpx.Client` makes a parameter or attribute visible. `unmatched_configured_origins` in the report lists the configured servers for which the scan found no call.
+
+In other cases the scanner names the address that it can read, although the program uses another one:
+
+- An address that another file sets, or that `exec` or `globals()` sets.
+- In Java and Kotlin, a client of the same name that a nested class inherits from a class in another file.
+- A Python attribute that is changed in a roundabout way: by a subclass in another file, through `setattr` under another name, under its private name as in `_Api__client`, or by a class made with `type(...)`.
+- A Python method that runs with an object of an unrelated class, as in `Api.send(other)`.
 
 ## Representative discovery coverage
 
