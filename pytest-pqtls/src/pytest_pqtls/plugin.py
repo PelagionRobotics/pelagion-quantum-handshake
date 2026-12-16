@@ -19,7 +19,7 @@ import trustme
 from . import retries
 from ._server import EXPECTED_GROUP
 from .jobs import _MANAGED_FIXTURE_ROOT
-from .metrics import classify_group, validate_identity, write_metrics
+from .metrics import classify_group, require_path, validate_identity, write_metrics
 
 
 _OBSERVATION_EXPECTED = pytest.StashKey[bool]()
@@ -54,8 +54,9 @@ def pytest_configure(config):
         config._pqtls_retry_policy = policy
     except (ValueError, OSError) as exc:
         raise pytest.UsageError(str(exc)) from exc
-    if config.getoption("--pqtls-metrics-file"):
+    if config.getoption("--pqtls-metrics-file") is not None:
         try:
+            require_path("--pqtls-metrics-file", config.getoption("--pqtls-metrics-file"))
             validate_identity(config.getoption("--pqtls-service"), config.getoption("--pqtls-environment"))
         except ValueError as exc:
             raise pytest.UsageError(str(exc)) from exc

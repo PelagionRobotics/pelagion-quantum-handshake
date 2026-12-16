@@ -11,11 +11,19 @@ class QueueError(Exception):
     pass
 
 
+NO_FILE = "the queue needs the path of a database file"
+
+
 @contextmanager
 def database(path):
+    if not str(path).strip():
+        raise QueueError(NO_FILE)
     db = sqlite3.connect(path, timeout=10)
     db.row_factory = sqlite3.Row
     try:
+        # SQLite names no file for a database in memory. Its jobs would be gone when this process ends.
+        if not db.execute("PRAGMA database_list").fetchone()["file"]:
+            raise QueueError(NO_FILE)
         db.execute("PRAGMA journal_mode=WAL")
         db.execute("PRAGMA foreign_keys=ON")
         db.executescript("""

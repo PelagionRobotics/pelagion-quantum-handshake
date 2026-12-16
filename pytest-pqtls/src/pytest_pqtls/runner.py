@@ -123,7 +123,8 @@ def main(argv=None):
         if args.cmd == "work":
             jobs.bounded_seconds(args.poll)
         registry = jobs.read_config(args.config) if hasattr(args, "config") else None
-        with queue.database(args.queue) if args.queue else nullcontext(None) as db:
+        # Only a missing option means "run the checks now". An empty value is an error.
+        with queue.database(args.queue) if args.queue is not None else nullcontext(None) as db:
             if args.cmd == "work":
                 return work(args, db)
             if args.cmd == "result":

@@ -9,6 +9,8 @@ from concurrent.futures import ThreadPoolExecutor
 
 import pytest
 
+from pytest_pqtls import drift, metrics, probe
+from pytest_pqtls.discovery import workflow
 from pytest_pqtls.metrics import classify_group, write_metrics
 from pytest_pqtls.plugin import write_credentials
 
@@ -124,6 +126,73 @@ def test_endpoint_cli(tmp_path, pytestconfig, mode, status, code):
         "tls12": "tls_handshake",
     }.get(mode, "negotiated")
     assert f'result="{status}"}} 1' in (tmp_path / "api.prom").read_text()
+
+
+# With an installed wheel that predates this check, skip its tests and let the rest of the file run.
+needs_path_check = pytest.mark.skipif(
+    not hasattr(metrics, "require_path"), reason="the installed pytest-pqtls predates the check of the metrics path")
+
+
+@needs_path_check
+@pytest.mark.parametrize("path", ["", "  "])
+@pytest.mark.parametrize("labels", [[], ["--service", "api", "--environment", "ci"]], ids=["no labels", "labels"])
+@pytest.mark.parametrize("command", ["probe", "drift"])
+def test_blank_metrics_path_is_refused_before_anything_runs(tmp_path, monkeypatch, capsys, command, labels, path):
+    # An unset shell variable gives an empty value. Without this error the run passes and the monitoring goes blind.
+    def started(*args, **kwargs):
+        pytest.fail("the check started")
+    monkeypatch.setattr(socket, "create_connection", started)
+    monkeypatch.setattr(drift.subprocess, "run", started)
+    monkeypatch.setattr(drift, "load_baseline", started)
+    arguments = {"probe": ["https://127.0.0.1:9"],
+                 "drift": ["check", "--config", "nginx.conf", "--baseline", "approved.json"]}[command]
+    with pytest.raises(SystemExit) as stopped:
+        {"probe": probe, "drift": drift}[command].main([*arguments, *labels, "--metrics-file", path])
+    shown = capsys.readouterr()
+    assert stopped.value.code == 2 and shown.out == ""
+    assert "--metrics-file needs the path of a file" in shown.err
+
+
+@needs_path_check
+@pytest.mark.parametrize("path", ["", "  "])
+@pytest.mark.parametrize("command", ["probe", "drift", "workflow"])
+def test_blank_ca_file_is_refused_before_anything_runs(tmp_path, monkeypatch, capsys, command, path):
+    # ssl takes an empty name for "no name" and then trusts every authority that the system trusts.
+    def started(*args, **kwargs):
+        pytest.fail("the check started")
+    monkeypatch.setattr(socket, "create_connection", started)
+    monkeypatch.setattr(drift.subprocess, "run", started)
+    monkeypatch.setattr(drift, "load_baseline", started)
+    monkeypatch.setattr(workflow, "scan_for_cli", started)
+    targets = tmp_path / "targets.json"
+    targets.write_text('{"targets": [{"origin": "https://127.0.0.1:9"}]}')
+    main, arguments = {
+        "probe": (probe.main, ["https://127.0.0.1:9"]),
+        "drift": (drift.main, ["check", "--config", "nginx.conf", "--baseline", "approved.json"]),
+        "workflow": (workflow.main, [str(tmp_path), "--config", str(targets)]),
+    }[command]
+    with pytest.raises(SystemExit) as stopped:
+        main([*arguments, "--ca-file", path])
+    shown = capsys.readouterr()
+    assert stopped.value.code == 2 and shown.out == ""
+    assert "--ca-file needs the path of a file" in shown.err
+
+
+@needs_path_check
+@pytest.mark.parametrize("path", ["", "  "])
+@pytest.mark.parametrize("labels", [[], ["--pqtls-service", "api", "--pqtls-environment", "ci"]],
+                         ids=["no labels", "labels"])
+def test_blank_metrics_path_stops_the_pytest_session(tmp_path, labels, path):
+    (tmp_path / "test_clients.py").write_text("def test_client():\n    print('client started')\n")
+    env = dict(os.environ, PYTEST_DISABLE_PLUGIN_AUTOLOAD="1")
+    env.pop("PYTEST_ADDOPTS", None)
+    env.pop("PYTEST_PLUGINS", None)
+    run = subprocess.run([sys.executable, "-m", "pytest", "-q", "-s", "--confcutdir", str(tmp_path),
+                          "-p", "pytest_pqtls.plugin", *labels, "--pqtls-metrics-file", path, "test_clients.py"],
+                         cwd=tmp_path, env=env, capture_output=True, text=True, timeout=40)
+    assert run.returncode == pytest.ExitCode.USAGE_ERROR, run.stdout + run.stderr
+    assert "client started" not in run.stdout
+    assert "--pqtls-metrics-file needs the path of a file" in run.stderr
 
 
 def assert_fixture_session(tmp_path, pytestconfig, source, *, exitstatus, counts, options=()):

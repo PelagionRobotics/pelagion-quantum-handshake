@@ -9,6 +9,7 @@ import traceback
 from urllib.parse import urlsplit
 
 from .. import client_auth, probe, retries
+from ..metrics import require_path
 from . import sarif
 from .model import https_origin
 from .scan import scan_for_cli
@@ -122,6 +123,8 @@ def main(argv=None):
     try:
         if not math.isfinite(args.timeout) or args.timeout <= 0:
             raise ValueError("timeout must be positive and finite")
+        if args.ca_file is not None:
+            require_path("--ca-file", args.ca_file)
         targets = load_targets(args.config)
         for spec in targets.values():
             client_auth.guard_keylog(spec[2], [("--config", args.config), ("--ca-file", args.ca_file),
