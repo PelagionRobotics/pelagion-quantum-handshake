@@ -8,7 +8,7 @@ Find it in the source → Check the handshake → Count live traffic
 
 Version 0.10.1 · Python 3.10+ · X25519MLKEM768 · [MIT license](LICENSE) · [First run](docs/first-run.md) · [Documentation](docs/README.md) · [Release checks](verification/0.10.1.md)
 
-**1,671 tests** · **87.9% line coverage at 0.10.1** · **Tested on Python 3.10 to 3.15** · [How it is tested](#how-it-is-tested)
+**1,935 tests** · **87.9% line coverage at 0.10.1** · **Tested on Python 3.10 to 3.15** · [How it is tested](#how-it-is-tested)
 
 [<img src="docs/assets/buttons/star-on-github.svg" height="36" alt="Star PQ-TLS on GitHub">](https://github.com/PelagionRobotics/pelagion-quantum-handshake) [<img src="docs/assets/buttons/watch-releases.svg" height="36" alt="Watch PQ-TLS releases">](https://github.com/PelagionRobotics/pelagion-quantum-handshake/releases) [<img src="docs/assets/buttons/follow-pelagion.svg" height="36" alt="Follow Pelagion on GitHub">](https://github.com/PelagionRobotics) [<img src="docs/assets/buttons/read-the-docs.svg" height="36" alt="Read the documentation site">](https://pelagionrobotics.github.io/pelagion-quantum-handshake/)
 
@@ -106,9 +106,9 @@ The five tools above answer the main questions. The toolkit also ships these, ea
 
 **Current measurement, 2026-12-16, of this source tree,** which holds the work after 0.10.1. The released wheel has its own [release checks](verification/0.10.1.md).
 
-- **1,671 tests in 33 files**, with more test code (13,928 lines) than toolkit source (8,992 lines). The Rust collector adds 12 unit tests, last run on 2026-12-14.
+- **1,935 tests in 34 files**, with more test code (15,667 lines) than toolkit source (9,988 lines). The Rust collector adds 12 unit tests, last run on 2026-12-14.
 - **87.9% of lines and 81.2% of branches** of the toolkit were executed by the suite on Python 3.15.1, counting the subprocesses the tests start. That was measured on 2026-12-10 on the 0.10.1 source. It has not been measured again for the work after 0.10.1.
-- **Python 3.10 to 3.15 on every pull request.** Python 3.15 runs the hybrid TLS tests and must pass them. Python 3.10 to 3.14 run the tests that need no TLS group inspection, and one more job pairs Python 3.10 with a Python 3.15 helper. This tree was measured on Python 3.15.1, where 1,663 tests passed and 8 opt-in ones were skipped, and on Python 3.12.15, where 1,298 passed without a helper. On GitHub Actions, the state before the fixes of 2026-12-14 (1,490 tests) passed on all six versions.
+- **Python 3.10 to 3.15 on every pull request.** Python 3.15 runs the hybrid TLS tests and must pass them. Python 3.10 to 3.14 run the tests that need no TLS group inspection, and one more job pairs Python 3.10 with a Python 3.15 helper. This tree was measured on Python 3.15.1, where 1,927 tests passed and 8 opt-in ones were skipped, and on Python 3.12.15, where 1,562 passed without a helper. On GitHub Actions, the state before the fixes of 2026-12-14 (1,490 tests) passed on all six versions.
 - **Real handshakes.** The TLS tests run real handshakes on loopback, including a classical server, a TLS 1.2-only peer, a wrong hostname and an untrusted certificate.
 - **Static analysis.** CodeQL scans the Python, Rust and workflow code on every pull request.
 
