@@ -302,16 +302,16 @@ Recorded on 2026-12-06 by running the command above against this repository's so
 
 ## How it is tested
 
-Measured on the source in this repository. <span class="pq-badge">Current measurement, 2026-12-10</span>
+Measured on the source in this repository. <span class="pq-badge">Current measurement, 2026-12-16</span>
 
 <div class="pq-stats">
   <div class="pq-stat">
-    <span class="pq-stat__value">743 tests</span>
-    <span class="pq-stat__label">in 23 files, plus 7 Rust unit tests for the collector</span>
+    <span class="pq-stat__value">1,671 tests</span>
+    <span class="pq-stat__label">in 33 files, plus 12 Rust unit tests for the collector</span>
   </div>
   <div class="pq-stat">
     <span class="pq-stat__value">87.9% of lines</span>
-    <span class="pq-stat__label">and 81.2% of branches executed by the suite, subprocesses included</span>
+    <span class="pq-stat__label">and 81.2% of branches executed by the suite, measured on the 0.10.1 source on 2026-12-10</span>
   </div>
   <div class="pq-stat">
     <span class="pq-stat__value">Python 3.10 to 3.15</span>
@@ -323,7 +323,7 @@ Measured on the source in this repository. <span class="pq-badge">Current measur
   </div>
 </div>
 
-The tests span source discovery, the TLS measurements, the protocol checks, the runner and the reports. PQ-TLS installs on Python 3.10 or later; measuring a negotiated group needs Python 3.15+ linked to hybrid-capable OpenSSL 3.5+. Continuous integration does not run the NGINX, Prometheus, Alertmanager or dashboard checks. [What the suite contains](../../pytest-pqtls/TESTING.md#what-the-suite-contains) · [Continuous integration](../../pytest-pqtls/TESTING.md#continuous-integration) · [Validation status](../../LIMITATIONS.md#validation-status)
+The tests span source discovery, the TLS measurements, the protocol checks, the runner and the reports. PQ-TLS installs on Python 3.10 or later; measuring a negotiated group needs Python 3.15+ linked to hybrid-capable OpenSSL 3.5+. Continuous integration builds a test NGINX for the mutual TLS, policy, drift and live collector checks, and it runs the Prometheus rule tests. It does not run the Alertmanager or dashboard checks. [What the suite contains](../../pytest-pqtls/TESTING.md#what-the-suite-contains) · [Continuous integration](../../pytest-pqtls/TESTING.md#continuous-integration) · [Validation status](../../LIMITATIONS.md#validation-status)
 
 ## Choose your path
 

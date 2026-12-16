@@ -7,6 +7,7 @@ import socket
 import ssl
 import sys
 from threading import Event, Thread
+import time
 from types import SimpleNamespace
 from unittest.mock import Mock
 from urllib.error import URLError
@@ -275,3 +276,133 @@ def test_pending_work_cannot_reuse_hybrid_evidence(request, pytestconfig, monkey
         server._process.wait(timeout=5)
     with pytest.raises(AssertionError, match=f"evidence unavailable: .*{reason}"):
         server.assert_hybrid_key_exchange()
+
+
+def test_publish_waits_for_a_reader_to_let_go(tmp_path, monkeypatch):
+    # Windows refuses to replace a file while the test process has it open to read it.
+    target = tmp_path / "evidence.json"
+    target.write_text('{"started": 0}', encoding="utf-8")
+    replace, calls = os.replace, []
+
+    def busy_twice(source, destination):
+        calls.append(destination)
+        if len(calls) < 3:
+            raise PermissionError(13, "Access is denied")
+        replace(source, destination)
+
+    monkeypatch.setattr(_server.os, "replace", busy_twice)
+    monkeypatch.setattr(time, "sleep", lambda seconds: None)
+    _server.publish(target, {"started": 1})
+    assert json.loads(target.read_text(encoding="utf-8")) == {"started": 1}
+    assert not (tmp_path / "evidence.tmp").exists()
+    assert len(calls) == 3
+
+
+def test_publish_gives_up_after_its_bound(tmp_path, monkeypatch):
+    target = tmp_path / "evidence.json"
+    target.write_text('{"started": 0}', encoding="utf-8")
+    calls, pauses = [], []
+
+    def always_busy(source, destination):
+        calls.append(destination)
+        raise PermissionError(13, "Access is denied")
+
+    monkeypatch.setattr(_server.os, "replace", always_busy)
+    monkeypatch.setattr(time, "sleep", pauses.append)
+    with pytest.raises(PermissionError):
+        _server.publish(target, {"started": 1})
+    # One second in all: below the helper's four-second socket timeout and the five seconds the test waits.
+    assert len(calls) == 100 and pauses == [0.01] * 99
+    assert json.loads(target.read_text(encoding="utf-8")) == {"started": 0}
+
+
+def test_publish_does_not_retry_any_other_error(tmp_path, monkeypatch):
+    calls = []
+
+    def gone(source, destination):
+        calls.append(destination)
+        raise FileNotFoundError(2, "No such file or directory")
+
+    monkeypatch.setattr(_server.os, "replace", gone)
+    monkeypatch.setattr(time, "sleep", lambda seconds: pytest.fail("must not wait"))
+    with pytest.raises(FileNotFoundError):
+        _server.publish(tmp_path / "evidence.json", {"started": 1})
+    assert len(calls) == 1
+
+
+def unreadable_at_first(monkeypatch, name, failures):
+    """Fail reads of the file called name the way Windows does in the instant the helper replaces it."""
+    read_text, calls = Path.read_text, []
+
+    def read(self, *args, **kwargs):
+        if self.name == name:
+            calls.append(self)
+            if len(calls) <= failures:
+                raise PermissionError(13, "Permission denied")
+        return read_text(self, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "read_text", read)
+    return calls
+
+
+def test_assertion_reads_again_when_the_helper_is_replacing_the_evidence(tmp_path, monkeypatch):
+    (tmp_path / "evidence.json").write_text(json.dumps({
+        "groups": {_server.EXPECTED_GROUP: 1}, "handshake_errors": {}, "refused": {}, "started": 1, "settled": 1,
+        "incomplete": False}), encoding="utf-8")
+    calls = unreadable_at_first(monkeypatch, "evidence.json", failures=2)
+    fixture = plugin.TLSFixture("", "", tmp_path, SimpleNamespace(poll=lambda: None))
+    assert fixture.assert_hybrid_key_exchange() == {_server.EXPECTED_GROUP: 1}
+    assert len(calls) == 3
+
+
+def test_evidence_that_stays_unreadable_is_reported(tmp_path, monkeypatch):
+    (tmp_path / "evidence.json").write_text("{}", encoding="utf-8")
+    calls = unreadable_at_first(monkeypatch, "evidence.json", failures=10_000)
+    monkeypatch.setattr(time, "sleep", lambda seconds: None)
+    fixture = plugin.TLSFixture("", "", tmp_path, SimpleNamespace(poll=lambda: None))
+    with pytest.raises(AssertionError, match="evidence unavailable: cannot read TLS helper evidence"):
+        fixture.assert_hybrid_key_exchange()
+    assert len(calls) == 50
+
+
+def test_start_reads_the_ready_file_again_when_the_helper_is_replacing_it(pq_tls_server, pytestconfig, monkeypatch):
+    interpreter = (pytestconfig.getoption("--pqtls-python")
+                   or os.environ.get("PQTLS_PYTHON") or sys.executable)
+    calls = unreadable_at_first(monkeypatch, "ready.json", failures=1)
+    with local_server(interpreter) as other:
+        assert send(other) == 200
+    assert len(calls) == 2
+
+
+def test_cleanup_waits_for_a_helper_that_still_holds_its_log(pq_tls_server, pytestconfig, monkeypatch):
+    # On Windows the helper runs behind the virtual environment's launcher and ends a moment after it.
+    # Until then its log cannot be removed, and the directory also holds the fixture's private keys.
+    interpreter = (pytestconfig.getoption("--pqtls-python")
+                   or os.environ.get("PQTLS_PYTHON") or sys.executable)
+    rmtree, calls = plugin.shutil.rmtree, []
+
+    def busy_twice(directory):
+        calls.append(directory)
+        if len(calls) < 3:
+            raise PermissionError(13, "The process cannot access the file because it is being used by another process")
+        rmtree(directory)
+
+    monkeypatch.setattr(plugin.shutil, "rmtree", busy_twice)
+    with local_server(interpreter) as other:
+        assert send(other) == 200
+    assert len(calls) == 3 and not Path(other.ca_file).parent.exists()
+
+
+def test_cleanup_gives_up_after_its_bound_and_says_so(tmp_path, monkeypatch):
+    calls, pauses = [], []
+
+    def always_busy(directory):
+        calls.append(directory)
+        raise PermissionError(13, "The process cannot access the file because it is being used by another process")
+
+    monkeypatch.setattr(plugin.shutil, "rmtree", always_busy)
+    monkeypatch.setattr(time, "sleep", pauses.append)
+    with pytest.raises(PermissionError):
+        plugin._remove_tree(tmp_path)
+    # Two seconds in all.
+    assert len(calls) == 100 and pauses == [0.02] * 99

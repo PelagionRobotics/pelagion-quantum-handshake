@@ -1,6 +1,6 @@
 """Local, registry-only MCP 2025-11-25 server over stdio."""
 
-from contextlib import contextmanager
+from contextlib import ExitStack, contextmanager
 import hashlib
 import ipaddress
 import json
@@ -13,7 +13,7 @@ import stat
 import sys
 import tempfile
 
-from .. import probe
+from .. import client_auth, probe
 from . import scan
 
 
@@ -161,6 +161,41 @@ def _read(anchor, parts, limit):
                 data.extend(chunk)
 
 
+def _descriptor_path(fd, opened):
+    """A path that opens this descriptor's file, whatever its configured name now points to.
+
+    Linux only. Elsewhere None: the check is then unsupported, never run from a copy or a reopened name."""
+    path = f"/proc/self/fd/{fd}"
+    try:
+        return path if os.path.samestat(os.stat(path), opened) else None
+    except (OSError, ValueError):
+        return None
+
+
+@contextmanager
+def _held(anchor, parts, limit):
+    """Open a configured file under the same rules as _read, but leave reading it to OpenSSL.
+
+    Yield a path to the open descriptor, or None, and close the descriptor on every path."""
+    with _directory(anchor, parts[:-1]) as folder:
+        name = parts[-1]
+        before = os.stat(name, dir_fd=folder, follow_symlinks=False)
+        _mode(before, stat.S_ISREG)
+        if before.st_nlink != 1:
+            raise _Issue("unsafe_local_input")
+        fd = os.open(name, _FILE_FLAGS, dir_fd=folder)
+    try:
+        opened = os.fstat(fd)
+        _mode(opened, stat.S_ISREG)
+        if opened.st_nlink != 1 or not os.path.samestat(before, opened):
+            raise _Issue("unsafe_local_input")
+        if opened.st_size > limit:
+            raise _Issue("input_limit")
+        yield _descriptor_path(fd, opened)
+    finally:
+        os.close(fd)
+
+
 def _pinned(raw, expected):
     if hashlib.sha256(raw).hexdigest() != expected:
         raise _Issue("digest_mismatch")
@@ -195,8 +230,22 @@ def _evidence(entry):
     return _parts(entry["path"]), entry["sha256"]
 
 
+def _client(entry):
+    """Optional client certificate settings: files under ca_root, a passphrase variable's name."""
+    if not any(field in entry for field in client_auth.FIELDS):
+        return None
+    if any(field in entry and not isinstance(entry[field], str) for field in client_auth.FIELDS):
+        raise _Issue("invalid_registry")
+    try:
+        settings = client_auth.credentials(*(entry.get(field) for field in client_auth.FIELDS))
+    except ValueError:
+        raise _Issue("invalid_registry") from None
+    return _parts(settings.cert), _parts(settings.key), settings.passphrase_env
+
+
 def _target(entry):
-    if not _shape(entry, {"host", "port", "ca_file"}):
+    required = {"host", "port", "ca_file"}
+    if not isinstance(entry, dict) or not required <= entry.keys() or entry.keys() - required - set(client_auth.FIELDS):
         raise _Issue("invalid_registry")
     host, port = entry["host"], entry["port"]
     if (not isinstance(host, str) or len(host) > 45 or "%" in host
@@ -205,10 +254,12 @@ def _target(entry):
     host = ipaddress.ip_address(host)
     if not (host.version == 4 and host.is_loopback or host == ipaddress.IPv6Address("::1")):
         raise _Issue("invalid_registry")
-    return str(host), port, _parts(entry["ca_file"])
+    return str(host), port, _parts(entry["ca_file"]), _client(entry)
 
 
-def _registry(raw):
+def _registry(raw, roots=((), ())):
+    """Validate a registry. roots: the absolute parts of --source-root and --fixture-root, the same
+    directory by default."""
     document = _parse(raw)
     if (not _shape(document, {"schema_version", "sources", "evidence", "evidence_root", "targets", "ca_root"})
             or type(document["schema_version"]) is not int or document["schema_version"] != 1):
@@ -219,7 +270,23 @@ def _registry(raw):
         if not isinstance(entries, dict) or len(entries) > _NAME_COUNT or not all(map(_NAME.fullmatch, entries)):
             raise _Issue("invalid_registry")
         tables[field] = {name: validator(entry) for name, entry in entries.items()}
-    return tables, _parts(document["evidence_root"]), _parts(document["ca_root"])
+    evidence_root, ca_root = _parts(document["evidence_root"]), _parts(document["ca_root"])
+    # CA, evidence and source files are read into Python; a client certificate or key never may be one.
+    # Compare case-folded absolute names, since the file system may ignore case. Every directory is
+    # opened without following links and every file must have one link, so a file has no second name
+    # here, except through a second mount of the same file system, which names cannot reveal.
+    source_root, fixture_root = roots
+
+    def folded(*groups):
+        return tuple(part.casefold() for parts in groups for part in parts)
+
+    read = {folded(fixture_root, ca_root, target[2]) for target in tables["targets"].values()}
+    read |= {folded(fixture_root, evidence_root, path) for path, _ in tables["evidence"].values()}
+    read |= {folded(source_root, root, parts) for root, manifest in tables["sources"].values() for parts in manifest}
+    for target in tables["targets"].values():
+        if target[3] is not None and any(folded(fixture_root, ca_root, parts) in read for parts in target[3][:2]):
+            raise _Issue("invalid_registry")
+    return tables, evidence_root, ca_root
 
 
 def _inventory(anchor, entry):
@@ -287,18 +354,29 @@ def _verify_ca(raw):
 
 
 def _https(anchor, root, entry):
-    host, port, path = entry
+    host, port, path, client = entry
     ca = _read(anchor, root + path, _CA_LIMIT)
     _verify_ca(ca)
     if os.environ.get("SSLKEYLOGFILE"):
         raise _Issue("tls_key_logging_enabled")
-    # check_endpoint accepts only a filename; never reopen the configured path.
-    with tempfile.TemporaryDirectory(prefix="pqtls-mcp-") as directory:
-        bundle = Path(directory) / "ca.pem"
-        bundle.write_bytes(ca)
-        result, reason, group = probe.check_endpoint(host, port, str(bundle), _TLS_TIMEOUT)
-    return {"status": "inconclusive" if result == "inconclusive" else "observed",
-            "result": result, "reason": reason, "group": group}
+    with ExitStack() as held:
+        extra = {}
+        if client is not None:
+            # The certificate and key are never read into Python or copied: OpenSSL opens the
+            # descriptors validated here, so a renamed or replaced configured path is never used.
+            cert, key, passphrase_env = client
+            files = [held.enter_context(_held(anchor, root + parts, _CA_LIMIT)) for parts in (cert, key)]
+            if None in files:
+                return {"status": "inconclusive", "result": "inconclusive", "reason": "unsupported_runtime",
+                        "group": None}
+            extra["credentials"] = client_auth.Credentials(*files, passphrase_env)
+        # check_endpoint accepts only a filename; never reopen the configured path.
+        with tempfile.TemporaryDirectory(prefix="pqtls-mcp-") as directory:
+            bundle = Path(directory) / "ca.pem"
+            bundle.write_bytes(ca)
+            observation = probe.check_endpoint(host, port, str(bundle), _TLS_TIMEOUT, **extra)
+    return {"status": "inconclusive" if observation[0] == "inconclusive" else "observed",
+            **probe.observed(observation)}
 
 
 def _tool_list():
@@ -486,7 +564,8 @@ def main(argv=None):
             _directory(None, fixture.parts[1:]) as fixture_anchor,
             _directory(None, path.parts[1:-1]) as registry_dir,
         ):
-            registry = _registry(_read(registry_dir, (path.name,), _REGISTRY_LIMIT))
+            registry = _registry(_read(registry_dir, (path.name,), _REGISTRY_LIMIT),
+                                 (source.parts[1:], fixture.parts[1:]))
             return _serve(sys.stdin.buffer, sys.stdout.buffer, _Session(source_anchor, fixture_anchor, registry))
     except (ValueError, OSError, RecursionError):
         print("mcp: local startup or transport failure", file=sys.stderr)

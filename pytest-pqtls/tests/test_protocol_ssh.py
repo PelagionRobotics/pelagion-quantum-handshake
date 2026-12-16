@@ -9,7 +9,7 @@ from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.asymmetric import padding, rsa
 import pytest
 
-from pytest_pqtls import probe
+from pytest_pqtls import probe, protocol_ssh
 
 
 _KEX = b"diffie-hellman-group14-sha256"
@@ -238,3 +238,95 @@ def test_ssh_rejects_https_options(paths, option, capsys):
     assert exc.value.code == 2 and output.out == ""
     assert "do not apply to a recorded SSH check" in output.err
     assert snapshot.read_text() == "unchanged"
+
+
+# ---- labels for the key exchange names in a recording ----------------------------------------------------
+
+# With an installed wheel that predates the labels, skip these tests and let the rest of the file run.
+needs_labels = pytest.mark.skipif(
+    not hasattr(protocol_ssh, "classify_kex"), reason="the installed pytest-pqtls predates the key exchange labels")
+
+
+def _labels(selected, client, server):
+    return {"selected_class": selected, "client_offers_hybrid": client, "server_offers_hybrid": server}
+
+
+@needs_labels
+def test_kex_labels_for_the_verified_classical_exchange(paths, capsys):
+    code, data = _invoke(paths, capsys)
+    assert (code, data["result"]) == (0, "verified_recording")
+    assert data["kex"] == _labels("classical", False, False)
+
+
+@needs_labels
+@pytest.mark.parametrize(("client", "server", "selected", "labels", "reason"), [
+    # Both sides lead with a hybrid name.
+    (b"mlkem768x25519-sha256,curve25519-sha256", b"mlkem768x25519-sha256,curve25519-sha256",
+     "mlkem768x25519-sha256", _labels("hybrid", True, True), "unsupported_profile"),
+    # The client's order decides, wherever the server put the name.
+    (b"sntrup761x25519-sha512@openssh.com,curve25519-sha256", b"curve25519-sha256,sntrup761x25519-sha512@openssh.com",
+     "sntrup761x25519-sha512@openssh.com", _labels("hybrid", True, True), "unsupported_profile"),
+    # Both could, and the client's order still picks a classical name.
+    (b"curve25519-sha256,mlkem768x25519-sha256", b"mlkem768x25519-sha256,curve25519-sha256",
+     "curve25519-sha256", _labels("classical", True, True), "unsupported_profile"),
+    # Each side offers a hybrid, but not the same one. The labels read the same as in the case above, so
+    # they cannot tell a client that prefers a classical name from two lists that share no hybrid.
+    (b"sntrup761x25519-sha512,curve25519-sha256", b"mlkem768x25519-sha256,curve25519-sha256",
+     "curve25519-sha256", _labels("classical", True, True), "unsupported_profile"),
+    # Only the client offers one. The names that mark an extension are not key exchanges.
+    (b"sntrup761x25519-sha512,curve25519-sha256,ext-info-c,kex-strict-c-v00@openssh.com",
+     b"curve25519-sha256,diffie-hellman-group14-sha256,kex-strict-s-v00@openssh.com",
+     "curve25519-sha256", _labels("classical", True, False), "unsupported_profile"),
+    # Only the server offers one.
+    (b"ecdh-sha2-nistp256", b"mlkem768nistp256-sha256,ecdh-sha2-nistp256",
+     "ecdh-sha2-nistp256", _labels("classical", False, True), "unsupported_profile"),
+    # ML-KEM on its own is post-quantum and is not a hybrid.
+    (b"mlkem768-sha256", b"mlkem768-sha256", "mlkem768-sha256", _labels("post_quantum", False, False),
+     "unsupported_profile"),
+    # A name the table does not hold.
+    (b"diffie-hellman-group99-sha256", b"diffie-hellman-group99-sha256",
+     "diffie-hellman-group99-sha256", _labels("unknown", False, False), "unsupported_profile"),
+    # Nothing in common, so nothing was selected.
+    (b"mlkem768x25519-sha256", b"curve25519-sha256", None, _labels(None, True, False), "no_common_algorithm"),
+], ids=["hybrid-first-on-both-sides", "client-order-decides", "client-order-picks-classical",
+        "different-hybrids-share-none", "client-only-offers-hybrid", "server-only-offers-hybrid", "ml-kem-alone", "name-outside-the-table",
+        "nothing-in-common"])
+def test_kex_labels_follow_the_recorded_names(paths, capsys, client, server, selected, labels, reason):
+    def change_offers(doc):
+        doc["messages"][0]["payload"] = _b64(_offer(b"S", server))
+        doc["messages"][1]["payload"] = _b64(_offer(b"C", client))
+
+    _edit(paths[1], change_offers)
+    code, data = _invoke(paths, capsys)
+    # The check verifies one classical profile. Another selection gets its label and stays unverified.
+    assert (code, data["result"], data["reason"], data["trust"]["status"]) == (2, "inconclusive", reason, "not_checked")
+    assert (data["selected"]["kex"], data["kex"]) == (selected, labels)
+
+
+@needs_labels
+def test_kex_labels_cover_only_what_the_recording_holds(paths, capsys):
+    _edit(paths[1], lambda doc: doc.update(messages=doc["messages"][:1]))
+    code, data = _invoke(paths, capsys)
+    assert (code, data["reason"], data["kex"]) == (2, "truncated_exchange", _labels(None, None, False))
+    code, data = _invoke(paths, capsys, "unlisted")
+    assert (code, data["reason"], data["kex"]) == (2, "unconfigured_target", _labels(None, None, None))
+
+
+@needs_labels
+@pytest.mark.parametrize(("name", "label"), [
+    ("mlkem768x25519-sha256", "hybrid"), ("mlkem768nistp256-sha256", "hybrid"),
+    ("mlkem1024nistp384-sha384", "hybrid"), ("sntrup761x25519-sha512", "hybrid"),
+    ("sntrup761x25519-sha512@openssh.com", "hybrid"),
+    ("mlkem512-sha256", "post_quantum"), ("mlkem768-sha256", "post_quantum"), ("mlkem1024-sha384", "post_quantum"),
+    ("curve25519-sha256", "classical"), ("curve25519-sha256@libssh.org", "classical"),
+    ("curve448-sha512", "classical"), ("ecdh-sha2-nistp256", "classical"), ("ecdh-sha2-nistp521", "classical"),
+    ("diffie-hellman-group1-sha1", "classical"), ("diffie-hellman-group14-sha256", "classical"),
+    ("diffie-hellman-group18-sha512", "classical"), ("diffie-hellman-group-exchange-sha256", "classical"),
+    ("rsa2048-sha256", "classical"),
+    ("ext-info-c", "unknown"), ("kex-strict-s-v00@openssh.com", "unknown"),
+    # SSH algorithm names are case-sensitive, and a name with another domain is another algorithm.
+    ("MLKEM768X25519-SHA256", "unknown"), ("mlkem768x25519-sha256@example.com", "unknown"),
+    ("gss-group14-sha256-toWM5Slw5Ew8Mqkay+al2g==", "unknown"), ("", "unknown"),
+])
+def test_classify_kex(name, label):
+    assert protocol_ssh.classify_kex(name) == label

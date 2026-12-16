@@ -6,8 +6,16 @@
 # 3.14 lanes run the same suite, and those tests skip there with a reason. One
 # more Python 3.10 lane passes a Python 3.15 helper to the fixture with
 # --pqtls-python, the setup for an older application interpreter. The collector
-# job runs the Rust crate's tests and release build. Prometheus rule tests and
-# dashboard checks are not run here; see pytest-pqtls/TESTING.md.
+# job runs the Rust crate's tests and release build, then the collector's
+# file-following scenarios. The NGINX job builds a test NGINX against OpenSSL 3.5
+# with pytest-pqtls/nginx/build-test-nginx.sh, cached on that script's content,
+# and runs every NGINX check against it: nginx/test_mtls.py (clients with and
+# without valid certificates, the probe, and the release collector reading
+# NGINX's access log), the shipped policies, the drift checker, and the
+# collector's live scenario with fresh and resumed sessions. The rules job runs
+# the Prometheus alert rule tests with a promtool whose download is checked
+# against a pinned SHA-256. Alertmanager and dashboard checks are not run here;
+# see pytest-pqtls/TESTING.md.
 
 name: Tests
 
@@ -118,3 +126,98 @@ jobs:
           cargo test --manifest-path collector/Cargo.toml --locked --offline
           cargo build --release --manifest-path collector/Cargo.toml --locked --offline
           ./collector/target/release/pqtls-collector --help >/dev/null
+
+      - name: Run the collector's file-following scenarios
+        working-directory: pytest-pqtls
+        run: python3 collector/tests/smoke.py collector/target/release/pqtls-collector
+
+  nginx:
+    name: NGINX mutual TLS (OpenSSL 3.5)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Restore the test NGINX
+        id: test-nginx
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/test-nginx
+          # The build runs on this image; a new image or script builds afresh.
+          key: test-nginx-ubuntu-24.04-${{ runner.arch }}-${{ hashFiles('pytest-pqtls/nginx/build-test-nginx.sh') }}
+
+      - name: Build the test NGINX
+        if: steps.test-nginx.outputs.cache-hit != 'true'
+        run: sh pytest-pqtls/nginx/build-test-nginx.sh "$RUNNER_TEMP/test-nginx"
+
+      - name: Install the pinned uv
+        run: |
+          python3 -m venv "$RUNNER_TEMP/uv-venv"
+          "$RUNNER_TEMP/uv-venv/bin/python" -m pip install --disable-pip-version-check -q "uv==$UV_VERSION"
+          "$RUNNER_TEMP/uv-venv/bin/uv" --version
+
+      - name: Create the test environment
+        run: |
+          uv="$RUNNER_TEMP/uv-venv/bin/uv"
+          "$uv" python install 3.15
+          "$uv" venv --python 3.15 "$RUNNER_TEMP/test-venv"
+          VIRTUAL_ENV="$RUNNER_TEMP/test-venv" "$uv" pip install -e "./pytest-pqtls[test]"
+          "$RUNNER_TEMP/test-venv/bin/python" -c "import ssl, sys; print(sys.version); print(ssl.OPENSSL_VERSION)"
+
+      - name: Build the collector
+        working-directory: pytest-pqtls
+        run: |
+          cargo --version
+          cargo build --release --manifest-path collector/Cargo.toml --locked --offline
+
+      - name: Check mutual TLS against NGINX
+        working-directory: pytest-pqtls
+        run: |
+          "$RUNNER_TEMP/test-nginx/sbin/nginx" -V
+          "$RUNNER_TEMP/test-venv/bin/python" nginx/test_mtls.py --nginx "$RUNNER_TEMP/test-nginx/sbin/nginx" \
+            --collector collector/target/release/pqtls-collector
+
+      - name: Check the shipped policies, the drift checker and the collector's live scenario
+        working-directory: pytest-pqtls
+        run: |
+          # The scripts call the OpenSSL command, and the live scenario needs one that offers X25519MLKEM768:
+          # the one that was built with the test NGINX.
+          export PATH="$RUNNER_TEMP/test-nginx/openssl/bin:$PATH"
+          openssl version
+          python="$RUNNER_TEMP/test-venv/bin/python"
+          nginx="$RUNNER_TEMP/test-nginx/sbin/nginx"
+          "$python" nginx/test_policies.py --nginx "$nginx"
+          "$python" nginx/test_drift.py --nginx "$nginx"
+          "$python" collector/tests/smoke.py collector/target/release/pqtls-collector --nginx "$nginx"
+
+  rules:
+    name: Alert rules (promtool)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      PROMETHEUS_VERSION: "2.53.3"
+      PROMETHEUS_SHA256: ebe549477a699c464a0cef0d8d55c0cc9972a1b301fc910b5f260cfc3e08f6a3
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Fetch the pinned promtool
+        run: |
+          archive="prometheus-$PROMETHEUS_VERSION.linux-amd64.tar.gz"
+          curl -fsSL --proto '=https' --tlsv1.2 --retry 3 -o "$RUNNER_TEMP/$archive" \
+            "https://github.com/prometheus/prometheus/releases/download/v$PROMETHEUS_VERSION/$archive"
+          # A download that does not match stops the job here.
+          echo "$PROMETHEUS_SHA256  $RUNNER_TEMP/$archive" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/$archive" -C "$RUNNER_TEMP" "prometheus-$PROMETHEUS_VERSION.linux-amd64/promtool"
+          "$RUNNER_TEMP/prometheus-$PROMETHEUS_VERSION.linux-amd64/promtool" --version
+
+      - name: Test and check the alert rules
+        working-directory: pytest-pqtls
+        run: |
+          promtool="$RUNNER_TEMP/prometheus-$PROMETHEUS_VERSION.linux-amd64/promtool"
+          "$promtool" test rules monitoring/pqtls.rules.test.yml
+          "$promtool" test rules collector/examples/pqtls-live.rules.test.yml
+          "$promtool" check rules monitoring/pqtls.rules.yml collector/examples/pqtls-live.rules.yml

@@ -126,8 +126,25 @@ def report_summary(tmp_path, monkeypatch):
     return reporting.main, report_args(tmp_path), 0
 
 
+REFUSED = probe.Observation("refused", "client_certificate_required", "X25519MLKEM768", alert="certificate_required")
+
+
+def probe_refused_with_metrics(tmp_path, monkeypatch):
+    monkeypatch.setattr(probe, "check_endpoint", lambda *args: REFUSED)
+    return probe.main, ["https://example.test", "--require-hybrid", "--service", "api", "--environment", "test",
+                        "--metrics-file", str(tmp_path / "probe.prom")], 3
+
+
+def scan_check_refused(tmp_path, monkeypatch):
+    monkeypatch.setattr(probe, "check_endpoint", lambda *args: REFUSED)
+    config = targets(tmp_path, "https://example.test")
+    return workflow.main, [str(repository(tmp_path)), "--config", str(config), "--require-hybrid",
+                           "--no-progress", "--format", "sarif"], 3
+
+
 CASES = [probe_classical, probe_hybrid_with_metrics, probe_ssh, probe_smtp, probe_postgres, drift_check,
-         drift_baseline, scan_json, scan_sarif, scan_check_json, scan_check_sarif, report_summary]
+         drift_baseline, scan_json, scan_sarif, scan_check_json, scan_check_sarif, report_summary,
+         probe_refused_with_metrics, scan_check_refused]
 
 
 def failure_codes(err):
@@ -156,6 +173,13 @@ def test_probe_metrics_are_still_written_after_the_report_fails(tmp_path, monkey
     monkeypatch.setattr(sys, "stdout", RefusingStdout("write"))
     assert main(args) == 2
     assert 'result="hybrid"} 1' in (tmp_path / "probe.prom").read_text(encoding="utf-8")
+
+
+def test_probe_refused_metrics_are_still_written_after_the_report_fails(tmp_path, monkeypatch, capsys):
+    main, args, _ = probe_refused_with_metrics(tmp_path, monkeypatch)
+    monkeypatch.setattr(sys, "stdout", RefusingStdout("write"))
+    assert main(args) == 2
+    assert 'result="refused"} 1' in (tmp_path / "probe.prom").read_text(encoding="utf-8")
 
 
 # The same commands as processes, with stdout on a full device or on a pipe whose reader has gone.

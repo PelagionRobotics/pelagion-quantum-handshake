@@ -6,6 +6,7 @@ groups:
         expr: |
           max by (service, environment, check) (pqtls_last_run_timestamp_seconds)
             > time() - 1800
+      # Refused is tested with "unless": snapshots written before that series existed have none.
       - record: pqtls:verified_hybrid
         expr: |
           (max by (service, environment, check) (pqtls_last_run_observations{result="hybrid"}) > 0)
@@ -14,6 +15,8 @@ groups:
             and on (service, environment, check)
               (max by (service, environment, check) (pqtls_last_run_observations{result="inconclusive"}) == 0)
             and on (service, environment, check) pqtls:recent_check
+            unless on (service, environment, check)
+              (max by (service, environment, check) (pqtls_last_run_observations{result="refused"}) > 0)
       - alert: PQTLSHybridRegression
         expr: |
           (max by (service, environment, check) (pqtls_last_run_observations{result="classical"}) > 0)
@@ -40,6 +43,14 @@ groups:
           severity: warning
         annotations:
           summary: 'Check the probe or test evidence for {{ $labels.service }}'
+      - alert: PQTLSClientRefused
+        expr: |
+          (max by (service, environment, check) (pqtls_last_run_observations{result="refused"}) > 0)
+            and on (service, environment, check) pqtls:recent_check
+        labels:
+          severity: warning
+        annotations:
+          summary: 'Client authentication refused for {{ $labels.service }} ({{ $labels.check }})'
       - alert: PQTLSCheckMissing
         expr: |
           (pqtls_expected_check == 1)

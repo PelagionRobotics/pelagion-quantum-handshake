@@ -95,16 +95,19 @@ def finish(db, row, result):
                    (json.dumps(result), time.time(), row["seq"]))
 
 
-def recover(db, limit):
+def recover(db, limit, unrepeatable=None):
+    """Start interrupted jobs again within the limit. A job that unrepeatable gives a reason for is ended."""
     rows = db.execute("SELECT * FROM jobs WHERE state='running' ORDER BY seq").fetchall()
     for row in rows:
-        if row["starts"] <= limit:
+        spec = json.loads(row["spec"])
+        reason = unrepeatable(spec) if unrepeatable is not None else None
+        if reason is None and row["starts"] <= limit:
             with db:
                 db.execute("UPDATE jobs SET state='pending' WHERE seq=?", (row["seq"],))
             yield {"level": "warning", "code": "interrupted_job_requeued", "id": row["event_id"], "target": row["target"]}
         else:
-            result = dict(id=row["event_id"], target=row["target"], kind=json.loads(row["spec"])["kind"],
-                          status="error", level="error", reason="interrupted_job_budget_exhausted", exit_code=2)
+            result = dict(id=row["event_id"], target=row["target"], kind=spec["kind"], status="error",
+                          level="error", reason=reason or "interrupted_job_budget_exhausted", exit_code=2)
             finish(db, row, result)
             yield result
 

@@ -5,17 +5,44 @@ import os
 from pathlib import Path
 import ssl
 import sys
+import time
 from collections import Counter
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
 
 EXPECTED_GROUP = "X25519MLKEM768"
+# OpenSSL verify results that mean the client certificate does not chain to the client CA.
+_UNTRUSTED = {2, 18, 19, 20, 21}
+# One second in all, below the four-second socket timeout here and the five seconds the test waits.
+_REPLACE_ATTEMPTS = 100
+_REPLACE_PAUSE = 0.01
+
+
+def refusal(exc):
+    """Name a refused client certificate, or return None for any other handshake failure."""
+    if getattr(exc, "reason", None) == "PEER_DID_NOT_RETURN_A_CERTIFICATE":
+        return "no client certificate"
+    if isinstance(exc, ssl.SSLCertVerificationError):
+        if exc.verify_code == 10:
+            return "expired client certificate"
+        if exc.verify_code in _UNTRUSTED:
+            return "untrusted client certificate"
+        return f"client certificate rejected: {exc.verify_message}"
+    return None
 
 
 def publish(path, data):
     pending = path.with_suffix(".tmp")
     pending.write_text(json.dumps(data), encoding="utf-8")
-    os.replace(pending, path)
+    for attempt in range(_REPLACE_ATTEMPTS):
+        try:
+            os.replace(pending, path)
+            return
+        except PermissionError:
+            # Windows refuses the replace while the test process has the file open to read it.
+            if attempt == _REPLACE_ATTEMPTS - 1:
+                raise
+            time.sleep(_REPLACE_PAUSE)
 
 
 class FixtureServer(HTTPServer):
@@ -24,6 +51,7 @@ class FixtureServer(HTTPServer):
         self.context = context
         self.groups = Counter()
         self.handshake_errors = Counter()
+        self.refused = Counter()
         self.started = self.settled = 0
         self.incomplete = False
         self.publish_evidence()
@@ -33,6 +61,7 @@ class FixtureServer(HTTPServer):
         publish(self.directory / "evidence.json", {
             "groups": self.groups,
             "handshake_errors": self.handshake_errors,
+            "refused": self.refused,
             "started": self.started,
             "settled": self.settled,
             "incomplete": self.incomplete,
@@ -58,8 +87,11 @@ class FixtureServer(HTTPServer):
             return self.context.wrap_socket(raw, server_side=True), address
         except OSError as exc:
             raw.close()
-            reason = getattr(exc, "reason", None) or type(exc).__name__
-            self.handshake_errors[reason] += 1
+            refused = refusal(exc)
+            if refused:
+                self.refused[refused] += 1
+            else:
+                self.handshake_errors[getattr(exc, "reason", None) or type(exc).__name__] += 1
             self.settle()
             raise
 
@@ -129,6 +161,11 @@ def main(directory):
     context.num_tickets = 0
     context.set_groups(EXPECTED_GROUP + ":X25519")
     context.load_cert_chain(directory / "server.pem", directory / "key.pem")
+    client_ca = directory / "client-ca.pem"
+    if client_ca.exists():
+        # Refuse in the handshake, so a refusal is evidence here rather than an HTTP status.
+        context.verify_mode = ssl.CERT_REQUIRED
+        context.load_verify_locations(client_ca)
     with FixtureServer(directory, context) as server:
         publish(directory / "ready.json", {"port": server.server_port})
         server.serve_forever()

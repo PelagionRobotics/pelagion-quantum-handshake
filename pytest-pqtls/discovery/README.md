@@ -1,6 +1,6 @@
 # Repository discovery and TLS checks
 
-Install PQ-TLS 0.10.1 as in the [first-run guide](../../docs/first-run.md), or from the toolkit directory as below. The offline scanner runs on Python 3.10+. For a measured endpoint result use a Python with TLS group reporting, such as Python 3.15 with OpenSSL 3.5.
+Install PQ-TLS 0.10.1 as in the [first-run guide](../../docs/first-run.md), or from the toolkit directory as below. The client certificate fields of a target entry are in the source tree only. The 0.10.1 wheel and earlier wheels do not have them, so for those fields install from the toolkit directory of this checkout. The offline scanner runs on Python 3.10+. For a measured endpoint result use a Python with TLS group reporting, such as Python 3.15 with OpenSSL 3.5.
 
 ```sh
 python -m pip install .
@@ -12,7 +12,7 @@ The second command performs discovery itself. Save the first report when you wan
 
 ## Terminal progress
 
-In an interactive terminal, both commands display an animated scan line and a summary on stderr. The combined command announces each matched origin as its check starts. Redirect stdout to save the JSON report. Use `--no-progress` for quiet output. Setting `NO_COLOR=1` turns off color. Progress is suppressed when stderr is redirected, in CI with the `CI` environment variable set, or when `TERM=dumb`. There is no minimum display time.
+In an interactive terminal, both commands display an animated scan line and a summary on stderr. The combined command's summary line shows a refused count when it is not zero. The combined command announces each matched origin as its check starts. Redirect stdout to save the JSON report. Use `--no-progress` for quiet output. Setting `NO_COLOR=1` turns off color. Progress is suppressed when stderr is redirected, in CI with the `CI` environment variable set, or when `TERM=dumb`. There is no minimum display time.
 
 ## Map the deployment once
 
@@ -31,6 +31,12 @@ Copy [deployment.example.json](deployment.example.json) to `deployment.json` for
 - A supported client call that names `https://billing.example.com/invoices` maps to the billing origin directly. For a recognized reference such as `httpx.get(os.getenv("BILLING_URL"))`, the explicit env-key mapping supplies the origin. The scanner never reads environment values from the application or its .env files.
 - Each distinct matched HTTPS hostname and port is probed once by default, using that hostname for certificate verification and, where applicable, SNI. Paths and queries do not create extra probes. Configured origins with no matching declarations are listed at the end. Hosts seen only in source stay untested until mapped in the configuration.
 - Supply `--ca-file internal-ca.pem` for private PKI. The connector also accepts the existing probe timeout and retry settings such as `--timeout 4 --retries 1`.
+- To present a client certificate to an origin (source tree only, not in the 0.10.1 wheel), add `client_cert` and `client_key` to its target entry, and `client_key_passphrase_env` (the name of an environment variable that holds the passphrase) for an encrypted key. Relative paths are resolved against the directory of the config file; absolute paths are kept. A certificate is presented only to the origin it is configured for. The [probe guide](../README.md#check-an-endpoint-that-asks-for-a-client-certificate) lists the rules for the files and the passphrase.
+
+```json
+{"origin": "https://billing.example.com", "env_keys": ["BILLING_URL"],
+ "client_cert": "billing-client.pem", "client_key": "billing-client.key"}
+```
 
 ## Read a finding
 
@@ -65,11 +71,11 @@ The [cloud demo](../../examples/cloud/README.md) keeps its pinned `pytest_pqtls-
 |---|---|
 | `pqtls-scan` | 0 after a completed inventory, 2 for input errors, scan diagnostics, an unexpected error (with a traceback on stderr and no report) or a report that cannot be written to stdout. |
 | `pqtls-scan-check` | 0 after writing the report, including when a measured endpoint is classical. Invalid input, an unexpected error or a report that cannot be written to stdout exits 2. |
-| `pqtls-scan-check --require-hybrid` | 0 when at least one matched origin was tested, every result is hybrid, and recognized findings are fully mapped. 1 for a conclusive classical result with complete coverage of the findings. 2 for insufficient evidence, including zero checks, scan diagnostics, unresolved findings, or an inconclusive handshake. |
+| `pqtls-scan-check --require-hybrid` | 0 when at least one matched origin was tested, every result is hybrid, and recognized findings are fully mapped. 1 for a conclusive classical result with complete coverage of the findings. 2 for insufficient evidence, including zero checks, scan diagnostics, unresolved findings, or an inconclusive handshake. 3 when an endpoint is `refused`, meaning the server refused the client's certificate after the TLS handshake, and nothing is inconclusive or unresolved. |
 
 Exit 2 for an unexpected error or an unwritable report is new in 0.10.1. The 0.10.0 wheel prints a traceback and exits 1 in those cases, or 120 when the write fails only as Python exits. On CPython 3.10 it can also lose a report of about 4 to 8 KB and still exit with its usual code and no message. With that wheel, check that the report is complete JSON before trusting the exit code.
 
-In enforcement mode, insufficient evidence takes precedence in the exit code. The report retains every classical result. A successful gate applies to the recognized and matched inventory in this run.
+In enforcement mode, insufficient evidence takes precedence in the exit code, then a refused endpoint (3), then a classical one (1). The report retains every classical result. A successful gate applies to the recognized and matched inventory in this run.
 
 ## Export SARIF
 
@@ -80,7 +86,7 @@ pqtls-scan /path/to/repo --format sarif > inventory.sarif
 pqtls-scan-check /path/to/repo --config deployment.json --require-hybrid --format sarif > checks.sarif
 ```
 
-The format changes stdout only. JSON remains the default; progress, diagnostics, and exit decisions still come from the same inventory and checks. SARIF records scan diagnostics as unresolved warnings. `pqtls-scan` stays offline.
+The format changes stdout only. JSON remains the default; progress, diagnostics, and exit decisions still come from the same inventory and checks. Each `endpoint_checks` entry in the JSON report, and each mapped result in the SARIF output, carries `alert` and `client_certificate` when they apply. SARIF records scan diagnostics as unresolved warnings. `pqtls-scan` stays offline.
 
 The export separates source declarations from mapped probe results. Each mapped result can refer back to its source declaration; its location is the declaration, not a network measurement site. In the combined report, unmapped findings and inconclusive checks stay unresolved. Locations require both a URI-escaped scan-root-relative path and a known 1-based line. Declarations with neither a usable location nor a stable source key are unresolved. Unlocated results, including any genuine probe observations, remain in the artifact without a fabricated annotation.
 

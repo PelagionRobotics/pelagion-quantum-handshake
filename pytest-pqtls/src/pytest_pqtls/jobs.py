@@ -17,7 +17,7 @@ NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}")
 MODULES = {"fixture": ("pytest", ["-q"]), "probe": ("pytest_pqtls.probe", []), "drift": ("pytest_pqtls.drift", ["check"])}
 # Enforcement exits; a completed report-only probe always exits 0.
 CHECK_EXITS = {
-    "probe": {"hybrid": 0, "classical": 1, "inconclusive": 2},
+    "probe": {"hybrid": 0, "classical": 1, "inconclusive": 2, "refused": 3},
     "drift": {"match": 0, "drift": 1, "inconclusive": 2},
 }
 _MANAGED_FIXTURE_ROOT = "_PQTLS_MANAGED_FIXTURE_ROOT"
@@ -98,14 +98,37 @@ def resolve_event(event, registry):
     return [(name, jobs[name]) for name in routes[kind]]
 
 
-def probe_requires_hybrid(args):
-    # --req is the shortest unique prefix; --re also matches both retry options.
+def _probe_flag(args, flag, shortest):
     for arg in args:
         if arg == "--":
             break
-        if arg.startswith("--req") and "--require-hybrid".startswith(arg):
+        if arg.startswith(shortest) and flag.startswith(arg):
             return True
     return False
+
+
+def probe_requires_hybrid(args):
+    # --req is the shortest unique prefix; --re also matches both retry options.
+    return _probe_flag(args, "--require-hybrid", "--req")
+
+
+def probe_fails_on_drift(args):
+    # No other probe option starts with --f.
+    return _probe_flag(args, "--fail-on-drift", "--f")
+
+
+def probe_writes_handshake(args):
+    # No other probe option starts with --w. The option takes a value, which may be attached with "=".
+    return _probe_flag([arg.split("=", 1)[0] for arg in args], "--write-handshake", "--w")
+
+
+def unrepeatable(job):
+    """Why a job that was interrupted must not be started again, or None when a second start does no harm."""
+    # An interrupted probe may already have replaced its handshake file. Started again, it would compare
+    # the new handshake with itself and report that nothing changed.
+    if job.get("kind") == "probe" and probe_writes_handshake(job.get("args") or []):
+        return "interrupted_handshake_write"
+    return None
 
 
 def captured_text(output):
@@ -304,11 +327,29 @@ def execute(event_id, name, job):
     # Both CLI checks print their observation before any requested metrics write.
     if publication_failed:
         return dict(report, status="error", level="error", reason="metrics_write_failed", exit_code=2)
+    if any(item.get("code") == "handshake_write_failed" for item in diagnostics):
+        return dict(report, status="error", level="error", reason="handshake_write_failed", exit_code=2)
     expected_exit = CHECK_EXITS[kind].get(status) if isinstance(status, str) else None
     if kind == "probe" and expected_exit is not None and not probe_requires_hybrid(job["args"]):
         expected_exit = 0
+    drift_exit = 0
+    if kind == "probe" and expected_exit == 0 and probe_fails_on_drift(job["args"]):
+        # A probe that passed its own policy exits 4 for a changed server, 2 when its comparison cannot tell.
+        finding = data.get("handshake_drift")
+        verdict = finding.get("status") if isinstance(finding, dict) else None
+        drift_exit = expected_exit = {"none": 0, "server_changed": 4}.get(
+            verdict if isinstance(verdict, str) else None, 2)
     if child_code != expected_exit:
         last = stderr.strip().splitlines()[-1:] or ["no diagnostic"]
         return dict(report, status="error", level="error", reason="check_failed", detail=last[0][:400], exit_code=2)
-    level = "info" if status in {"hybrid", "match"} else ("error" if status == "inconclusive" else "warning")
-    return dict(report, status=status, level=level, exit_code=2 if status == "inconclusive" else child_code)
+    if drift_exit and status != "inconclusive":
+        # The managed exit keeps its meanings. A comparison that cannot tell is incomplete evidence, which
+        # outranks a refused client, and a refused client outranks a changed server.
+        if drift_exit != 4:
+            return dict(report, status=status, level="error", reason="handshake_not_compared", exit_code=2)
+        if status != "refused":
+            return dict(report, status=status, level="warning", reason="handshake_drift", exit_code=1)
+    level = "info" if status in {"hybrid", "match"} else ("error" if status in {"inconclusive", "refused"} else "warning")
+    # Like an inconclusive one, a refused probe fails the job even when the check only reports.
+    exit_code = {"inconclusive": 2, "refused": 3}.get(status, child_code)
+    return dict(report, status=status, level=level, exit_code=exit_code)

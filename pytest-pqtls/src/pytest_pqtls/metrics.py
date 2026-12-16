@@ -7,7 +7,7 @@ import tempfile
 import time
 
 
-RESULTS = ("hybrid", "classical", "inconclusive")
+RESULTS = ("hybrid", "classical", "inconclusive", "refused")
 _LABEL = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,62}")
 
 

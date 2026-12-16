@@ -26,6 +26,8 @@ from packaging.requirements import Requirement
 from packaging.specifiers import SpecifierSet
 from packaging.version import Version
 
+from mtls_support import PKI, Server
+
 try:
     import tomllib
 except ModuleNotFoundError:  # pytest declares tomli on Python 3.10.
@@ -316,7 +318,7 @@ def test_installed_profile_and_exact_rc_wheel_evidence(
         assert (profile["platform"], profile["architecture"]) == ("Linux/WSL2", "x86_64")
         assert host["provenance"] == {
             "source": "Section 4 uv install on the canonical Linux/WSL2 validation host",
-            "platform": "Linux 6.6.87.2-microsoft-standard-WSL2 x86_64",
+            "platform": "Linux/WSL2 x86_64",
             "install_command": "uv python install --no-bin --no-config --no-progress --color never 3.15.0rc2",
             "section_4_entries": ["Section 4: WSL2 interpreter", "Section 4: editable install and provenance"],
         }
@@ -566,9 +568,21 @@ def test_unreviewed_markers_and_license_digests_are_not_eligible(audit):
     assert license_disposition("cffi==2.1.1", cffi) == "unknown"
 
 
+class _Closing:
+    """A local server that asks for a client certificate, sends no session ticket and closes without an alert."""
+
+    def __init__(self, folder):
+        self._pki = PKI(folder)
+        self._server = Server(self._pki, "http", tickets=0, hang_up="close")
+        self.url, self.ca_file = self._server.url, self._pki["ca.pem"]
+
+    def close(self):
+        self._server.__exit__(None, None, None)
+
+
 @pytest.mark.parametrize("reports", ["0", "1"])
-@pytest.mark.parametrize("refused", [False, True], ids=["hybrid", "refused"])
-def test_gitlab_job_with_loopback(tmp_path, request, reports, refused):
+@pytest.mark.parametrize("target", ["hybrid", "nothing-listening", "client-refused", "closed-after-handshake"])
+def test_gitlab_job_with_loopback(tmp_path, request, reports, target):
     if sys.platform != "linux":
         pytest.skip("GitLab Bash/TLS control runs on Linux/WSL2, not the Windows offline lane")
     system_path = "/usr/bin:/bin"
@@ -606,13 +620,19 @@ def test_gitlab_job_with_loopback(tmp_path, request, reports, refused):
             )
             wrapper.chmod(0o700)
 
-    fixture = request.getfixturevalue("pq_tls_server")
+    # The template has no inputs for a client certificate, so the server that demands one refuses the job.
+    if target == "closed-after-handshake":
+        fixture = _Closing(tmp_path / "pki")
+        request.addfinalizer(fixture.close)
+    else:
+        fixture = request.getfixturevalue("pq_mtls_server" if target == "client-refused" else "pq_tls_server")
     url = urlsplit(fixture.url)
     assert url.scheme == "https" and url.hostname == "127.0.0.1" and url.port
     with socket.socket() as reserved:
-        # Keep the refused target bound and non-listening for the entire job.
+        # Keep the unreachable target bound and non-listening for the entire job.
         reserved.bind(("127.0.0.1", 0))
-        target = f"https://127.0.0.1:{reserved.getsockname()[1]}" if refused else fixture.url
+        deployed = (f"https://127.0.0.1:{reserved.getsockname()[1]}" if target == "nothing-listening"
+                    else fixture.url)
         env = {
             "PATH": f"{launchers}:{system_path}",
             "HOME": str(tmp_path),
@@ -621,7 +641,7 @@ def test_gitlab_job_with_loopback(tmp_path, request, reports, refused):
             "PYTHONNOUSERSITE": "1",
             "PYTHONDONTWRITEBYTECODE": "1",
             "SSL_CERT_FILE": str(fixture.ca_file),
-            "DEPLOYED_URL": target,
+            "DEPLOYED_URL": deployed,
             "PQTLS_SERVICE": "orders",
             "PQTLS_ENVIRONMENT": "test",
             "PQTLS_ENFORCE": "1",
@@ -634,18 +654,32 @@ def test_gitlab_job_with_loopback(tmp_path, request, reports, refused):
             cwd=tmp_path, env=env, capture_output=True, text=True, timeout=15,
         )
 
-    assert run.returncode == (2 if refused else 0), (run.stdout, run.stderr)
+    # The job's exit is the exit of pqtls-check, 3 for a refused client included.
+    expected_exit, expected_result, expected_state = {
+        "hybrid": (0, "hybrid", "Hybrid"),
+        "nothing-listening": (2, "inconclusive", "Inconclusive"),
+        "client-refused": (3, "refused", "Refused"),
+        # The handshake completed and the group is known, and the job still fails as inconclusive.
+        "closed-after-handshake": (2, "inconclusive", "Inconclusive"),
+    }[target]
+    assert run.returncode == expected_exit, (run.stdout, run.stderr)
     result = tmp_path / "pqtls-result"
     check_json = (result / "check.json").read_text(encoding="utf-8")
     assert run.stdout.startswith(check_json)
     check = json.loads(check_json)
-    expected_result = "inconclusive" if refused else "hybrid"
     assert check["result"] == expected_result
-    if refused:
+    if target == "nothing-listening":
         assert (check["reason"], check["group"]) == ("connection_error", None)
     else:
         assert check["group"] == "X25519MLKEM768"
-    assert f'result="{expected_result}"}} 1' in (result / "check.prom").read_text(encoding="utf-8")
+    if target == "client-refused":
+        assert check["reason"] == "client_certificate_required"
+    if target == "closed-after-handshake":
+        assert check["reason"] == "closed_after_handshake"
+    metrics = (result / "check.prom").read_text(encoding="utf-8")
+    assert f'result="{expected_result}"}} 1' in metrics
+    assert all(f'result="{other}"}} 1' not in metrics
+               for other in {"hybrid", "classical", "inconclusive", "refused"} - {expected_result})
 
     expected_files = {"check.json", "check.prom"}
     deployment = "pipeline-local-job-local"
@@ -660,10 +694,7 @@ def test_gitlab_job_with_loopback(tmp_path, request, reports, refused):
         assert {key: state for key, state in states.items() if key != "probe"} == dict.fromkeys(
             ("fixture", "drift", "collector"), "Missing",
         )
-        if refused:
-            assert states["probe"] == "Inconclusive"
-        else:
-            assert states["probe"] == "Hybrid"
+        assert states["probe"] == expected_state
         assert f'>{states["probe"]}</strong>' in html
     assert {file.name for file in result.iterdir()} == expected_files
 

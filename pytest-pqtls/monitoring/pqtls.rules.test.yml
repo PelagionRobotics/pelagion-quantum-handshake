@@ -90,3 +90,125 @@ tests:
       - {eval_time: 3m, alertname: PQTLSPolicyDrift, exp_alerts: []}
       - {eval_time: 3m, alertname: PQTLSPolicyDriftInconclusive, exp_alerts: []}
       - {eval_time: 32m, alertname: PQTLSPolicyDrift, exp_alerts: []}
+  # A refused probe raises only the refused alert, and only while its snapshot is fresh.
+  - interval: 1m
+    input_series:
+      - series: 'pqtls_last_run_timestamp_seconds{service="api",environment="staging",check="deployed_endpoint"}'
+        values: '0+60x4 240x40'
+      - series: 'pqtls_last_run_observations{service="api",environment="staging",check="deployed_endpoint",result="hybrid"}'
+        values: '1 0 0 1 0x40'
+      - series: 'pqtls_last_run_observations{service="api",environment="staging",check="deployed_endpoint",result="classical"}'
+        values: '0x44'
+      - series: 'pqtls_last_run_observations{service="api",environment="staging",check="deployed_endpoint",result="inconclusive"}'
+        values: '0x44'
+      - series: 'pqtls_last_run_observations{service="api",environment="staging",check="deployed_endpoint",result="refused"}'
+        values: '0 1 1 0 1x40'
+    alert_rule_test:
+      - {eval_time: 0m, alertname: PQTLSClientRefused, exp_alerts: []}
+      - eval_time: 1m
+        alertname: PQTLSClientRefused
+        exp_alerts:
+          - exp_labels: {service: api, environment: staging, check: deployed_endpoint, severity: warning}
+            exp_annotations: {summary: 'Client authentication refused for api (deployed_endpoint)'}
+      - {eval_time: 1m, alertname: PQTLSCheckInconclusive, exp_alerts: []}
+      - {eval_time: 1m, alertname: PQTLSClassicalObserved, exp_alerts: []}
+      - {eval_time: 1m, alertname: PQTLSHybridRegression, exp_alerts: []}
+      - {eval_time: 3m, alertname: PQTLSClientRefused, exp_alerts: []}
+      - eval_time: 33m
+        alertname: PQTLSClientRefused
+        exp_alerts:
+          - exp_labels: {service: api, environment: staging, check: deployed_endpoint, severity: warning}
+            exp_annotations: {summary: 'Client authentication refused for api (deployed_endpoint)'}
+      - {eval_time: 35m, alertname: PQTLSClientRefused, exp_alerts: []}
+  # A run with a refused handshake is not a verified hybrid run; a snapshot without the refused
+  # series (written before it existed) is read as before.
+  - interval: 1m
+    input_series:
+      - series: 'pqtls_last_run_timestamp_seconds{service="api",environment="staging",check="client_fixture"}'
+        values: '0+60x6'
+      - series: 'pqtls_last_run_observations{service="api",environment="staging",check="client_fixture",result="hybrid"}'
+        values: '2x6'
+      - series: 'pqtls_last_run_observations{service="api",environment="staging",check="client_fixture",result="classical"}'
+        values: '0x6'
+      - series: 'pqtls_last_run_observations{service="api",environment="staging",check="client_fixture",result="inconclusive"}'
+        values: '0x6'
+      - series: 'pqtls_last_run_observations{service="api",environment="staging",check="client_fixture",result="refused"}'
+        values: '0 0 1 1 0 0'
+      - series: 'pqtls_last_run_timestamp_seconds{service="legacy",environment="staging",check="client_fixture"}'
+        values: '0+60x6'
+      - series: 'pqtls_last_run_observations{service="legacy",environment="staging",check="client_fixture",result="hybrid"}'
+        values: '3x6'
+      - series: 'pqtls_last_run_observations{service="legacy",environment="staging",check="client_fixture",result="classical"}'
+        values: '0x6'
+      - series: 'pqtls_last_run_observations{service="legacy",environment="staging",check="client_fixture",result="inconclusive"}'
+        values: '0x6'
+    promql_expr_test:
+      - expr: pqtls:verified_hybrid
+        eval_time: 1m
+        exp_samples:
+          - labels: 'pqtls:verified_hybrid{service="api",environment="staging",check="client_fixture"}'
+            value: 2
+          - labels: 'pqtls:verified_hybrid{service="legacy",environment="staging",check="client_fixture"}'
+            value: 3
+      - expr: pqtls:verified_hybrid
+        eval_time: 2m
+        exp_samples:
+          - labels: 'pqtls:verified_hybrid{service="legacy",environment="staging",check="client_fixture"}'
+            value: 3
+      - expr: pqtls:verified_hybrid
+        eval_time: 4m
+        exp_samples:
+          - labels: 'pqtls:verified_hybrid{service="api",environment="staging",check="client_fixture"}'
+            value: 2
+          - labels: 'pqtls:verified_hybrid{service="legacy",environment="staging",check="client_fixture"}'
+            value: 3
+    alert_rule_test:
+      - eval_time: 2m
+        alertname: PQTLSClientRefused
+        exp_alerts:
+          - exp_labels: {service: api, environment: staging, check: client_fixture, severity: warning}
+            exp_annotations: {summary: 'Client authentication refused for api (client_fixture)'}
+      - {eval_time: 4m, alertname: PQTLSClientRefused, exp_alerts: []}
+  # Hybrid runs that also had a refused handshake set no baseline, so later classical evidence
+  # is a first observation rather than a regression.
+  - interval: 1m
+    input_series:
+      - series: 'pqtls_last_run_timestamp_seconds{service="api",environment="staging",check="client_fixture"}'
+        values: '0+60x4'
+      - series: 'pqtls_last_run_observations{service="api",environment="staging",check="client_fixture",result="hybrid"}'
+        values: '1 1 0 0'
+      - series: 'pqtls_last_run_observations{service="api",environment="staging",check="client_fixture",result="classical"}'
+        values: '0 0 1 1'
+      - series: 'pqtls_last_run_observations{service="api",environment="staging",check="client_fixture",result="inconclusive"}'
+        values: '0x4'
+      - series: 'pqtls_last_run_observations{service="api",environment="staging",check="client_fixture",result="refused"}'
+        values: '1 1 0 0'
+    alert_rule_test:
+      - {eval_time: 2m, alertname: PQTLSHybridRegression, exp_alerts: []}
+      - eval_time: 2m
+        alertname: PQTLSClassicalObserved
+        exp_alerts:
+          - exp_labels: {service: api, environment: staging, check: client_fixture, severity: warning}
+            exp_annotations: {summary: 'Classical key exchange observed for api (client_fixture)'}
+  # The regression alert works the same when a current producer also writes refused 0.
+  - interval: 1m
+    input_series:
+      - series: 'pqtls_last_run_timestamp_seconds{service="api",environment="staging",check="deployed_endpoint"}'
+        values: '0+60x6'
+      - series: 'pqtls_last_run_observations{service="api",environment="staging",check="deployed_endpoint",result="hybrid"}'
+        values: '1 1 1 0 1 1'
+      - series: 'pqtls_last_run_observations{service="api",environment="staging",check="deployed_endpoint",result="classical"}'
+        values: '0 0 0 1 0 0'
+      - series: 'pqtls_last_run_observations{service="api",environment="staging",check="deployed_endpoint",result="inconclusive"}'
+        values: '0x6'
+      - series: 'pqtls_last_run_observations{service="api",environment="staging",check="deployed_endpoint",result="refused"}'
+        values: '0x6'
+    alert_rule_test:
+      - eval_time: 3m
+        alertname: PQTLSHybridRegression
+        exp_alerts:
+          - exp_labels: {service: api, environment: staging, check: deployed_endpoint, severity: high}
+            exp_annotations: {summary: 'Previously verified hybrid, now seeing classical for api'}
+      - {eval_time: 3m, alertname: PQTLSClassicalObserved, exp_alerts: []}
+      - {eval_time: 3m, alertname: PQTLSClientRefused, exp_alerts: []}
+      - {eval_time: 4m, alertname: PQTLSHybridRegression, exp_alerts: []}

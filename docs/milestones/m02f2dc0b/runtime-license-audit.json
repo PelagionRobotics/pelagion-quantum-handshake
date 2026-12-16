@@ -111,7 +111,7 @@
         },
         "provenance": {
           "source": "Section 4 uv install on the canonical Linux/WSL2 validation host",
-          "platform": "Linux 6.6.87.2-microsoft-standard-WSL2 x86_64",
+          "platform": "Linux/WSL2 x86_64",
           "install_command": "uv python install --no-bin --no-config --no-progress --color never 3.15.0rc2",
           "section_4_entries": ["Section 4: WSL2 interpreter", "Section 4: editable install and provenance"]
         },

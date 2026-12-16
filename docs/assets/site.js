@@ -119,12 +119,22 @@
     },
     {
       id: "words",
-      question: "What do Hybrid, Classical and Inconclusive mean?",
+      question: "What do Hybrid, Classical, Inconclusive and Refused mean?",
       keywords: ["classical", "inconclusive", "verdict", "status", "outcome", "mean", "means", "meaning", "definition"],
       answer: [
-        "Hybrid: the probe negotiated the target hybrid key-exchange group. Classical: it negotiated a recognized classical group. Inconclusive: the check could not establish either outcome. Read the reason and group fields for details."
+        "Hybrid: the probe negotiated the target hybrid key-exchange group. Classical: it negotiated a recognized classical group. Inconclusive: the check could not establish either outcome. Refused: the TLS handshake completed and the server then refused the client's certificate; the group is still what was negotiated. Read the reason and group fields for details."
       ],
       links: [link("ACCESSIBILITY.html#read-results-without-a-dashboard", "Read results without a dashboard")]
+    },
+    {
+      id: "mtls",
+      question: "Does it work with mutual TLS?",
+      keywords: ["mutual tls", "mtls", "mutual", "client certificate", "client certificates", "client cert", "client authentication", "client auth", "ssl_verify_client", "refused"],
+      answer: [
+        "Yes, the group check works on endpoints that ask for a client certificate, because TLS 1.3 settles the key exchange before the server checks the client. The probe can present a client certificate, and it reports a refusal that the server signals in the handshake as refused, together with the negotiated group.",
+        "A refusal at the HTTP level, as NGINX does it, is not visible to the probe."
+      ],
+      links: [link("pytest-pqtls/index.html#check-an-endpoint-that-asks-for-a-client-certificate", "Client certificates in the probe guide"), link("pytest-pqtls/nginx/index.html#require-client-certificates-with-nginx", "Measured NGINX behavior")]
     },
     {
       id: "motion",
@@ -141,7 +151,7 @@
       keywords: ["tested", "test", "tests", "verified", "verification", "ci", "coverage", "passes", "quality", "release", "how many tests", "pull request"],
       answer: [
         "The installed 0.10.1 wheel passed 737 tests in WSL on Python 3.15.1, with six skips for opt-in vectors, and its policy and drift checks passed against a real NGINX. Windows verification covers offline scans. Live cloud checks are deferred.",
-        "The current source has 743 tests. Every pull request runs them on Python 3.10 to 3.15, and on Python 3.15.1 they execute 87.9% of the toolkit's lines. Measured on 2026-12-10."
+        "The current source has 1,671 tests, counted on 2026-12-16. Every pull request runs them on Python 3.10 to 3.15. On the 0.10.1 source, measured on 2026-12-10, they executed 87.9% of the toolkit's lines on Python 3.15.1."
       ],
       links: [link("verification/0.10.1.html", "0.10.1 release checks"), link("LIMITATIONS.html#validation-status", "Validation status"), link("pytest-pqtls/TESTING.html#what-the-suite-contains", "What the suite contains")]
     },

@@ -27,6 +27,27 @@ DE2BCBF6 95581718 3995497C EA956AE5 15D22618 98FA0510
 15728E5A 8AACAA68 FFFFFFFF FFFFFFFF
 """.replace(" ", "").replace("\n", ""), 16)
 _SHA256_DIGEST_INFO = bytes.fromhex("3031300d060960864801650304020105000420")
+# Labels for key exchange names, by exact name: SSH algorithm names are case-sensitive. The names are those
+# of the IANA "Key Exchange Method Names" registry as read on 2026-12-08, and the "@" names OpenSSH lists.
+_KEX_CLASSES = {
+    "hybrid": (
+        "mlkem768x25519-sha256", "mlkem768nistp256-sha256", "mlkem1024nistp384-sha384",
+        "sntrup761x25519-sha512", "sntrup761x25519-sha512@openssh.com"),
+    "post_quantum": ("mlkem512-sha256", "mlkem768-sha256", "mlkem1024-sha384"),
+    "classical": (
+        "curve25519-sha256", "curve25519-sha256@libssh.org", "curve448-sha512",
+        "ecdh-sha2-nistp256", "ecdh-sha2-nistp384", "ecdh-sha2-nistp521", "ecmqv-sha2",
+        "diffie-hellman-group1-sha1", "diffie-hellman-group14-sha1", "diffie-hellman-group14-sha256",
+        "diffie-hellman-group15-sha512", "diffie-hellman-group16-sha512", "diffie-hellman-group17-sha512",
+        "diffie-hellman-group18-sha512", "diffie-hellman-group-exchange-sha1",
+        "diffie-hellman-group-exchange-sha256", "rsa1024-sha1", "rsa2048-sha256"),
+}
+_KEX_CLASS = {name: label for label, names in _KEX_CLASSES.items() for name in names}
+
+
+def classify_kex(name):
+    """Label one key exchange name. A name outside the table is unknown, whatever it resembles."""
+    return _KEX_CLASS.get(name, "unknown")
 
 
 def _base64(value, limit, reason="invalid_fixture"):
@@ -171,12 +192,16 @@ def _verify_recording(document, pin, modulus, evidence):
         if side in kexinit:
             raise ProtocolIssue("invalid_fixture")
         evidence["offered"][side], follows = _kexinit(raw)
+        evidence["kex"][side + "_offers_hybrid"] = any(
+            classify_kex(name) == "hybrid" for name in evidence["offered"][side]["kex"])
         kexinit[side] = raw
         guessed |= follows
 
     client, server = evidence["offered"]["client"], evidence["offered"]["server"]
     selection = {name: next((item for item in client[name] if item in server[name]), None) for name in _FIELDS}
     evidence["selected"] = selection
+    if selection["kex"] is not None:
+        evidence["kex"]["selected_class"] = classify_kex(selection["kex"])
     if None in selection.values():
         raise ProtocolIssue("no_common_algorithm")
     if guessed or selection != _PROFILE:
@@ -225,6 +250,8 @@ def _verify_recording(document, pin, modulus, evidence):
 
 def check_recording(name, config_path):
     evidence = new_evidence("ssh", name, observer="recorded_fixture", trust_mode="ssh_host_key_pin")
+    # Each label stays null until the recording holds what it is read from.
+    evidence["kex"] = {"selected_class": None, "client_offers_hybrid": None, "server_offers_hybrid": None}
     try:
         config_dir, root, target = load_configured_target(config_path, evidence)
         if target.get("mode") != "recorded":

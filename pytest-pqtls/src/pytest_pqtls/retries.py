@@ -6,10 +6,11 @@ import random
 import sys
 import time
 
-# Only retry transient operational failures. A TLS decision is evidence.
-REASONS = {"timeout", "dns", "name_resolution", "connection_error", "nginx_timeout",
+# Only retry transient operational failures. A TLS decision is evidence. A connection that ended
+# before the server's verdict carries no decision, so it is tried again like one that never opened.
+REASONS = {"timeout", "dns", "name_resolution", "connection_error", "closed_after_handshake", "nginx_timeout",
            "io_transient", "helper_timeout", "helper_busy"}
-OPERATIONS = {"probe", "config", "resolve", "hybrid_capable", "classical_only", "tls12",
+OPERATIONS = {"probe", "hybrid_only", "config", "resolve", "hybrid_capable", "classical_only", "tls12",
               "metrics", "helper_start"}
 DEFAULT = {"retries": 0, "delay": 0.25, "factor": 2, "cap": 10, "jitter": 0}
 KEYS = set(DEFAULT) | {"reason_limits", "operations"}

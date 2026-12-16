@@ -58,6 +58,26 @@ Store one UTF-8 JSON object in an operator-controlled directory. The registry is
 
 The adapter needs descriptor-relative no-follow opens as available on Linux/WSL. It fails closed on runtimes without them, including native Windows. It opens ancestors by directory descriptor, rejects symlinks, reparse points, multiply linked inputs and nonregular leaves, and reads only the named files. Keep the registry directory and temporary-file location under operator control. Supply sanitized sources and evidence; reports can contain source-relative locations, route fragments, origins and other authorized evidence fields.
 
+### Client certificates
+
+These fields are in the source tree. The 0.10.1 wheel and earlier wheels do not have them, so install the toolkit from this checkout first (`python -m pip install -e .` in `pytest-pqtls/`).
+
+An HTTPS target can present a client certificate. Add `client_cert` and `client_key`, and `client_key_passphrase_env` (the name of an environment variable of the server process) for an encrypted key:
+
+```json
+"orders-mtls": {"host": "127.0.0.1", "port": 8443, "ca_file": "fixture.pem",
+                "client_cert": "client.pem", "client_key": "client.key",
+                "client_key_passphrase_env": "ORDERS_KEY_PASSPHRASE"}
+```
+
+The two files live under the registry's CA root, the same allow-listed root as `ca_file`.
+
+- **How the key is handled.** The key is never copied and never read into Python. The server validates the file under its existing rules (allow-listed root, no symlinks, one hard link, a 64 KiB size limit) and hands OpenSSL that same open file through `/proc/self/fd`. This works on Linux only. On other systems a check with a client certificate returns `inconclusive` with `reason: "unsupported_runtime"`.
+- **Startup rule.** The registry is rejected at startup if a client certificate or key path is also a CA file, an evidence path or a source file. Names are compared without regard to case.
+- **Limits.** The certificate and key are not digest-pinned, as sources and evidence are. The same directory reached through a second mount cannot be recognised by name.
+
+When the server refuses the client after the TLS handshake, `check_https` returns `result: "refused"` with `reason`, `group` and `alert`; see the [probe guide](../README.md#check-an-endpoint-that-asks-for-a-client-certificate) for the result and its reasons.
+
 ## Tools and results
 
 After [initialization](https://modelcontextprotocol.io/specification/2025-11-25/basic/lifecycle), `tools/list` advertises exactly these [tools](https://modelcontextprotocol.io/specification/2025-11-25/server/tools). Each accepts an object with exactly one required string: the registry name, at most 64 ASCII characters.

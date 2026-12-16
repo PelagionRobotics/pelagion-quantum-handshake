@@ -25,7 +25,7 @@ The banner at the top of the README animates once, for under four seconds, and s
 
 ## Read results without a dashboard
 
-Endpoint results are written as words. **Hybrid** means the probe negotiated the target hybrid key-exchange group. **Classical** means it negotiated a recognized classical group. **Inconclusive** means the check could not establish either outcome. Read the accompanying `reason` and `group` for details. An unresolved source finding is a mapping issue and has its own field.
+Endpoint results are written as words. **Hybrid** means the probe negotiated the target hybrid key-exchange group. **Classical** means it negotiated a recognized classical group. **Inconclusive** means the check could not establish either outcome. **Refused** means the TLS handshake completed and the server then refused the client's certificate with a TLS alert; the `group` is still what was negotiated, and `alert` names the server's alert. Read the accompanying `reason` and `group` for details. An unresolved source finding is a mapping issue and has its own field.
 
 The [sample HTML report](local-example/report/report.html) has headings for the deployed endpoint, application fixture, policy drift and live NGINX traffic. Open the file in a browser and use heading navigation to move between observations. The [same report in JSON](local-example/report/report.json) exposes those observations in its `sections` array. The [Markdown documentation index](docs/README.md) provides text links to the project guides. These paths can be used without opening Grafana or a PDF.
 

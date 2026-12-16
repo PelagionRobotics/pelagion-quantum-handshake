@@ -1,6 +1,6 @@
 # CI checks
 
-The [GitLab deployment check](gitlab-pqtls.yml) is unchanged. The [GitHub PR composite](../../.github/actions/pqtls-pr-check/action.yml) is a separate, offline source comparison, not a deployment or TLS check.
+The [GitLab deployment check](gitlab-pqtls.yml) has no inputs for a client certificate. It passes the exit code of `pqtls-check` through as the job's exit, including 3 when the server refused the client's certificate. Exit 3 comes from the `pqtls-check` of the source tree. The 0.10.1 wheel and earlier wheels do not have the `refused` result: with them the same server reads `hybrid` or `classical`. The [GitHub PR composite](../../.github/actions/pqtls-pr-check/action.yml) is a separate, offline source comparison, not a deployment or TLS check.
 
 ## Local PR gate
 

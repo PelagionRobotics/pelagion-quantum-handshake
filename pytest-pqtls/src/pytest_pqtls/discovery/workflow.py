@@ -8,7 +8,7 @@ import re
 import traceback
 from urllib.parse import urlsplit
 
-from .. import probe, retries
+from .. import client_auth, probe, retries
 from . import sarif
 from .model import https_origin
 from .scan import scan_for_cli
@@ -27,8 +27,9 @@ def load_targets(filename):
             or not isinstance(data["targets"], list) or not data["targets"]):
         raise ValueError("supply a JSON object with a non-empty targets list")
     targets = {}
+    base = Path(filename).resolve().parent
     for entry in data["targets"]:
-        if not isinstance(entry, dict) or set(entry) - {"origin", "route_roots", "env_keys"}:
+        if not isinstance(entry, dict) or set(entry) - {"origin", "route_roots", "env_keys", *client_auth.FIELDS}:
             raise ValueError("unknown target configuration field")
         origin = https_origin(entry.get("origin"), config=True)
         if origin in targets:
@@ -39,15 +40,22 @@ def load_targets(filename):
         keys = strings(entry.get("env_keys", []), "env_keys")
         if any(not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", key) for key in keys):
             raise ValueError("env_keys must contain environment variable names")
-        targets[origin] = ([PurePosixPath(s) for s in roots], set(keys))
+        for field in client_auth.FIELDS:
+            if field in entry and not isinstance(entry[field], str):
+                raise ValueError(f"{field} must be a non-empty string")
+        credentials = client_auth.credentials(*(entry.get(field) for field in client_auth.FIELDS))
+        if credentials is not None:
+            # Relative to the configuration file, like a registry's paths, not the working directory.
+            credentials = credentials._replace(cert=str(base / credentials.cert), key=str(base / credentials.key))
+        targets[origin] = ([PurePosixPath(s) for s in roots], set(keys), credentials)
     return targets
 
 
 def match(finding, targets):
     if finding["kind"] == "route":
         file = PurePosixPath(finding["file"])
-        matches = [(len(root.parts), origin) for origin, (roots, _) in targets.items()
-                   for root in roots if file.is_relative_to(root)]
+        matches = [(len(root.parts), origin) for origin, spec in targets.items()
+                   for root in spec[0] if file.is_relative_to(root)]
         if matches:
             longest = max(length for length, _ in matches)
             return sorted({origin for length, origin in matches if length == longest}), None
@@ -57,7 +65,7 @@ def match(finding, targets):
         return ([origin], None) if origin in targets else ([], "origin_not_configured")
     key = finding["env_key"]
     if key:
-        matches = [origin for origin, (_, keys) in targets.items() if key in keys]
+        matches = [origin for origin, spec in targets.items() if key in spec[1]]
         if len(matches) == 1:
             return matches, None
         return [], "ambiguous_env_mapping" if matches else "env_key_needs_mapping"
@@ -77,11 +85,13 @@ def run(inventory, targets, ca_file, timeout, policy, *, on_check=None):
         if on_check is not None:
             on_check(f"TLS check {index}/{len(selected)} | {origin}")
         url = urlsplit(origin)
-        result, reason, group = retries.retry(
-            policy, "probe", lambda: probe.check_endpoint(url.hostname, url.port or 443, ca_file, timeout),
+        credentials = targets[origin][2] if len(targets[origin]) > 2 else None
+        extra = {} if credentials is None else {"credentials": credentials}
+        observation = retries.retry(
+            policy, "probe", lambda: probe.check_endpoint(url.hostname, url.port or 443, ca_file, timeout, **extra),
             lambda item: item[1] if item[0] == "inconclusive" else None,
         )
-        checks[origin] = {"result": result, "reason": reason, "group": group}
+        checks[origin] = probe.observed(observation)
     inventory.update({"endpoint_checks": checks, "unresolved_findings": unresolved,
                       "unmatched_configured_origins": sorted(targets.keys() - selected)})
     return inventory
@@ -92,6 +102,8 @@ def gate(report):
     if (not results or report["diagnostics"] or report["unresolved_findings"]
             or "inconclusive" in results):
         return 2
+    if "refused" in results:
+        return 3
     return 1 if "classical" in results else 0
 
 
@@ -101,7 +113,7 @@ def main(argv=None):
     parser.add_argument("--config", required=True, help="Deployment targets JSON")
     parser.add_argument("--ca-file", help="CA bundle for the configured deployments")
     parser.add_argument("--timeout", type=float, default=5.0)
-    parser.add_argument("--require-hybrid", action="store_true", help="Fail on classical or missing evidence")
+    parser.add_argument("--require-hybrid", action="store_true", help="Fail on classical, refused or missing evidence")
     retries.add_options(parser)
     parser.add_argument("--no-progress", action="store_true", help="Suppress terminal progress")
     parser.add_argument("--format", choices=("json", "sarif"), default="json", help="Report format (default: json)")
@@ -111,14 +123,18 @@ def main(argv=None):
         if not math.isfinite(args.timeout) or args.timeout <= 0:
             raise ValueError("timeout must be positive and finite")
         targets = load_targets(args.config)
+        for spec in targets.values():
+            client_auth.guard_keylog(spec[2], [("--config", args.config), ("--ca-file", args.ca_file),
+                                               ("--retry-config", args.retry_config)])
         policy = retries.load_policy(args.retry_config, args.retries)
         inventory = scan_for_cli(args.repository, terminal)
         report = run(inventory, targets, args.ca_file, args.timeout, policy,
                      on_check=terminal.message if terminal.enabled else None)
         if terminal.enabled:
             counts = Counter(item["result"] for item in report["endpoint_checks"].values())
+            refused = f"{counts['refused']} refused | " if counts["refused"] else ""
             terminal.message(f"{counts['hybrid']} hybrid | {counts['classical']} classical | "
-                             f"{counts['inconclusive']} inconclusive | "
+                             f"{counts['inconclusive']} inconclusive | {refused}"
                              f"{report['unresolved_findings']} unresolved findings")
         text = json.dumps(sarif.to_sarif(report) if args.format == "sarif" else report, indent=2)
     except (OSError, ValueError) as exc:

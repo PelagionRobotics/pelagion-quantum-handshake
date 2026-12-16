@@ -2,13 +2,14 @@ import errno
 import hashlib
 import json
 import os
+import socket
 import ssl
 import subprocess
 from types import SimpleNamespace
 
 import pytest
 
-from pytest_pqtls import drift
+from pytest_pqtls import client_auth, drift
 
 
 @pytest.mark.parametrize("data", [{}, [], {"version": True}, {"sha256": "nope"}])
@@ -49,6 +50,12 @@ _ACCEPT_CLASSICAL = {"outcome": "accepted", "group": "X25519", "version": "TLSv1
 _ACCEPT_TLS12 = {"outcome": "accepted", "group": "X25519", "version": "TLSv1.2"}
 _REJECT = {"outcome": "rejected", "reason": "SSLV3_ALERT_HANDSHAKE_FAILURE"}
 _UNKNOWN = {"outcome": "unknown", "reason": "tls_error"}
+# The handshake completed, and the connection ended before the server's verdict on this client.
+_CLOSED_HYBRID = dict(_ACCEPT_HYBRID, outcome="unknown", reason="closed_after_handshake")
+_CLOSED_CLASSICAL = dict(_ACCEPT_CLASSICAL, outcome="unknown", reason="closed_after_handshake")
+_CLOSED_TLS12 = dict(_ACCEPT_TLS12, outcome="unknown", reason="closed_after_handshake")
+_REFUSED_HYBRID = dict(_ACCEPT_HYBRID, outcome="refused", reason="client_certificate_required",
+                       alert="certificate_required")
 
 
 @pytest.mark.parametrize("policy,hybrid,classical,tls12,want", [
@@ -64,9 +71,47 @@ _UNKNOWN = {"outcome": "unknown", "reason": "tls_error"}
     ("prefer-hybrid", _ACCEPT_CLASSICAL, _ACCEPT_CLASSICAL, None, "drift"),
     ("prefer-hybrid", _UNKNOWN, _REJECT, None, "inconclusive"),
     ("prefer-hybrid", dict(_ACCEPT_HYBRID, group=None), _ACCEPT_CLASSICAL, None, "inconclusive"),
+    # A closed offer is judged by the group it shows: drift when the policy forbids it, never a match.
+    ("require-hybrid", _ACCEPT_HYBRID, _CLOSED_CLASSICAL, _REJECT, "drift"),
+    ("require-hybrid", _ACCEPT_HYBRID, _REJECT, _CLOSED_TLS12, "drift"),
+    ("require-hybrid", _CLOSED_CLASSICAL, _REJECT, _REJECT, "drift"),
+    ("require-hybrid", _CLOSED_HYBRID, _REJECT, _REJECT, "inconclusive"),
+    ("require-hybrid", _ACCEPT_HYBRID, dict(_CLOSED_CLASSICAL, group=None), _REJECT, "inconclusive"),
+    ("prefer-hybrid", _CLOSED_CLASSICAL, _ACCEPT_CLASSICAL, None, "drift"),
+    ("prefer-hybrid", _CLOSED_HYBRID, _ACCEPT_CLASSICAL, None, "inconclusive"),
+    ("prefer-hybrid", _ACCEPT_HYBRID, _CLOSED_CLASSICAL, None, "inconclusive"),
+    ("prefer-hybrid", _ACCEPT_HYBRID, _UNKNOWN, None, "inconclusive"),
 ])
 def test_runtime_verdict_table(monkeypatch, policy, hybrid, classical, tls12, want):
     # The DRIFT.md runtime table, without NGINX: one result per offer.
+    result, offers = runtime_result(monkeypatch, policy, hybrid, classical, tls12)
+    assert result["status"] == want, result
+    assert len(offers) == (3 if policy == "require-hybrid" else 2)
+
+
+@pytest.mark.parametrize(("hybrid", "classical", "status", "named"), [
+    pytest.param(_ACCEPT_HYBRID, _ACCEPT_CLASSICAL, "drift", {}, id="drift"),
+    pytest.param(_ACCEPT_HYBRID, _CLOSED_CLASSICAL, "drift", {"reason": "closed_after_handshake"}, id="closed"),
+    pytest.param(_CLOSED_HYBRID, _ACCEPT_CLASSICAL, "drift", {"reason": "closed_after_handshake"},
+                 id="closed-beside-the-offer-that-drifted"),
+    pytest.param(_REFUSED_HYBRID, _ACCEPT_CLASSICAL, "drift", {"refusal": "client_certificate_required"},
+                 id="refused"),
+    pytest.param(_REFUSED_HYBRID, _CLOSED_CLASSICAL, "drift",
+                 {"refusal": "client_certificate_required", "reason": "closed_after_handshake"}, id="both"),
+    # An offer that never completed its handshake is not named beside drift: it has its own line.
+    pytest.param(_UNKNOWN, _ACCEPT_CLASSICAL, "drift", {}, id="unknown-without-a-group"),
+    pytest.param(_REFUSED_HYBRID, _REJECT, "inconclusive", {"reason": "client_certificate_required"},
+                 id="refused-nothing-forbidden"),
+    pytest.param(_CLOSED_HYBRID, _REJECT, "inconclusive", {}, id="closed-nothing-forbidden"),
+])
+def test_drift_names_what_kept_the_server_from_a_verdict(monkeypatch, hybrid, classical, status, named):
+    result, _ = runtime_result(monkeypatch, "require-hybrid", hybrid, classical, _REJECT)
+    assert {key: value for key, value in result.items() if key not in ("peer", "probes")} == {
+        "status": status, **named}
+
+
+def runtime_result(monkeypatch, policy, hybrid, classical, tls12):
+    """endpoint_result() for these answers to its offers, and the offers it made."""
     monkeypatch.setattr(ssl, "SSLSocket", SimpleNamespace(group=True))
     monkeypatch.setattr(ssl, "SSLContext", SimpleNamespace(set_groups=True))
     offers = []
@@ -78,10 +123,8 @@ def test_runtime_verdict_table(monkeypatch, policy, hybrid, classical, tls12, wa
         return dict(hybrid if groups.startswith("*") else classical)
 
     monkeypatch.setattr(drift, "handshake", handshake)
-    args = SimpleNamespace(connect_ip="127.0.0.1", timeout=1, ca_file=None, retry_policy={})
-    result = drift.endpoint_result({"origin": "https://example.test", "policy": policy}, args)
-    assert result["status"] == want, result
-    assert len(offers) == (3 if policy == "require-hybrid" else 2)
+    args = SimpleNamespace(connect_ip="127.0.0.1", timeout=1, ca_file=None, retry_policy={"retries": 0})
+    return drift.endpoint_result({"origin": "https://example.test", "policy": policy}, args), offers
 
 
 def nginx_dump(*paths):
@@ -269,3 +312,14 @@ def test_create_only_preserves_destination_entry(drift_check, tmp_path, monkeypa
         assert dest.readlink() == target and not target.exists()
     else:
         assert dest.read_bytes() == b"concurrent contents"
+
+
+def test_client_certificate_on_a_runtime_without_client_sigalg_stops_before_connecting(monkeypatch):
+    monkeypatch.setattr(ssl.SSLContext, "set_groups", lambda self, groups: None, raising=False)
+    monkeypatch.setattr(ssl.SSLSocket, "group", lambda self: None, raising=False)
+    monkeypatch.delattr(ssl.SSLSocket, "client_sigalg", raising=False)
+    for name in ("create_connection", "getaddrinfo"):
+        monkeypatch.setattr(socket, name, lambda *a, **k: pytest.fail("must not connect"))
+    args = SimpleNamespace(credentials=client_auth.Credentials("client.pem", "client.key", None))
+    assert drift.endpoint_result({"origin": "https://localhost", "policy": "require-hybrid"}, args) == {
+        "status": "inconclusive", "reason": "unsupported_runtime"}

@@ -29,6 +29,25 @@ Run `pqtls-check https://your-host --require-hybrid` with the appropriate trust 
 
 The collector reports groups for completed logged requests. Handshakes rejected before HTTP produce no access-log record under the tested configuration. Use handshake-level telemetry at the terminator when you need counts of rejected clients. Neither profile provides post-quantum certificate signatures or application-layer protections. Maintain the endpoint's normal certificate chain, authentication and authorization as part of your usual deployment.
 
+## Require client certificates with NGINX
+
+The client certificate options that this section uses are in the source tree. The 0.10.1 wheel and earlier wheels do not have them, so install the toolkit from this checkout first (`python -m pip install -e .` in `pytest-pqtls/`).
+
+With `ssl_verify_client`, NGINX asks the client for a certificate. It completes the TLS handshake first and refuses the client at the HTTP level, so the toolkit's checks see something different from the HTTP client. This table was measured on loopback with NGINX 1.30.8 built against OpenSSL 3.5.9, `ssl_verify_client on`, the [required profile](policies/require-hybrid.conf) and the collector's access-log format:
+
+| Client | TLS handshake | HTTP request | NGINX `$ssl_client_verify` |
+| --- | --- | --- | --- |
+| Valid certificate | Completes, X25519MLKEM768 | 200 | `SUCCESS` |
+| No certificate | Completes, X25519MLKEM768 | 400 "No required SSL certificate was sent" | `NONE` |
+| Expired certificate | Completes, X25519MLKEM768 | 400 "The SSL certificate error" | `FAILED:certificate has expired` |
+| Certificate from an untrusted CA | Completes, X25519MLKEM768 | 400 "The SSL certificate error" | `FAILED:unable to verify the first certificate` |
+
+- **What the probe sees.** NGINX never refuses at the TLS level, so `pqtls-check` reports the negotiated group in all four cases. The result is `hybrid` with `client_certificate: "presented"` for the valid, the expired and the untrusted certificate, and `hybrid` without that field when no certificate is configured. The probe sends no HTTP request, so it cannot see the refusal. `presented` means the certificate was sent, not that NGINX accepted it. The result `refused` appears for servers that refuse during the handshake, which was measured with a Python `ssl` server that requires a certificate. See the [probe guide](../README.md#check-an-endpoint-that-asks-for-a-client-certificate).
+- **Access log.** A handshake-only connection, which is what the probe makes, writes no access-log line.
+- **What the collector sees.** The collector reads the format `pqtls1|$ssl_protocol|$ssl_curve`. NGINX wrote the same line for all four clients, so the [collector](../collector/README.md) counts four hybrid requests and cannot tell an accepted client from a refused one. This follows from the log lines the real NGINX wrote and from the collector's source; the collector binary itself was not run on this traffic locally.
+
+To reproduce the table, build the test NGINX with `nginx/build-test-nginx.sh <prefix>` and run `python3.15 nginx/test_mtls.py --nginx <prefix>/sbin/nginx`. The build script takes an absolute, new or empty prefix, uses pinned OpenSSL, NGINX and PCRE2 sources that it checks against SHA-256 values, needs no sudo and removes its build trees. The [validation guide](../TESTING.md#verify-mutual-tls-against-nginx) has the details.
+
 ## Detect later policy changes
 
 Use the [disk and runtime drift check](DRIFT.md) to compare a reviewed baseline with the effective behavior of a running endpoint.
