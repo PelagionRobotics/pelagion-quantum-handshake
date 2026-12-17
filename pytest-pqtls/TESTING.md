@@ -103,16 +103,16 @@ VIRTUAL_ENV=.venv uv pip install -e '.[test]'
 PQTLS_REQUIRE_HYBRID=1 .venv/bin/python -m pytest -q -n 2 tests examples
 ```
 
-**Current measurements.** The rows marked "this tree" were measured on 2026-12-16 on this source tree, which holds the work after 0.10.1 and has 1,671 tests. The row marked "before the fixes of 2026-12-14" was measured that day on the tree before its fixes, which had 1,490 tests. GitHub Actions ran that tree on 2026-12-14 and every check passed: Python 3.10 to 3.14 gave 1,194 passed and 296 skipped each, Python 3.10 with a Python 3.15 helper 1,242 passed and 248 skipped, Python 3.15 with `PQTLS_REQUIRE_HYBRID=1` 1,482 passed and 8 skipped, and the collector job 12 unit tests. On 2026-12-15 it ran the tree of that day, which had 1,650 tests, and every check passed: Python 3.10 to 3.14 gave 1,277 passed and 373 skipped each, Python 3.10 with a Python 3.15 helper 1,332 passed and 318 skipped, and Python 3.15 with `PQTLS_REQUIRE_HYBRID=1` 1,642 passed and 8 skipped. In the same run the collector job passed its 12 unit tests and the file-following scenarios, the NGINX job passed the mutual TLS check, the policies, the drift checker and the collector's live scenario, and the alert rule job passed both rule suites. The rows marked 0.10.1 were measured on 2026-12-10 on the source that version 0.10.1 is built from, which had 743 tests, and were not repeated on this tree. The CI workflow on GitHub Actions reproduced the first three of those with the same counts, and its Python 3.11 to 3.14 jobs gave the fourth. The packaged wheel has its own [release checks](../verification/0.10.1.md).
+**Current measurements.** The rows marked "this tree" were measured on 2026-12-16 on this source tree, which holds the work after 0.10.1 and has 1,935 tests. The row marked "before the fixes of 2026-12-14" was measured that day on the tree before its fixes, which had 1,490 tests. GitHub Actions ran that tree on 2026-12-14 and every check passed: Python 3.10 to 3.14 gave 1,194 passed and 296 skipped each, Python 3.10 with a Python 3.15 helper 1,242 passed and 248 skipped, Python 3.15 with `PQTLS_REQUIRE_HYBRID=1` 1,482 passed and 8 skipped, and the collector job 12 unit tests. On 2026-12-15 it ran the tree of that day, which had 1,650 tests, and every check passed: Python 3.10 to 3.14 gave 1,277 passed and 373 skipped each, Python 3.10 with a Python 3.15 helper 1,332 passed and 318 skipped, and Python 3.15 with `PQTLS_REQUIRE_HYBRID=1` 1,642 passed and 8 skipped. In the same run the collector job passed its 12 unit tests and the file-following scenarios, the NGINX job passed the mutual TLS check, the policies, the drift checker and the collector's live scenario, and the alert rule job passed both rule suites. The rows marked 0.10.1 were measured on 2026-12-10 on the source that version 0.10.1 is built from, which had 743 tests, and were not repeated on this tree. The CI workflow on GitHub Actions reproduced the first three of those with the same counts, and its Python 3.11 to 3.14 jobs gave the fourth. The packaged wheel has its own [release checks](../verification/0.10.1.md).
 
 **Two sets of tools.** The figures for this tree come from two sets of tools. Each was installed for its runs, in WSL2. The runs of 2026-12-09 used Python 3.15.3, OpenSSL 3.5.10, NGINX 1.30.8 built with that OpenSSL, and promtool 3.16.0. The runs of 2026-12-14 to 2026-12-16 used CPython 3.15.1 and 3.12.15 from uv, OpenSSL 3.5.9, NGINX 1.30.8 built with that OpenSSL, and promtool 2.53.3. Every figure in these guides carries its date, and the date says which set it came from.
 
 | Source | Runtime | `PQTLS_REQUIRE_HYBRID` | Result |
 |---|---|---|---|
-| This tree | Linux x86-64, uv CPython 3.15.1, OpenSSL 3.5.9 | `1` | 1,663 passed, 8 skipped (opt-in vectors and release-only checks) |
-| This tree | Linux x86-64, uv CPython 3.12.15, OpenSSL 3.5.9 | unset | 1,298 passed, 373 skipped |
-| This tree | Linux x86-64, uv CPython 3.12.15 with a CPython 3.15.1 helper (`--pqtls-python`) | unset | 1,356 passed, 315 skipped |
-| This tree | Windows 11, uv CPython 3.15.1, OpenSSL 3.5.9 | `1` | 1,433 passed, 234 skipped, 4 failed |
+| This tree | Linux x86-64, uv CPython 3.15.1, OpenSSL 3.5.9 | `1` | 1,927 passed, 8 skipped (opt-in vectors and release-only checks) |
+| This tree | Linux x86-64, uv CPython 3.12.15, OpenSSL 3.5.9 | unset | 1,562 passed, 373 skipped |
+| This tree | Linux x86-64, uv CPython 3.12.15 with a CPython 3.15.1 helper (`--pqtls-python`) | unset | 1,620 passed, 315 skipped |
+| This tree | Windows 11, uv CPython 3.15.0rc3, OpenSSL 3.5.9 | `1` | 1,697 passed, 234 skipped, 4 failed |
 | Before the fixes of 2026-12-14 | Linux x86-64, Ubuntu CPython 3.12.3, OpenSSL 3.0.13, with a CPython 3.15.1 helper | unset | 1,217 passed, 245 skipped, 28 failed and 3 errors. A client on OpenSSL 3.0 cannot offer the hybrid group, so the fixtures observed X25519 |
 | 0.10.1 | Linux x86-64, uv CPython 3.15.1, OpenSSL 3.5.9 | `1` | 735 passed, 8 skipped (opt-in vectors and release-only checks) |
 | 0.10.1 | Linux x86-64, uv CPython 3.10.22, OpenSSL 3.5.9 | unset | 642 passed, 101 skipped |
@@ -121,33 +121,34 @@ PQTLS_REQUIRE_HYBRID=1 .venv/bin/python -m pytest -q -n 2 tests examples
 | 0.10.1 | Linux x86-64, Ubuntu CPython 3.12.3, OpenSSL 3.0.13 | `1` | 24 failed and 19 errors, as intended for an unsupported runtime |
 | 0.10.1 | Windows 11, CPython 3.12 | unset | 553 passed, 187 skipped, 3 failed |
 
-The Windows failures come from the tests' platform assumptions. The first three below fail on both Windows rows. The fourth needs group inspection, so CPython 3.12 skips it. Most of the 234 skips on Windows are tests that need POSIX features: descriptor-relative opens, a POSIX shell, named pipes, process groups. Release verification on Windows covers offline scans only; see [Limitations](../LIMITATIONS.md).
+The Windows failures come from the tests' platform assumptions. The first three below fail on both Windows rows. The fourth needs group inspection, so CPython 3.12 skips it. The fifth needs it too, and it fails only now and then. Most of the 234 skips on Windows are tests that need POSIX features: descriptor-relative opens, a POSIX shell, named pipes, process groups. Release verification on Windows covers offline scans only; see [Limitations](../LIMITATIONS.md).
 
 - `tests/test_execution.py::test_stream_delivers_before_eof` waits on a pipe with `select`, which Windows supports only for sockets (WinError 10038).
 - `tests/test_drift.py::test_multiline_dump_path_preserves_include_through_directory_alias` creates a file name containing a colon and a newline, which Windows rejects.
 - `tests/test_drift.py::test_create_only_preserves_destination_entry[dangling-symlink]` compares a symlink target, and Windows returns it with a `\\?\` prefix.
 - `tests/test_probe.py::test_local_failure_emits_inconclusive_snapshot[refused-connection_error]` gives the probe 0.5 s to see a refused connection. Windows took 2.03 s to refuse a connection to a loopback port that does not listen, so the probe reports `timeout`.
+- `tests/test_fixture_mtls.py::test_every_handshake_made_to_read_one_refusal_is_counted[lost-twice-then-read]` counts the handshakes that a client needs to read one refusal. On a busy Windows computer a connection reset can discard the alert, and the client then needs one more. On Linux it passed 600 of 600 runs under load.
 
 Give a run on Windows its own `--basetemp`, as the Windows row for this tree had. Both rows of `tests/test_execution.py::test_event_triggered_fixture_reports_suite_outcome` start an inner pytest and pass it the interpreter's path as a separate argument. Pytest then takes a folder above both the test and the interpreter as its root, and lists every folder on the way down. With the test files in a very full system temp folder, each row took 34 to 60 s instead of 2.2 s, and in one full run both failed because the inner pytest ended with exit 2.
 
 ## What the suite contains
 
-**Current measurement, 2026-12-16, of this source tree,** which holds the work after 0.10.1. The Python suite has 1,671 tests in 33 files. They come from 558 test functions, many of which run with several inputs. The test code is 13,928 lines, for 8,992 lines of toolkit source in 36 files. The Rust collector has 12 unit tests of its own, last run on 2026-12-14. The collector's smoke harness and the suites that need NGINX, promtool or Alertmanager are not part of these counts.
+**Current measurement, 2026-12-16, of this source tree,** which holds the work after 0.10.1. The Python suite has 1,935 tests in 34 files. They come from 572 test functions, many of which run with several inputs. The test code is 15,667 lines, for 9,988 lines of toolkit source in 36 files. The Rust collector has 12 unit tests of its own, last run on 2026-12-14. The collector's smoke harness and the suites that need NGINX, promtool or Alertmanager are not part of these counts.
 
 | Area | Tests | Test files |
 |---|---|---|
 | Client certificates (mutual TLS): the loading and the refusal verdict, the probe, the drift check, the fixture, the MCP server, the scan check and the upload demo | 498 | `test_client_auth.py`, `test_mtls_probe.py`, `test_mtls_drift.py`, `test_fixture_mtls.py`, `test_mtls_mcp.py`, `test_mtls_scan_check.py`, `test_mtls_handshake.py`, `examples/test_upload_mtls.py` |
 | Handshake comparison and the hybrid-only offer | 294 | `test_handshake.py`, `test_hybrid_only_offer.py` |
-| Source discovery and inventories: HTTP routes and clients, source and infrastructure cryptography, packet captures | 204 | `test_discovery.py`, `test_discovery_hardening.py`, `test_crypto_inventory.py`, `test_infra_inventory.py`, `test_pcap.py` |
+| Source discovery and inventories: HTTP routes and clients, source and infrastructure cryptography, packet captures | 406 | `test_discovery.py`, `test_discovery_destinations.py`, `test_discovery_hardening.py`, `test_crypto_inventory.py`, `test_infra_inventory.py`, `test_pcap.py` |
 | Protocol checks: SSH, SMTP, IMAP, POP3 and PostgreSQL | 124 | `test_protocol_ssh.py`, `test_protocol_mail.py`, `test_protocol_postgres.py` |
 | SARIF, CycloneDX CBOM, MCP tools and the pull-request gate | 123 | `test_sarif.py`, `test_cbom.py`, `test_mcp.py`, `test_pr_gate.py` |
 | TLS measurements: fixture, endpoint probe, drift and the upload demo | 113 | `test_fixture.py`, `test_probe.py`, `test_drift.py`, `examples/test_upload.py` |
-| Runner, retries and job queue | 108 | `test_execution.py` |
+| Runner, retries and job queue | 133 | `test_execution.py` |
 | Reports that cannot be written, and unexpected errors | 94 | `test_output_failure.py` |
-| Reports, metrics and terminal output | 62 | `test_reporting.py`, `test_telemetry.py`, `test_terminal.py` |
+| Reports, metrics and terminal output | 99 | `test_reporting.py`, `test_telemetry.py`, `test_terminal.py` |
 | Release and packaging checks | 28 | `test_release.py` |
 | ACVP known-answer controls | 23 | `test_conformance.py` |
-| **Total** | **1,671** | 33 files |
+| **Total** | **1,935** | 34 files |
 
 ### Code coverage
 

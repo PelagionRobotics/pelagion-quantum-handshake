@@ -19,7 +19,7 @@ from urllib.parse import urlsplit
 
 from . import client_auth, retries
 from .handshake import Observer
-from .metrics import validate_identity, write_textfile
+from .metrics import require_path, validate_identity, write_textfile
 
 HYBRID = "X25519MLKEM768"
 CLASSICAL = "X25519:P-256:P-384"
@@ -383,6 +383,8 @@ def main(argv=None):
         report = json.dumps({"version": 1, "origin": args.origin, "policy": args.policy, "sha256": digest}, indent=2)
         return 0 if retries.write_report(report) else 2
     try:
+        if args.ca_file is not None:
+            require_path("--ca-file", args.ca_file)
         args.credentials = client_auth.from_args(args)
         client_auth.guard_keylog(args.credentials, [
             ("--config", args.config), ("--baseline", args.baseline), ("--ca-file", args.ca_file),
@@ -390,8 +392,9 @@ def main(argv=None):
             ("--nginx", shutil.which(args.nginx))])
     except ValueError as exc:
         parser.error(str(exc))
-    if args.metrics_file:
+    if args.metrics_file is not None:
         try:
+            require_path("--metrics-file", args.metrics_file)
             validate_identity(args.service, args.environment)
         except ValueError as exc:
             parser.error(str(exc))
@@ -421,7 +424,7 @@ def main(argv=None):
     overall = aggregate([item["status"] for item in findings.values()])
     # The comparison is complete, so the metrics are written even when the report is not.
     written = retries.write_report(json.dumps({"status": overall, **findings}))
-    if args.metrics_file:
+    if args.metrics_file is not None:
         try:
             create_only = metrics_create_only(args, dump)
             retries.io_call(args.retry_policy, "metrics", lambda: publish(

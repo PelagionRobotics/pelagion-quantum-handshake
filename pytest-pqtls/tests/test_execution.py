@@ -211,6 +211,39 @@ def test_queue_admission_dedup_and_result_after_reopen(tmp_path):
         assert jobqueue.prune(db, 0) == 1
 
 
+@pytest.mark.skipif(not hasattr(jobqueue, "NO_FILE"), reason="the installed pytest-pqtls predates the check of the queue path")
+@pytest.mark.parametrize("path", ["", "  ", "\t", ":memory:"])
+@pytest.mark.parametrize("command", [
+    ["trigger", "--id", "one", "--type", "deploy.finished"], ["stream"], ["batch"], ["work"],
+    ["result", "--id", "one"], ["prune", "--older-than", "1"],
+], ids=lambda command: command[0])
+def test_queue_without_a_file_is_refused_before_any_job(tmp_path, monkeypatch, capsys, command, path):
+    # SQLite keeps such a database in memory or deletes it on closing, so the admitted jobs would be lost.
+    # An empty value is also what an unset shell variable gives, and it must not mean "run the checks now".
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(jobs, "execute", lambda *args: pytest.fail("a check was started"))
+    monkeypatch.setattr(sys, "stdin", io.StringIO(json.dumps(event()) + "\n"))
+    needed = ["--config", str(config(tmp_path))] if command[0] in ("trigger", "stream", "batch") else []
+    before = sorted(tmp_path.iterdir())
+    assert runner.main([*command, *needed, "--queue", path]) == 2
+    shown = capsys.readouterr()
+    assert shown.out == ""
+    assert "the queue needs the path of a database file" in json.loads(shown.err)["detail"]
+    assert sorted(tmp_path.iterdir()) == before
+
+
+def test_jobs_run_at_once_only_without_the_queue_option(tmp_path, monkeypatch, capsys):
+    started = []
+    monkeypatch.setattr(jobs, "execute", lambda event_id, name, spec: started.append(name) or {"exit_code": 0})
+    command = ["trigger", "--config", str(config(tmp_path)), "--id", "one", "--type", "deploy.finished"]
+    queue = ["--queue", str(tmp_path / "jobs.sqlite")]
+    assert runner.main([*command, *queue]) == 0 and started == []
+    capsys.readouterr()
+    assert runner.main(["result", "--id", "one", *queue]) == 0
+    assert [job["starts"] for job in json.loads(capsys.readouterr().out)["jobs"]] == [0]
+    assert runner.main(command) == 0 and started == ["a"]
+
+
 # With an installed wheel that predates this rule, skip its two tests and let the rest of the file run.
 needs_unrepeatable = pytest.mark.skipif(
     not hasattr(jobs, "unrepeatable"), reason="the installed pytest-pqtls predates the interrupted-write rule")

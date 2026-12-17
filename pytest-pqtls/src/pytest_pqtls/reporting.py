@@ -11,7 +11,7 @@ import sys
 import tempfile
 import time
 
-from .metrics import validate_identity
+from .metrics import classify_group, validate_identity
 from .retries import write_report
 
 RESULTS = ("hybrid", "classical", "inconclusive", "refused")
@@ -75,6 +75,22 @@ def whole(value):
     return int(value)
 
 
+def check_probe(details, state):
+    """Refuse a probe JSON that disagrees with the snapshot or with itself."""
+    if details.get("result") != state.lower():
+        raise ValueError("probe JSON disagrees with snapshot")
+    if state in ("Hybrid", "Classical"):
+        # The other results can carry any group, because they do not come from it.
+        group = details.get("group")
+        if group is not None and (not isinstance(group, str) or classify_group(group) != state.lower()):
+            raise ValueError("the group in the probe JSON disagrees with its result")
+        if details.get("reason") not in (None, "negotiated"):
+            raise ValueError("the reason in the probe JSON disagrees with its result")
+    if details.get("hybrid_only") is not None and state != "Classical":
+        # The probe offers the hybrid group alone only after a classical result.
+        raise ValueError("the hybrid-only offer in the probe JSON disagrees with its result")
+
+
 def measure(kind, folder, service, environment, now, max_age, since):
     path = folder / f"{kind}.prom"
     panel = dict(key=kind, title=TITLES[kind], state="Missing", rows=[], message="No snapshot supplied.")
@@ -97,7 +113,9 @@ def measure(kind, folder, service, environment, now, max_age, since):
             completed = sample(metrics, "pqtls_last_run_timestamp_seconds", **labels)
             code = int(read(folder / f"{kind}.exit").strip())
             details_path = folder / f"{kind}.json"
-            details = json.loads(read(details_path)) if details_path.exists() else {}
+            # The JSON is optional. A file that is there has to agree, even when it holds an empty object.
+            supplied = details_path.exists()
+            details = json.loads(read(details_path)) if supplied else {}
             if not isinstance(details, dict):
                 raise ValueError("invalid JSON evidence")
             if kind == "drift":
@@ -108,10 +126,12 @@ def measure(kind, folder, service, environment, now, max_age, since):
                     if set(values.values()) - {0, 1} or sum(values.values()) != 1:
                         raise ValueError("ambiguous drift state")
                     dims[dim] = max(values, key=values.get)
-                    if details and (not isinstance(details.get(dim), dict) or details[dim].get("status") != dims[dim]):
+                    if supplied and (not isinstance(details.get(dim), dict) or details[dim].get("status") != dims[dim]):
                         raise ValueError("drift JSON disagrees with snapshot")
                 panel["rows"] = list(dims.items())
                 state = "Drift" if "drift" in dims.values() else ("Inconclusive" if "inconclusive" in dims.values() else "Match")
+                if details.get("status", state.lower()) != state.lower():
+                    raise ValueError("the overall status in the drift JSON disagrees with its two checks")
                 expected = {"Match": 0, "Drift": 1, "Inconclusive": 2}[state]
                 if code != expected:
                     state = "Incomplete"
@@ -129,9 +149,8 @@ def measure(kind, folder, service, environment, now, max_age, since):
                 if kind == "probe":
                     if sum(counts.values()) != 1:
                         raise ValueError("expected one endpoint result")
-                    if details:
-                        if details.get("result") != state.lower():
-                            raise ValueError("probe JSON disagrees with snapshot")
+                    if supplied:
+                        check_probe(details, state)
                         for key in ("group", "reason", "alert", "client_certificate"):
                             if details.get(key) is not None:
                                 panel["rows"].append((key, str(details[key])[:96]))

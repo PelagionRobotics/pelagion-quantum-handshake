@@ -72,13 +72,17 @@ def scan(directory, *, on_file=None):
         except RecursionError:
             diagnostics.append({"file": path, "reason": "RecursionError"})
     modules = {name: values[0] for name, values in candidates.items() if len(values) == 1}
+    recognized = python_source.RECOGNIZED | python_source.dotted(modules)
     for path, tree in trees.items():
-        visitor = python_source.Visitor(path, modules)
+        visitor = python_source.Visitor(path, modules, recognized)
         try:
             visitor.visit(tree)
         except RecursionError:
             diagnostics.append({"file": path, "reason": "RecursionError"})
-        findings.extend(visitor.findings)
+        else:
+            if not visitor.settled:
+                diagnostics.append({"file": path, "reason": "too_complex"})
+        findings.extend(visitor.results())
     records = sorted((asdict(f) for f in findings), key=lambda f: (f["file"], f["line"], f["kind"]))
     return {"schema_version": 1, "source_files": dict(sorted(counts.items())),
             "findings": records, "diagnostics": diagnostics}

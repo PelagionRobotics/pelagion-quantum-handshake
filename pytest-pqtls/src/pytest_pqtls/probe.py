@@ -10,7 +10,7 @@ import time
 from urllib.parse import urlsplit
 
 from . import client_auth, handshake, retries
-from .metrics import classify_group, validate_identity, write_metrics
+from .metrics import classify_group, require_path, validate_identity, write_metrics
 
 
 _TLS_GROUPS = "X25519MLKEM768:X25519:secp256r1:secp384r1"
@@ -138,8 +138,8 @@ def _guard_outputs(args):
     inputs = [("--ca-file", args.ca_file), ("--retry-config", args.retry_config), *named]
     # The two outputs would replace each other as well. The record may be its own baseline, which is the
     # rolling comparison. The snapshot may not: the baseline would be gone for the next run.
-    outputs = [("--write-handshake", args.write_handshake, [("--metrics-file", args.metrics_file or None)]),
-               ("--metrics-file", args.metrics_file or None, [("--baseline-handshake", args.baseline_handshake)])]
+    outputs = [("--write-handshake", args.write_handshake, [("--metrics-file", args.metrics_file)]),
+               ("--metrics-file", args.metrics_file, [("--baseline-handshake", args.baseline_handshake)])]
     for output, path, more in outputs:
         for name, other in (*inputs, *more):
             if path is not None and other is not None and client_auth.same_file(path, other):
@@ -227,10 +227,13 @@ def main(argv=None):
         port = target.port if target.port is not None else 443
         if not 1 <= port <= 65535 or not math.isfinite(args.timeout) or args.timeout <= 0:
             raise ValueError("Supply a valid port and a positive finite timeout")
+        if args.ca_file is not None:
+            require_path("--ca-file", args.ca_file)
         credentials = client_auth.from_args(args)
         client_auth.guard_keylog(credentials, [("--ca-file", args.ca_file), ("--retry-config", args.retry_config),
                                                ("--baseline-handshake", args.baseline_handshake)])
-        if args.metrics_file:
+        if args.metrics_file is not None:
+            require_path("--metrics-file", args.metrics_file)
             validate_identity(args.service, args.environment)
             client_auth.guard_output(args.metrics_file, credentials, "--metrics-file")
         if args.write_handshake is not None:
@@ -301,7 +304,7 @@ def main(argv=None):
                 # for example when another process holds the file open, and is then a failed write.
                 retries.emit("error", "handshake_write_failed", errno=exc.errno)
                 write_failed = True
-    if args.metrics_file:
+    if args.metrics_file is not None:
         try:
             retries.io_call(policy, "metrics", lambda: write_metrics(
                 args.metrics_file, args.service, args.environment, "deployed_endpoint", {result: 1}, elapsed))

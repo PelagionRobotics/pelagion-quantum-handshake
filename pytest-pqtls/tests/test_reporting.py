@@ -120,6 +120,65 @@ def test_drift_dimensions(tmp_path):
     assert panel["state"] == "Drift" and ("runtime", "drift") in panel["rows"]
 
 
+# With an installed wheel that predates this check, skip its tests and let the rest of the file run.
+needs_agreement = pytest.mark.skipif(
+    not hasattr(reporting, "check_probe"), reason="the installed pytest-pqtls predates the check for contradictions")
+
+
+@needs_agreement
+@pytest.mark.parametrize(("counts", "code", "details", "reason"), [
+    ({"hybrid": 1}, 0, {}, "disagrees with snapshot"),
+    ({"hybrid": 1}, 0, {"result": "hybrid", "reason": "negotiated", "group": "X25519"}, "group"),
+    ({"hybrid": 1}, 0, {"result": "hybrid", "reason": "negotiated", "group": "future-group"}, "group"),
+    ({"hybrid": 1}, 0, {"result": "hybrid", "reason": "negotiated", "group": 4588}, "group"),
+    ({"classical": 1}, 1, {"result": "classical", "reason": "negotiated", "group": "X25519MLKEM768"}, "group"),
+    ({"hybrid": 1}, 0, {"result": "hybrid", "reason": "closed_after_handshake", "group": "X25519MLKEM768"}, "reason"),
+    ({"classical": 1}, 1, {"result": "classical", "reason": "timeout", "group": "X25519"}, "reason"),
+    # The probe offers the hybrid group alone only after a classical result.
+    ({"hybrid": 1}, 0, {"result": "hybrid", "reason": "negotiated", "group": "X25519MLKEM768",
+                        "hybrid_only": {"outcome": "rejected", "reason": "handshake_failure"}}, "hybrid-only"),
+])
+def test_probe_evidence_that_contradicts_itself_is_incomplete(tmp_path, counts, code, details, reason):
+    snapshot(tmp_path, "probe", counts, code)
+    write(tmp_path, "probe.json", json.dumps(details))
+    panel = get(tmp_path, "probe")
+    assert panel["state"] == "Incomplete" and reason in panel["message"], panel
+
+
+@needs_agreement
+@pytest.mark.parametrize(("counts", "code", "details", "want"), [
+    ({"hybrid": 1}, 0, None, "Hybrid"),
+    ({"hybrid": 1}, 0, {"result": "hybrid", "reason": "negotiated", "group": "x25519mlkem768"}, "Hybrid"),
+    ({"classical": 1}, 1, {"result": "classical", "reason": "negotiated", "group": "prime256v1"}, "Classical"),
+    # These results say nothing about the group, so any group beside them is no contradiction.
+    ({"inconclusive": 1}, 2, {"result": "inconclusive", "reason": "closed_after_handshake",
+                              "group": "X25519MLKEM768"}, "Inconclusive"),
+    ({"refused": 1}, 3, {"result": "refused", "reason": "client_certificate_required", "group": "X25519"}, "Refused"),
+])
+def test_consistent_or_omitted_probe_evidence_keeps_its_result(tmp_path, counts, code, details, want):
+    snapshot(tmp_path, "probe", counts, code)
+    if details is not None:
+        write(tmp_path, "probe.json", json.dumps(details))
+    assert get(tmp_path, "probe")["state"] == want
+
+
+@needs_agreement
+@pytest.mark.parametrize(("details", "want"), [
+    ("omitted", "Match"), ("match", "Match"), ("drift", "Incomplete"), ("inconclusive", "Incomplete"),
+    (None, "Incomplete"), ("empty object", "Incomplete"),
+])
+def test_drift_evidence_must_agree_with_its_overall_status(tmp_path, details, want):
+    dimensions = {"disk": {"status": "match"}, "runtime": {"status": "match"}}
+    drift.publish(tmp_path / "drift.prom", "api", "test", dimensions)
+    write(tmp_path, "drift.exit", "0")
+    if details != "omitted":
+        write(tmp_path, "drift.json", "{}" if details == "empty object" else json.dumps(
+            {"status": details, **dimensions}))
+    panel = get(tmp_path, "drift")
+    assert panel["state"] == want
+    assert want == "Match" or "drift JSON" in panel["message"]
+
+
 def test_collector_count_and_source_health(tmp_path):
     write(tmp_path, "collector.time", str(time.time()))
     raw = "".join(f'pqtls_live_requests_total{{class="{name}"}} {int(name=="unknown")}\n' for name in reporting.CLASSES)
@@ -141,8 +200,8 @@ def test_collector_session_series_leave_the_request_counts_unchanged(tmp_path):
 
 
 def test_html_escapes_supplied_evidence(tmp_path):
-    snapshot(tmp_path, "probe", {"hybrid": 1}, 0)
-    write(tmp_path, "probe.json", '{"result":"hybrid","reason":"<example>"}')
+    snapshot(tmp_path, "probe", {"inconclusive": 1}, 2)
+    write(tmp_path, "probe.json", '{"result":"inconclusive","reason":"<example>"}')
     text = reporting.html_report(dict(sections=[get(tmp_path, "probe")],service="api",environment="test",
                                       deployment="build-5",generated="timestamp",max_age=1800))
     assert "&lt;example&gt;" in text and "<example>" not in text

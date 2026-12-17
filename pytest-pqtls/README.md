@@ -163,6 +163,14 @@ For the first row, give the check the certificate with `--client-cert` and `--cl
 
 Two more changes are about the command line and not the server. When `--metrics-file` names the file that `--ca-file` or `--retry-config` names, or the file that `SSL_CERT_FILE` or `SSLKEYLOGFILE` names in the environment, the check stops with exit 2 before it connects. 0.10.1 wrote the snapshot over that file and exited as it would have without the clash: 0 for a hybrid result, and 0 for every result without `--require-hybrid`. And when `SSLKEYLOGFILE` names an input of the run, such as the CA, retry or baseline file, `pqtls-check`, `pqtls-drift check` and `pqtls-scan-check` stop with exit 2 before they connect. 0.10.1 appended the TLS session secrets of its connections to that file and reported its result as usual.
 
+Five changes make a run stop, or ask for a closer look, where 0.10.1 reported a success it could not know:
+
+- **Source scan.** `pqtls-scan-check` names the destination of a call only when the call [can go to no other server](discovery/README.md#when-a-destination-stays-unresolved). 0.10.1 could name and test the wrong one. The scan also reports calls through an attribute, such as `self.client.get(...)`, which 0.10.1 left out. A project that passed `--require-hybrid` can now exit 2.
+- **Queue.** `pqtls-run` stops with exit 2 when `--queue` is empty or `:memory:`. 0.10.1 ran the checks at once or lost the jobs.
+- **Metrics.** An empty `--metrics-file` stops `pqtls-check` and `pqtls-drift check` with exit 2, and an empty `--pqtls-metrics-file` stops pytest with exit 4. 0.10.1 wrote no metrics and did not say so.
+- **Certificate authority.** An empty `--ca-file` stops `pqtls-check`, `pqtls-drift check` and `pqtls-scan-check` with exit 2. 0.10.1 trusted the certificate authorities of the system instead and did not say so.
+- **Report.** `pqtls-report` shows a probe or drift section as `Incomplete` when its JSON [contradicts the metrics or itself](visibility/README.md#html-and-json-per-deployment). 0.10.1 showed the result as verified.
+
 ## Create a deployment report
 
 Point `pqtls-report` at a directory of saved evidence and give it a new output directory.

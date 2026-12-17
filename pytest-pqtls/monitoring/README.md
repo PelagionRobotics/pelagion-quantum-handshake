@@ -17,6 +17,8 @@ By default all successfully reported findings return exit code 0. Add `--require
 
 `--metrics-file` must not name the file that `--ca-file`, `--retry-config` or `--baseline-handshake` names, or the file that the environment variable `SSL_CERT_FILE` or `SSLKEYLOGFILE` names, however the path is spelled. Such a run stops with exit 2 before it connects, and the file is left as it was. The 0.10.1 wheel and earlier wheels write the snapshot over that file and exit as they would without the clash: 0 for a hybrid result, and 0 for every result without `--require-hybrid`.
 
+An empty `--metrics-file`, for example from an unset shell variable, stops `pqtls-check` and `pqtls-drift check` with exit 2 before they connect. An empty `--pqtls-metrics-file` stops pytest with its usage error, exit 4, before any test runs. The 0.10.1 wheel and earlier wheels run the check, write no snapshot and say nothing about it.
+
 `SSLKEYLOGFILE` must not name the file that `--ca-file`, `--retry-config`, `--baseline-handshake` or `SSL_CERT_FILE` names either, because OpenSSL would append TLS session secrets to it. Such a run stops the same way. The 0.10.1 wheel and earlier wheels append them.
 
 The `refused` result, exit code 3 and the client certificate options are in the source tree. The 0.10.1 wheel and earlier wheels do not have them, so install the toolkit from this checkout first (`python -m pip install -e .` in `pytest-pqtls/`). With the 0.10.1 wheel a server that demands a client certificate reads `hybrid` or `classical` and exits 0: see [what changes for existing checks](../README.md#what-changes-for-existing-checks).

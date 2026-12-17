@@ -306,8 +306,8 @@ Measured on the source in this repository. <span class="pq-badge">Current measur
 
 <div class="pq-stats">
   <div class="pq-stat">
-    <span class="pq-stat__value">1,671 tests</span>
-    <span class="pq-stat__label">in 33 files, plus 12 Rust unit tests for the collector</span>
+    <span class="pq-stat__value">1,935 tests</span>
+    <span class="pq-stat__label">in 34 files, plus 12 Rust unit tests for the collector</span>
   </div>
   <div class="pq-stat">
     <span class="pq-stat__value">87.9% of lines</span>

@@ -18,6 +18,12 @@ def validate_identity(service, environment):
                              "using letters, digits, dot, underscore or hyphen")
 
 
+def require_path(option, path):
+    """An empty value, for example from an unset shell variable, must not count as an option that is not there."""
+    if not path.strip():
+        raise ValueError(f"{option} needs the path of a file")
+
+
 def classify_group(group):
     name = (group or "").lower()
     if name == "x25519mlkem768":

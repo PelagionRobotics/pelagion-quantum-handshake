@@ -66,8 +66,22 @@ def run_test(nginx, root):
             diagnostic = json.loads(run.stderr.splitlines()[-1])
             assert (diagnostic["code"], diagnostic["errno"]) == ("metrics_write_failed", error)
 
+        def workers(master):
+            listed = subprocess.run(["ps", "-A", "-o", "ppid=", "-o", "pid="],
+                                    text=True, capture_output=True, check=True).stdout
+            return {pid for parent, pid in map(str.split, listed.splitlines()) if parent == master}
+
         def reload():
-            os.kill(int((root/"nginx.pid").read_text()), signal.SIGHUP)
+            # For a moment after the signal, the old worker still answers next to the new one.
+            # Wait until it is gone, so that every later check meets only the new settings.
+            master = (root/"nginx.pid").read_text().strip()
+            old = workers(master)
+            os.kill(int(master), signal.SIGHUP)
+            deadline = time.monotonic() + 10
+            while not (current := workers(master)) or current & old:
+                if time.monotonic() >= deadline:
+                    raise AssertionError(f"NGINX still runs its old worker after the reload: {old} then {current}")
+                time.sleep(.02)
 
         original_policy = active.read_bytes()
         expect_refusal(active, "match", "match", errno.EPERM)
@@ -93,8 +107,10 @@ def run_test(nginx, root):
         reload()
         expect("match", "match", retry_reload=True)
         tighter = subprocess.run(override, capture_output=True, text=True)
-        assert tighter.returncode == 1
-        assert json.loads(tighter.stdout)["runtime"]["status"] == "drift"
+        # The report names the outcome of each offer, which tells a wrong verdict from a late reload.
+        shown = f"exit {tighter.returncode}\n{tighter.stdout}{tighter.stderr}"
+        assert tighter.returncode == 1, shown
+        assert json.loads(tighter.stdout)["runtime"]["status"] == "drift", shown
         active.write_text("invalid_nginx_directive;\n")
         previous = metrics.read_bytes()
         expect_refusal(metrics, "inconclusive", "match", errno.EEXIST)
