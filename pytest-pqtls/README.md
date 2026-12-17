@@ -1,6 +1,6 @@
 # pytest-pqtls
 
-Version 0.10.1 is the current release. It is a fix release: the probe, the drift checker and the scan commands exit 2 when their report cannot be written to stdout, the scan commands exit 2 on an unexpected error, the scanner reports a file it cannot parse and carries on, the report keeps a classical fixture result when pytest exits 1, and the runner rejects abbreviated forms of its reserved retry options. [What changed and how it was checked](../verification/0.10.1.md). The source in this repository also adds client certificates (mutual TLS): the probe, the drift check, `pqtls-scan-check`, the runner and the MCP server can present one, and a new `pq_mtls_server` fixture demands one from the client under test; see [the probe section](#check-an-endpoint-that-asks-for-a-client-certificate) and the [fixture section](#test-a-client-that-must-present-a-certificate). Version 0.9.1 introduced terminal progress to the scan commands. Start with the [first-run guide](../docs/first-run.md) or browse the [project documentation](../docs/README.md).
+Version 0.11.0 is the current release. It adds client certificates (mutual TLS): the probe, the drift check, `pqtls-scan-check`, the runner and the MCP server can present one, and a new `pq_mtls_server` fixture demands one from the client under test; see [the probe section](#check-an-endpoint-that-asks-for-a-client-certificate) and the [fixture section](#test-a-client-that-must-present-a-certificate). It also compares two handshakes, offers the hybrid group alone after a classical result, and names a server in a source scan only when the file shows just one. Some results change for existing checks: [what changes](#what-changes-for-existing-checks). [What is new and how it was checked](../verification/0.11.0.md). Version 0.9.1 introduced terminal progress to the scan commands. Start with the [first-run guide](../docs/first-run.md) or browse the [project documentation](../docs/README.md).
 
 Version 0.9.0 added [offline repository discovery and automatic endpoint checks](discovery/README.md). Run `pqtls-scan` to inventory recognized source declarations, or `pqtls-scan-check` to map them to deployment origins and collect verified handshakes.
 
@@ -82,7 +82,7 @@ This measures the connections exercised by the test. A production load balancer 
 
 ### Test a client that must present a certificate
 
-This fixture is in the source tree. The 0.10.1 wheel and earlier wheels do not have it, so install the toolkit from this checkout first (`python -m pip install -e .` in `pytest-pqtls/`).
+This fixture is new in 0.11.0. The 0.10.1 wheel and earlier wheels do not have it.
 
 For a service that demands a client certificate, use the `pq_mtls_server` fixture, next to `pq_tls_server`. It exposes `url`, `ca_file`, `client_cert_file` and `client_key_file`; the last two are `None` on `pq_tls_server`. The client certificate comes from a separate client CA, and the key is test material in the fixture's temporary directory, removed with it. The [example](examples/test_upload_mtls.py) loads the certificate into a standard-library client:
 
@@ -100,7 +100,7 @@ A client that presents no certificate, an untrusted one or an expired one makes 
 
 Some endpoints ask the client for a certificate. `pqtls-check` (HTTPS only) and `pqtls-drift check` can present one.
 
-These options and the `refused` result are in the source tree. The 0.10.1 wheel and earlier wheels do not have them, so install the toolkit from this checkout first (`python -m pip install -e .` in `pytest-pqtls/`).
+These options and the `refused` result are new in 0.11.0. The 0.10.1 wheel and earlier wheels do not have them.
 
 ```sh
 pqtls-check https://your-host --ca-file ca.pem --require-hybrid \
@@ -149,9 +149,9 @@ Without the new options, and against a server that does not refuse, the report h
 
 ### What changes for existing checks
 
-Three things change for a check that passes none of the new options. They arrive with the first release after 0.10.1. Each row was measured on loopback on 2026-12-15, with the 0.10.1 wheel and with this source tree:
+Three things change for a check that passes none of the new options. They arrive with 0.11.0. Each row was measured on loopback on 2026-12-15, with the 0.10.1 wheel and with the source that became 0.11.0:
 
-| The server | 0.10.1 | Source tree |
+| The server | 0.10.1 | 0.11.0 |
 | --- | --- | --- |
 | Demands a client certificate in the handshake, and the check sends none | `hybrid`, exit 0 | `refused / client_certificate_required`, with exit 3 under `--require-hybrid`. A [managed job](execution/README.md) exits 3 even when its probe only reports. |
 | Asks for a client certificate, sends no session ticket and closes the connection right after the handshake | `hybrid`, exit 0 | `inconclusive / closed_after_handshake` with the negotiated `group`, and exit 2 under `--require-hybrid`. |

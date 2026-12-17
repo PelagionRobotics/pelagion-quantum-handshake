@@ -7,7 +7,7 @@ description: Audit a team's own project for hybrid post-quantum TLS readiness. I
 
 Run the installed PQ-TLS commands against the team's own checkout. Paths beginning with `pytest-pqtls/` or `local-example/` below refer to the PQ-TLS repository. Read [readiness basics](../../../docs/readiness-basics.md) for why key exchange comes first and for the runtime version table. Two rules hold for the whole audit: connect only to targets the user has approved in this conversation, and never print a secret, token or private key. Report the name of an environment variable, never its value, and leave `.env` and key files unopened.
 
-Some options below are newer than the 0.10.1 wheel: the client certificate options, `--offer-hybrid-only`, `--write-handshake`, `--baseline-handshake` and `--fail-on-drift`. Run `pqtls-check --help` first. Where it does not list an option, either install the toolkit from the source tree (`python -m pip install -e .` in `pytest-pqtls/`) or leave that part out and say so in the report.
+Some options below need version 0.11.0 or later: the client certificate options, `--offer-hybrid-only`, `--write-handshake`, `--baseline-handshake` and `--fail-on-drift`. Run `pqtls-check --help` first. Where it does not list an option, either upgrade the toolkit as in `docs/first-run.md` or leave that part out and say so in the report.
 
 **1. Inventory offline.** This step opens no network connection and does not run the application.
 

@@ -31,7 +31,7 @@ The collector reports groups for completed logged requests. Handshakes rejected 
 
 ## Require client certificates with NGINX
 
-The client certificate options that this section uses are in the source tree. The 0.10.1 wheel and earlier wheels do not have them, so install the toolkit from this checkout first (`python -m pip install -e .` in `pytest-pqtls/`).
+The client certificate options that this section uses are new in 0.11.0. The 0.10.1 wheel and earlier wheels do not have them.
 
 With `ssl_verify_client`, NGINX asks the client for a certificate. It completes the TLS handshake first and refuses the client at the HTTP level, so the toolkit's checks see something different from the HTTP client. This table was measured on loopback with NGINX 1.30.8 built against OpenSSL 3.5.9, `ssl_verify_client on`, the [required profile](policies/require-hybrid.conf) and the collector's access-log format:
 

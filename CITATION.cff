@@ -7,8 +7,8 @@ type: software
 authors:
   - given-names: Hirad
     family-names: Emamialagha
-version: 0.10.1
-date-released: "2026-12-14"
+version: 0.11.0
+date-released: "2026-12-17"
 license: MIT
 repository-code: "https://github.com/PelagionRobotics/pelagion-quantum-handshake"
 abstract: >-

@@ -197,7 +197,7 @@ No cloud account, running application or deployment is needed. The scanner only 
 <li markdown="block">
 <span class="pq-step__title">Install PQ-TLS</span>
 
-You need Python 3.10 or later and Git. The [first-run guide](../first-run.md) also covers installing the reviewed 0.10.1 wheel, with its checksum, and an offline install.
+You need Python 3.10 or later and Git. The [first-run guide](../first-run.md) also covers installing the reviewed 0.11.0 wheel, with its checksum, and an offline install.
 
 <details class="pq-drawer" markdown>
 <summary>Show the install commands</summary>
@@ -209,7 +209,7 @@ Linux or WSL2
 ```sh
 git clone https://github.com/PelagionRobotics/pelagion-quantum-handshake.git
 cd pelagion-quantum-handshake
-python3 -m venv .pqtls-0.10 && . .pqtls-0.10/bin/activate
+python3 -m venv .pqtls-0.11 && . .pqtls-0.11/bin/activate
 python -m pip install ./pytest-pqtls
 ```
 
@@ -218,8 +218,8 @@ Windows PowerShell
 ```powershell
 git clone https://github.com/PelagionRobotics/pelagion-quantum-handshake.git
 Set-Location pelagion-quantum-handshake
-python -m venv .pqtls-0.10
-.\.pqtls-0.10\Scripts\Activate.ps1
+python -m venv .pqtls-0.11
+.\.pqtls-0.11\Scripts\Activate.ps1
 python -m pip install .\pytest-pqtls
 ```
 
@@ -302,7 +302,7 @@ Recorded on 2026-12-06 by running the command above against this repository's so
 
 ## How it is tested
 
-Measured on the source in this repository. <span class="pq-badge">Current measurement, 2026-12-16</span>
+Measured on the source that version 0.11.0 is built from. <span class="pq-badge">Measured on 2026-12-16</span>
 
 <div class="pq-stats">
   <div class="pq-stat">
@@ -355,7 +355,7 @@ Pick the role closest to yours. Each path is a short reading order.
 <span class="pq-path__who">You decide whether the evidence is enough.</span>
 
 1. [What each result proves](../../LIMITATIONS.md)
-2. [0.10.1 release checks](../../verification/0.10.1.md) and [0.10.0 test evidence](../milestones/m02f2dc0b/test-evidence.md)
+2. [0.11.0 release checks](../../verification/0.11.0.md) and [0.10.0 test evidence](../milestones/m02f2dc0b/test-evidence.md)
 3. [Release inventory and checksums](../milestones/m02f2dc0b/release-inventory.md)
 </div>
 </div>

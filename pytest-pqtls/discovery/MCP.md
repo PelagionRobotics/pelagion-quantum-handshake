@@ -60,7 +60,7 @@ The adapter needs descriptor-relative no-follow opens as available on Linux/WSL.
 
 ### Client certificates
 
-These fields are in the source tree. The 0.10.1 wheel and earlier wheels do not have them, so install the toolkit from this checkout first (`python -m pip install -e .` in `pytest-pqtls/`).
+These fields are new in 0.11.0. The 0.10.1 wheel and earlier wheels do not have them.
 
 An HTTPS target can present a client certificate. Add `client_cert` and `client_key`, and `client_key_passphrase_env` (the name of an environment variable of the server process) for an encrypted key:
 

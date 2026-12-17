@@ -1,6 +1,6 @@
 # pqtls-collector 0.9.0
 
-A standalone Rust executable for observing the key-exchange groups that NGINX logs for HTTPS requests. It tails a dedicated local file and serves Prometheus metrics over HTTP. The Python fixture and the deployment probe can be installed independently. The collector is versioned on its own. PQ-TLS 0.10.1 was released with collector 0.8.0. This source is collector 0.9.0, which also counts fresh and resumed sessions apart and has no release yet.
+A standalone Rust executable for observing the key-exchange groups that NGINX logs for HTTPS requests. It tails a dedicated local file and serves Prometheus metrics over HTTP. The Python fixture and the deployment probe can be installed independently. The collector is versioned on its own. PQ-TLS 0.11.0 comes with collector 0.9.0, which also counts fresh and resumed sessions apart. It is source only: no release has a prebuilt 0.9.0 binary. PQ-TLS 0.10.1 came with collector 0.8.0.
 
 ## Run on a Linux host
 
@@ -88,7 +88,7 @@ The four classes mean the same as in the table above. [NGINX `$ssl_session_reuse
 
 ### Upgrading from collector 0.8.0
 
-Toolkit 0.10.1 ships collector 0.8.0. A prebuilt `bin/linux-x86_64/pqtls-collector`, where your copy of the toolkit has one, is that collector. It reads the default format, so it keeps working with `nginx-http.conf`. It counts every `pqtls2` record as invalid, so to switch to `nginx-http-sessions.conf` the order matters:
+Toolkit 0.10.1 came with collector 0.8.0. A prebuilt `bin/linux-x86_64/pqtls-collector`, where your copy of the toolkit has one, is that collector. It reads the default format, so it keeps working with `nginx-http.conf`. It counts every `pqtls2` record as invalid, so to switch to `nginx-http-sessions.conf` the order matters:
 
 1. Replace the collector with 0.9.0 or later. `pqtls-collector --version` shows which one is running.
 2. Then change the include in the `http` block to `nginx-http-sessions.conf` and reload NGINX.
@@ -123,7 +123,7 @@ The run without `--nginx` follows real temporary files. It includes records with
 
 The NGINX test exercises both shipped log modes with each of the two formats, four runs with the same collector binary. Each run first receives one hybrid HTTPS request and 99 classical HTTPS requests, including 98 on a single keep-alive connection. Every one of them uses a full handshake. Then one OpenSSL client saves its hybrid session and offers it twice, and the test fails unless that client reports both sessions as reused. With `nginx-http-sessions.conf` the test expects 101 requests under `session="fresh"` and 2 under `session="resumed"`. With the default `nginx-http.conf` it expects the session series to stay at zero. Both expect 103 records in the request total. The test also sends plain HTTP and opens a TLS connection without sending HTTP. It waits for the full count while NGINX is running, so the buffered preset exercises the timed flush. Both NGINX and the OpenSSL CLI must support X25519MLKEM768 for this test.
 
-**Measurements with collector 0.9.0 built from this source tree.** These are not release results. The rows dated 2026-12-09 ran in WSL2 with Ubuntu 24.04 and Rust 1.100.1. The rows dated 2026-12-14 ran with the same Rust version and with the tools of that day: NGINX 1.30.8 built with OpenSSL 3.5.9, and promtool 2.53.3. The output of these runs is not in the repository.
+**Measurements with collector 0.9.0 built from source.** The rows dated 2026-12-09 ran in WSL2 with Ubuntu 24.04 and Rust 1.100.1. The rows dated 2026-12-14 ran with the same Rust version and with the tools of that day: NGINX 1.30.8 built with OpenSSL 3.5.9, and promtool 2.53.3. The output of these runs is not in the repository.
 
 | Check | Date | Result |
 | --- | --- | --- |
