@@ -150,10 +150,10 @@
       question: "How is it tested?",
       keywords: ["tested", "test", "tests", "verified", "verification", "ci", "coverage", "passes", "quality", "release", "how many tests", "pull request"],
       answer: [
-        "The installed 0.10.1 wheel passed 737 tests in WSL on Python 3.15.1, with six skips for opt-in vectors, and its policy and drift checks passed against a real NGINX. Windows verification covers offline scans. Live cloud checks are deferred.",
-        "The current source has 1,671 tests, counted on 2026-12-16. Every pull request runs them on Python 3.10 to 3.15. On the 0.10.1 source, measured on 2026-12-10, they executed 87.9% of the toolkit's lines on Python 3.15.1."
+        "The installed 0.11.0 wheel passed 1,929 tests in WSL on Python 3.15.1, with six skips for opt-in vectors, and its mutual TLS, policy and drift checks passed against a real NGINX. Windows verification covers offline scans. Live cloud checks are deferred.",
+        "The source of 0.11.0 has 1,935 tests, counted on 2026-12-16. Every pull request runs them on Python 3.10 to 3.15. On the 0.10.1 source, measured on 2026-12-10, they executed 87.9% of the toolkit's lines on Python 3.15.1."
       ],
-      links: [link("verification/0.10.1.html", "0.10.1 release checks"), link("LIMITATIONS.html#validation-status", "Validation status"), link("pytest-pqtls/TESTING.html#what-the-suite-contains", "What the suite contains")]
+      links: [link("verification/0.11.0.html", "0.11.0 release checks"), link("LIMITATIONS.html#validation-status", "Validation status"), link("pytest-pqtls/TESTING.html#what-the-suite-contains", "What the suite contains")]
     },
     {
       id: "python",

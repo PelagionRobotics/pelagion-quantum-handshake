@@ -8,7 +8,7 @@ toolkit은 통제된 테스트에서 NGINX의 우선 프로필과 필수 프로�
 
 ## 검토 방법
 
-새 GPT-6.2 Sol agent 네 명이 각각 extra-high reasoning으로 별도 과제를 받았습니다. 기술 검토자는 TLS, fixture, collector 및 증거를 조사했습니다. 두 번째 검토자는 retry, queue 및 runner 수명 주기, Prometheus, CI 및 packaging을 조사했습니다. 조사 담당 두 명은 공식 표준 및 구현 지침과 제품을 독립적으로 비교했습니다. 한 명은 IETF, IANA, NIST를, 다른 한 명은 NGINX, OpenSSL 및 운영 절차를 중점적으로 검토했습니다. lead는 release 경로, 원본 문서, archive digest 및 선택된 관측값을 확인하고 제공된 suite를 재실행한 뒤 수동 handshake matrix를 반복했습니다. 이는 재현 가능한 로컬 관측에 기반한 내부 소프트웨어 검토입니다.
+검토는 네 개의 별도 과제로 나누어 진행했습니다. 기술 검토자는 TLS, fixture, collector 및 증거를 조사했습니다. 두 번째 검토자는 retry, queue 및 runner 수명 주기, Prometheus, CI 및 packaging을 조사했습니다. 조사 담당 두 명은 공식 표준 및 구현 지침과 제품을 독립적으로 비교했습니다. 한 명은 IETF, IANA, NIST를, 다른 한 명은 NGINX, OpenSSL 및 운영 절차를 중점적으로 검토했습니다. lead는 release 경로, 원본 문서, archive digest 및 선택된 관측값을 확인하고 제공된 suite를 재실행한 뒤 수동 handshake matrix를 반복했습니다. 이는 재현 가능한 로컬 관측에 기반한 내부 소프트웨어 검토입니다.
 
 **우선순위 기준.** 높음은 의미 있는 운영상 결과를 낳을 수 있는 false success, 안전하지 않은 파일 교체 또는 통제되지 않은 프로세스를 뜻합니다. 중간은 더 좁은 조건에서 증거 손실, 오해를 부르는 진단 또는 운영 실패를 뜻합니다. 낮음은 제한된 검증 또는 상태 보고 결함입니다. 우선순위는 정식 취약점 점수가 아니라 배포 영향을 설명합니다.
 

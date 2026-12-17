@@ -6,7 +6,7 @@
 
 Find it in the source → Check the handshake → Count live traffic
 
-Version 0.10.1 · Python 3.10+ · X25519MLKEM768 · [MIT license](LICENSE) · [First run](docs/first-run.md) · [Documentation](docs/README.md) · [Release checks](verification/0.10.1.md)
+Version 0.11.0 · Python 3.10+ · X25519MLKEM768 · [MIT license](LICENSE) · [First run](docs/first-run.md) · [Documentation](docs/README.md) · [Release checks](verification/0.11.0.md)
 
 **1,935 tests** · **87.9% line coverage at 0.10.1** · **Tested on Python 3.10 to 3.15** · [How it is tested](#how-it-is-tested)
 
@@ -42,13 +42,13 @@ Each tool observes one point on the path. A result describes only what that poin
 
 ## What is in the toolkit
 
-[![PQ-TLS feature map. Core checks: client test, endpoint probe, drift check, live traffic, source scan and NGINX policies. Around the checks: dashboard and reports, alerts and Slack, automation, inventories, more protocols and specialist tools. Not released yet: five features that are built and tested on loopback, and four planned ones. The links under the image lead to each part.](docs/assets/pqtls-feature-map.png)](docs/assets/pqtls-feature-map.png)
+[![PQ-TLS feature map. Core checks: client test, endpoint probe, drift check, live traffic, source scan and NGINX policies. Around the checks: dashboard and reports, alerts and Slack, automation, inventories, more protocols and specialist tools. New in 0.11.0: five features, tested on loopback. Planned: four more. The links under the image lead to each part.](docs/assets/pqtls-feature-map.png)](docs/assets/pqtls-feature-map.png)
 
 Select the image for full size, or open the [scalable version](docs/assets/pqtls-feature-map.svg). Each part has its own guide.
 
 - **Core checks:** [client test](pytest-pqtls/README.md#add-it-to-an-existing-test) · [endpoint probe](pytest-pqtls/monitoring/README.md#try-it-on-a-deployed-https-service) · [drift check](pytest-pqtls/nginx/DRIFT.md) · [live traffic](pytest-pqtls/collector/README.md) · [source scan](pytest-pqtls/discovery/README.md) · [NGINX policies](pytest-pqtls/nginx/README.md)
 - **Around the checks:** [dashboard and reports](pytest-pqtls/visibility/README.md) · [alerts](pytest-pqtls/monitoring/README.md#connect-to-prometheus-and-alertmanager) · [Slack](pytest-pqtls/monitoring/slack/README.md) · [event runner](pytest-pqtls/execution/README.md) · [CI checks](pytest-pqtls/ci/README.md) · [SARIF](pytest-pqtls/discovery/README.md#export-sarif) · [crypto inventory](pytest-pqtls/discovery/README.md#inventory-source-crypto) · [infrastructure inventory](pytest-pqtls/discovery/README.md#inventory-infrastructure-declarations) · [CBOM](pytest-pqtls/discovery/README.md#export-a-cyclonedx-cbom) · [SSH, mail and PostgreSQL](pytest-pqtls/protocols/README.md) · [packet captures](pytest-pqtls/discovery/PCAP.md) · [MCP server](pytest-pqtls/discovery/MCP.md) · [known-answer checks](pytest-pqtls/discovery/conformance.md)
-- **Not released yet:** [client certificates](pytest-pqtls/README.md#check-an-endpoint-that-asks-for-a-client-certificate) · [handshake comparison](pytest-pqtls/monitoring/README.md#compare-two-runs) · [hybrid-only offer](pytest-pqtls/monitoring/README.md#after-a-classical-result-offer-the-hybrid-group-alone) · [SSH key exchange labels](pytest-pqtls/protocols/README.md#key-exchange-labels) · [collector 0.9.0](pytest-pqtls/collector/README.md). These are in the source tree, not in the 0.10.1 wheel, and tested on loopback only. Three results change for checks that use none of them: [what changes for existing checks](pytest-pqtls/README.md#what-changes-for-existing-checks). The planned items are on the [roadmap](ROADMAP.md).
+- **New in 0.11.0:** [client certificates](pytest-pqtls/README.md#check-an-endpoint-that-asks-for-a-client-certificate) · [handshake comparison](pytest-pqtls/monitoring/README.md#compare-two-runs) · [hybrid-only offer](pytest-pqtls/monitoring/README.md#after-a-classical-result-offer-the-hybrid-group-alone) · [SSH key exchange labels](pytest-pqtls/protocols/README.md#key-exchange-labels) · [collector 0.9.0](pytest-pqtls/collector/README.md). These are tested on loopback only. Some results change for checks that use none of them: [what changes for existing checks](pytest-pqtls/README.md#what-changes-for-existing-checks). The planned items are on the [roadmap](ROADMAP.md).
 
 ## Works with
 
@@ -69,8 +69,8 @@ Scan the included orders service offline. You need Python 3.10+ and Git. The sca
 ```sh
 git clone https://github.com/PelagionRobotics/pelagion-quantum-handshake.git
 cd pelagion-quantum-handshake
-python3 -m venv .pqtls-0.10 && .pqtls-0.10/bin/python -m pip install ./pytest-pqtls
-.pqtls-0.10/bin/pqtls-scan --no-progress ./pytest-pqtls/examples/orders
+python3 -m venv .pqtls-0.11 && .pqtls-0.11/bin/python -m pip install ./pytest-pqtls
+.pqtls-0.11/bin/pqtls-scan --no-progress ./pytest-pqtls/examples/orders
 ```
 
 The [first-run guide](docs/first-run.md) has the Windows commands, the reviewed wheel and what the inventory should contain.
@@ -104,11 +104,11 @@ The five tools above answer the main questions. The toolkit also ships these, ea
 
 ## How it is tested
 
-**Current measurement, 2026-12-16, of this source tree,** which holds the work after 0.10.1. The released wheel has its own [release checks](verification/0.10.1.md).
+**Measured on 2026-12-16, on the source that version 0.11.0 is built from.** The released wheel has its own [release checks](verification/0.11.0.md).
 
-- **1,935 tests in 34 files**, with more test code (15,667 lines) than toolkit source (9,988 lines). The Rust collector adds 12 unit tests, last run on 2026-12-14.
-- **87.9% of lines and 81.2% of branches** of the toolkit were executed by the suite on Python 3.15.1, counting the subprocesses the tests start. That was measured on 2026-12-10 on the 0.10.1 source. It has not been measured again for the work after 0.10.1.
-- **Python 3.10 to 3.15 on every pull request.** Python 3.15 runs the hybrid TLS tests and must pass them. Python 3.10 to 3.14 run the tests that need no TLS group inspection, and one more job pairs Python 3.10 with a Python 3.15 helper. This tree was measured on Python 3.15.1, where 1,927 tests passed and 8 opt-in ones were skipped, and on Python 3.12.15, where 1,562 passed without a helper. On GitHub Actions, the state before the fixes of 2026-12-14 (1,490 tests) passed on all six versions.
+- **1,935 tests in 34 files**, with more test code (15,667 lines) than toolkit source (9,988 lines). The Rust collector adds 12 unit tests, last run on 2026-12-17.
+- **87.9% of lines and 81.2% of branches** of the toolkit were executed by the suite on Python 3.15.1, counting the subprocesses the tests start. That was measured on 2026-12-10 on the 0.10.1 source. It has not been measured again for 0.11.0.
+- **Python 3.10 to 3.15 on every pull request.** Python 3.15 runs the hybrid TLS tests and must pass them. Python 3.10 to 3.14 run the tests that need no TLS group inspection, and one more job pairs Python 3.10 with a Python 3.15 helper. The 0.11.0 source was measured on Python 3.15.1, where 1,927 tests passed and 8 opt-in ones were skipped, and on Python 3.12.15, where 1,562 passed without a helper. On GitHub Actions it passed on all six versions on 2026-12-17.
 - **Real handshakes.** The TLS tests run real handshakes on loopback, including a classical server, a TLS 1.2-only peer, a wrong hostname and an untrusted certificate.
 - **Static analysis.** CodeQL scans the Python, Rust and workflow code on every pull request.
 
@@ -116,17 +116,17 @@ The five tools above answer the main questions. The toolkit also ships these, ea
 |---|---|
 | Client certificates: probe, drift check, fixture, MCP server and scan check | 498 |
 | Handshake comparison and the hybrid-only offer | 294 |
-| Source discovery and inventories | 204 |
+| Source discovery and inventories | 406 |
 | Protocol checks: SSH, SMTP, IMAP, POP3 and PostgreSQL | 124 |
 | SARIF, CycloneDX CBOM, MCP tools and the pull-request gate | 123 |
 | TLS measurements: fixture, endpoint probe and drift | 113 |
-| Runner, retries and job queue | 108 |
+| Runner, retries and job queue | 133 |
 | Reports that cannot be written, and unexpected errors | 94 |
-| Reports, metrics and terminal output | 62 |
+| Reports, metrics and terminal output | 99 |
 | Release and packaging checks | 28 |
 | ACVP known-answer controls | 23 |
 
-Continuous integration builds a test NGINX and runs the mutual TLS check, the policy profiles, the runtime drift check and the collector's live traffic check against it, and it runs the Prometheus rule tests. All of these steps passed on GitHub Actions on 2026-12-15; the validation guide records that run. It does not run the Slack delivery check or the dashboard, and nothing on Windows or macOS. The validation guide has their commands. On Windows 11 with CPython 3.15.1, measured on this tree on 2026-12-16, 1,433 tests passed, 234 were skipped and 4 failed because of the tests' own platform assumptions. On the 0.10.1 source with CPython 3.12, 553 passed, 187 were skipped and 3 failed. [What the suite contains](pytest-pqtls/TESTING.md#what-the-suite-contains) · [Continuous integration](pytest-pqtls/TESTING.md#continuous-integration) · [Validation status](LIMITATIONS.md#validation-status)
+Continuous integration builds a test NGINX and runs the mutual TLS check, the policy profiles, the runtime drift check and the collector's live traffic check against it, and it runs the Prometheus rule tests. All of these steps passed on GitHub Actions on 2026-12-17; the validation guide records that run. It does not run the Slack delivery check or the dashboard, and nothing on Windows or macOS. The validation guide has their commands. On Windows 11 with CPython 3.15.0rc3, measured on the 0.11.0 source on 2026-12-16, 1,697 tests passed, 234 were skipped and 4 failed because of the tests' own platform assumptions. On the 0.10.1 source with CPython 3.12, 553 passed, 187 were skipped and 3 failed. [What the suite contains](pytest-pqtls/TESTING.md#what-the-suite-contains) · [Continuous integration](pytest-pqtls/TESTING.md#continuous-integration) · [Validation status](LIMITATIONS.md#validation-status)
 
 **Python versions.** PQ-TLS installs on Python 3.10 or later, and offline scanning with `pqtls-scan` works on all of them. Measuring a negotiated key-exchange group needs Python 3.15+ linked to hybrid-capable OpenSSL 3.5+. With an older application interpreter, the pytest fixture can start its TLS helper on a separate Python 3.15. [Runtimes without hybrid TLS support](pytest-pqtls/TESTING.md#runtimes-without-hybrid-tls-support)
 
@@ -144,7 +144,7 @@ Continuous integration builds a test NGINX and runs the mutual TLS check, the po
 | [Accessibility](ACCESSIBILITY.md) | How to read results as text, turn off motion and color, and report a barrier. |
 | [Contributing](CONTRIBUTING.md) | How to make a focused change and verify it through the installed entry point. |
 
-The toolkit is available as a Python wheel alongside a separate Rust collector. The 0.10.1 wheel was verified in Linux/WSL2, including hybrid loopback TLS and a real NGINX, and with an offline scan on Windows. The project is MIT-licensed. The reviewed dependency artifacts have their own terms and notices. [0.10.1 release checks](verification/0.10.1.md) · [0.10.0 release inventory](docs/milestones/m02f2dc0b/release-inventory.md) · [Earlier 0.9.1 checks](verification/0.9.1.md) · [Coding-agent workflows](AGENTS.md)
+The toolkit is available as a Python wheel alongside a separate Rust collector. The 0.11.0 wheel was verified in Linux/WSL2, including hybrid loopback TLS and a real NGINX, and with an offline scan on Windows. The project is MIT-licensed. The reviewed dependency artifacts have their own terms and notices. [0.11.0 release checks](verification/0.11.0.md) · [0.10.0 release inventory](docs/milestones/m02f2dc0b/release-inventory.md) · [Earlier 0.9.1 checks](verification/0.9.1.md) · [Coding-agent workflows](AGENTS.md)
 
 ## Read it in your language
 

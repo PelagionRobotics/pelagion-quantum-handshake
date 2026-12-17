@@ -1,6 +1,6 @@
 # Repository discovery and TLS checks
 
-Install PQ-TLS 0.10.1 as in the [first-run guide](../../docs/first-run.md), or from the toolkit directory as below. The client certificate fields of a target entry are in the source tree only. The 0.10.1 wheel and earlier wheels do not have them, so for those fields install from the toolkit directory of this checkout. The offline scanner runs on Python 3.10+. For a measured endpoint result use a Python with TLS group reporting, such as Python 3.15 with OpenSSL 3.5.
+Install PQ-TLS 0.11.0 as in the [first-run guide](../../docs/first-run.md), or from the toolkit directory as below. The client certificate fields of a target entry are new in 0.11.0. The 0.10.1 wheel and earlier wheels do not have them. The offline scanner runs on Python 3.10+. For a measured endpoint result use a Python with TLS group reporting, such as Python 3.15 with OpenSSL 3.5.
 
 ```sh
 python -m pip install .
@@ -31,7 +31,7 @@ Copy [deployment.example.json](deployment.example.json) to `deployment.json` for
 - A supported client call that names `https://billing.example.com/invoices` maps to the billing origin directly. For a recognized reference such as `httpx.get(os.getenv("BILLING_URL"))`, the explicit env-key mapping supplies the origin. The scanner never reads environment values from the application or its .env files.
 - Each distinct matched HTTPS hostname and port is probed once by default, using that hostname for certificate verification and, where applicable, SNI. Paths and queries do not create extra probes. Configured origins with no matching declarations are listed at the end. Hosts seen only in source stay untested until mapped in the configuration.
 - Supply `--ca-file internal-ca.pem` for private PKI. An empty value stops the check with exit 2. The connector also accepts the existing probe timeout and retry settings such as `--timeout 4 --retries 1`.
-- To present a client certificate to an origin (source tree only, not in the 0.10.1 wheel), add `client_cert` and `client_key` to its target entry, and `client_key_passphrase_env` (the name of an environment variable that holds the passphrase) for an encrypted key. Relative paths are resolved against the directory of the config file; absolute paths are kept. A certificate is presented only to the origin it is configured for. The [probe guide](../README.md#check-an-endpoint-that-asks-for-a-client-certificate) lists the rules for the files and the passphrase.
+- To present a client certificate to an origin (0.11.0 or later), add `client_cert` and `client_key` to its target entry, and `client_key_passphrase_env` (the name of an environment variable that holds the passphrase) for an encrypted key. Relative paths are resolved against the directory of the config file; absolute paths are kept. A certificate is presented only to the origin it is configured for. The [probe guide](../README.md#check-an-endpoint-that-asks-for-a-client-certificate) lists the rules for the files and the passphrase.
 
 ```json
 {"origin": "https://billing.example.com", "env_keys": ["BILLING_URL"],
@@ -79,7 +79,7 @@ In Java and Kotlin, the client name must have a single declaration in the file, 
 
 To resolve such a finding, give each destination a name of its own, or write the address in the call. If the code has to stay as it is, check each possible server with `pqtls-check --require-hybrid`.
 
-The 0.10.1 wheel and earlier wheels name one of the possible destinations in most of these cases. That can be the wrong one, and the check then passes without testing the server that the code uses. They also leave every call through an attribute out of the report. A project that passed with such a wheel can therefore exit 2 with this source tree.
+The 0.10.1 wheel and earlier wheels name one of the possible destinations in most of these cases. That can be the wrong one, and the check then passes without testing the server that the code uses. They also leave every call through an attribute out of the report. A project that passed with such a wheel can therefore exit 2 with 0.11.0.
 
 The scanner follows a Python client within one file and does not run the code. Some calls therefore do not appear in the report at all:
 

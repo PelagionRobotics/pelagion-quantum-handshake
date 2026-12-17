@@ -21,7 +21,7 @@ An empty `--metrics-file`, for example from an unset shell variable, stops `pqtl
 
 `SSLKEYLOGFILE` must not name the file that `--ca-file`, `--retry-config`, `--baseline-handshake` or `SSL_CERT_FILE` names either, because OpenSSL would append TLS session secrets to it. Such a run stops the same way. The 0.10.1 wheel and earlier wheels append them.
 
-The `refused` result, exit code 3 and the client certificate options are in the source tree. The 0.10.1 wheel and earlier wheels do not have them, so install the toolkit from this checkout first (`python -m pip install -e .` in `pytest-pqtls/`). With the 0.10.1 wheel a server that demands a client certificate reads `hybrid` or `classical` and exits 0: see [what changes for existing checks](../README.md#what-changes-for-existing-checks).
+The `refused` result, exit code 3 and the client certificate options are new in 0.11.0. The 0.10.1 wheel and earlier wheels do not have them. With the 0.10.1 wheel a server that demands a client certificate reads `hybrid` or `classical` and exits 0: see [what changes for existing checks](../README.md#what-changes-for-existing-checks).
 
 ### Interpret the probe output
 
@@ -50,7 +50,7 @@ A classical result can have two causes that call for different fixes. The endpoi
 pqtls-check https://uploads.example.com --offer-hybrid-only
 ```
 
-This option is in the source tree. The 0.10.1 wheel and earlier wheels do not have it, so install the toolkit from this checkout first (`python -m pip install -e .` in `pytest-pqtls/`). It applies to HTTPS targets only.
+This option is new in 0.11.0. The 0.10.1 wheel and earlier wheels do not have it. It applies to HTTPS targets only.
 
 When the first handshake comes back classical, the probe makes a second TLS 1.3 handshake to the same host and port. This one offers X25519MLKEM768 and nothing else, with the same certificate checks and the same timeout. What happened is added to the JSON output as `hybrid_only`:
 
@@ -83,7 +83,7 @@ Its tests use a loopback Python and OpenSSL server on Linux (WSL2 Ubuntu). Outsi
 
 The group can stay hybrid while the TLS terminator behind an address changes, for example after a load balancer or CDN configuration change. To notice that, write down what one run saw and compare a later run with it.
 
-These options are in the source tree. The 0.10.1 wheel and earlier wheels do not have them, so install the toolkit from this checkout first (`python -m pip install -e .` in `pytest-pqtls/`). They apply to HTTPS targets only.
+These options are new in 0.11.0. The 0.10.1 wheel and earlier wheels do not have them. They apply to HTTPS targets only.
 
 ```sh
 pqtls-check https://uploads.example.com --write-handshake uploads.handshake.json
@@ -121,7 +121,7 @@ Extension numbers are the IANA TLS ExtensionType values. Here 10 is `supported_g
 
 **Compare each run with the one before it.** Pass both options with the same file. The earlier record is read first and replaced at the end of the run, so a change is reported once. Keep the file between runs. On an ephemeral CI runner that means a cache or an artifact of the previous job. The first run has nothing to compare with: it reports `baseline_missing` and writes the file. Every later run that completes a handshake replaces the file, whatever its comparison said. Keep each run's JSON output, because the earlier record is gone once a run has printed its finding. A run that completes no handshake leaves the file as it was and prints `"handshake_written": false`.
 
-A run that could not read every value also replaces the file, even when the earlier record was complete. The values it could not read are then not compared in the next run either. This is how the source tree behaves today, and it may change.
+A run that could not read every value also replaces the file, even when the earlier record was complete. The values it could not read are then not compared in the next run either. This is how 0.11.0 behaves, and it may change.
 
 The run prints its finding first and replaces the record after that. `"handshake_written": true` means the new record was written and the run went on to put it in place. If a run that has a record to write cannot print its finding, for example because the reader of the output is gone, the earlier record stays, stderr carries `report_write_failed` and the exit code is 2. The next run then reports the change again. A run that has no record to write and cannot print ends the same way. In both cases a requested metrics snapshot is still written, because the measurement itself is complete. If the last step, putting the record in place, fails after the finding was printed, stderr carries `handshake_write_failed` and the exit code is 2, although the printed finding says `true`. A run that is stopped between the two steps has printed `true` and leaves the earlier record in place, with a file named `.pqtls-handshake.<random>.pending` beside it. That file can be deleted.
 

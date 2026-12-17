@@ -8,7 +8,7 @@ Le paquet livré est exactement la version examinée. Son SHA-256 est `e5e94b0c9
 
 ## Méthode d’examen
 
-Quatre agents GPT-6.2 Sol, avec raisonnement extra-élevé, ont reçu des missions distinctes : examen technique de TLS, fixtures, collecteur et preuves; examen des reprises, file, cycle de vie runner, Prometheus, CI et packaging; et deux analyses indépendantes des normes et guides officiels (IETF/IANA/NIST et NGINX/OpenSSL/procédures). Le responsable a vérifié chemins de livraison, sources, empreinte archive et observations choisies, relancé les suites fournies et refait la matrice manuelle de négociation. Il s’agit d’un examen logiciel interne appuyé par des observations locales reproductibles.
+L’examen a été réparti en quatre missions distinctes : examen technique de TLS, fixtures, collecteur et preuves; examen des reprises, file, cycle de vie runner, Prometheus, CI et packaging; et deux analyses indépendantes des normes et guides officiels (IETF/IANA/NIST et NGINX/OpenSSL/procédures). Le responsable a vérifié chemins de livraison, sources, empreinte archive et observations choisies, relancé les suites fournies et refait la matrice manuelle de négociation. Il s’agit d’un examen logiciel interne appuyé par des observations locales reproductibles.
 
 **Priorités.** Élevée : faux succès, remplacement dangereux d’un fichier ou processus non maîtrisé avec conséquence opérationnelle notable. Moyenne : perte de preuve, diagnostic trompeur ou échec dans une condition plus étroite. Faible : défaut borné de validation ou de statut. Ces priorités décrivent l’impact de déploiement, pas un score formel de vulnérabilité.
 

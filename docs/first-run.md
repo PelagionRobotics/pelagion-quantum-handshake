@@ -1,10 +1,10 @@
 # First run
 
-Produce an inventory of two FastAPI routes and one outbound HTTPX call. You need Python 3.10+ and either Git or the reviewed 0.10.1 wheel. The scan runs locally from the example below and requires no cloud account, running application, FastAPI installation or deployment hostname.
+Produce an inventory of two FastAPI routes and one outbound HTTPX call. You need Python 3.10+ and either Git or the reviewed 0.11.0 wheel. The scan runs locally from the example below and requires no cloud account, running application, FastAPI installation or deployment hostname.
 
 ## Install PQ-TLS
 
-Install from a clone of this repository, or from the reviewed 0.10.1 wheel attached to the [v0.10.1 release](https://github.com/PelagionRobotics/pelagion-quantum-handshake/releases/tag/v0.10.1). Both create the same `.pqtls-0.10` virtual environment that the later steps use.
+Install from a clone of this repository, or from the reviewed 0.11.0 wheel attached to the [v0.11.0 release](https://github.com/PelagionRobotics/pelagion-quantum-handshake/releases/tag/v0.11.0). Both create the same `.pqtls-0.11` virtual environment that the later steps use.
 
 ### Install from a clone of this repository
 
@@ -15,8 +15,8 @@ Linux or WSL2
 ```sh
 git clone https://github.com/PelagionRobotics/pelagion-quantum-handshake.git
 cd pelagion-quantum-handshake
-python3 -m venv .pqtls-0.10 &&
-  .pqtls-0.10/bin/python -m pip install ./pytest-pqtls
+python3 -m venv .pqtls-0.11 &&
+  .pqtls-0.11/bin/python -m pip install ./pytest-pqtls
 ```
 
 Windows PowerShell
@@ -24,39 +24,39 @@ Windows PowerShell
 ```powershell
 git clone https://github.com/PelagionRobotics/pelagion-quantum-handshake.git
 Set-Location pelagion-quantum-handshake
-python -m venv .pqtls-0.10
+python -m venv .pqtls-0.11
 if ($LASTEXITCODE -ne 0) { throw 'Virtual environment creation failed' }
-.\.pqtls-0.10\Scripts\python.exe -m pip install .\pytest-pqtls
+.\.pqtls-0.11\Scripts\python.exe -m pip install .\pytest-pqtls
 ```
 
-### Verify and install the 0.10.1 wheel
+### Verify and install the 0.11.0 wheel
 
-Download the reviewed `pytest_pqtls-0.10.1-py3-none-any.whl` and its detached `release-manifest.json` from the [v0.10.1 release](https://github.com/PelagionRobotics/pelagion-quantum-handshake/releases/tag/v0.10.1). Run the commands from the directory containing the wheel and choose an unused virtual environment path. The commands verify the wheel’s SHA-256 and let pip resolve dependencies through your configured package index. A fresh pip resolution may select dependency artifacts outside the audited profiles. [Release checks and checksums](../verification/0.10.1.md)
+Download the reviewed `pytest_pqtls-0.11.0-py3-none-any.whl` and its detached `release-manifest.json` from the [v0.11.0 release](https://github.com/PelagionRobotics/pelagion-quantum-handshake/releases/tag/v0.11.0). Run the commands from the directory containing the wheel and choose an unused virtual environment path. The commands verify the wheel’s SHA-256 and let pip resolve dependencies through your configured package index. A fresh pip resolution may select dependency artifacts outside the audited profiles. [Release checks and checksums](../verification/0.11.0.md)
 
 Linux or WSL2
 
 ```sh
-wheel=pytest_pqtls-0.10.1-py3-none-any.whl
-printf '%s  %s\n' 'e5ca6dbd50cb38561b2794641a956e19664793a38628bce213cd66dd7b903490' "$wheel" | sha256sum --strict -c - &&
-  python3 -m venv .pqtls-0.10 &&
-  .pqtls-0.10/bin/python -m pip install "./$wheel"
+wheel=pytest_pqtls-0.11.0-py3-none-any.whl
+printf '%s  %s\n' '69a7e9b63e2e78304de49ff8a62f622f5087b517826e27c1c8bcee7b8f6210fa' "$wheel" | sha256sum --strict -c - &&
+  python3 -m venv .pqtls-0.11 &&
+  .pqtls-0.11/bin/python -m pip install "./$wheel"
 ```
 
 Windows PowerShell
 
 ```powershell
-$wheel = '.\pytest_pqtls-0.10.1-py3-none-any.whl'
-if ((Get-FileHash -LiteralPath $wheel -Algorithm SHA256).Hash -ne 'e5ca6dbd50cb38561b2794641a956e19664793a38628bce213cd66dd7b903490') {
-    throw '0.10.1 wheel checksum mismatch'
+$wheel = '.\pytest_pqtls-0.11.0-py3-none-any.whl'
+if ((Get-FileHash -LiteralPath $wheel -Algorithm SHA256).Hash -ne '69a7e9b63e2e78304de49ff8a62f622f5087b517826e27c1c8bcee7b8f6210fa') {
+    throw '0.11.0 wheel checksum mismatch'
 }
-python -m venv .pqtls-0.10
+python -m venv .pqtls-0.11
 if ($LASTEXITCODE -ne 0) { throw 'Virtual environment creation failed' }
-.\.pqtls-0.10\Scripts\python.exe -m pip install $wheel
+.\.pqtls-0.11\Scripts\python.exe -m pip install $wheel
 ```
 
 #### Install offline from the audited dependency wheels
 
-Audited dependency sets exist only for CPython 3.10 and 3.15 on x86-64. Pick the profile for your platform and interpreter. Other Python versions and platforms have no audited set and use the online install above. The dependency sets are the ones audited for 0.10.0; 0.10.1 changes no dependency. [What was run again for 0.10.1](../verification/0.10.1.md#what-was-not-run-again)
+Audited dependency sets exist only for CPython 3.10 and 3.15 on x86-64. Pick the profile for your platform and interpreter. Other Python versions and platforms have no audited set and use the online install above. The dependency sets are the ones audited for 0.10.0; 0.10.1 and 0.11.0 change no dependency. [What was run again for 0.11.0](../verification/0.11.0.md#what-was-not-run-again)
 
 | Platform | Tested interpreter | Core profile | `[test]` profile |
 |---|---|---|---|
@@ -66,7 +66,7 @@ Audited dependency sets exist only for CPython 3.10 and 3.15 on x86-64. Pick the
 | Windows | CPython 3.15.0rc3 | `windows-core` | — |
 | Windows | CPython 3.10.18 | `windows-310-core` | — |
 
-Obtain each dependency wheel listed for your profile at its recorded filename and SHA-256 and put them in a local `wheelhouse` directory. Keep the project wheel in the current directory, as above. In `audited-requirements.txt`, write one pinned requirement per package with its digest, for example `pytest-pqtls==0.10.1 --hash=sha256:e5ca6dbd50cb38561b2794641a956e19664793a38628bce213cd66dd7b903490`. Use `pytest-pqtls[test]==0.10.1` for a test profile. The manifest’s `validated_dependency_profiles` and `additional_qualified_dependency_profiles` record the exact artifacts. [Audited installation](milestones/m02f2dc0b/release-inventory.md#install-with-the-reviewed-wheel)
+Obtain each dependency wheel listed for your profile at its recorded filename and SHA-256 and put them in a local `wheelhouse` directory. Keep the project wheel in the current directory, as above. In `audited-requirements.txt`, write one pinned requirement per package with its digest, for example `pytest-pqtls==0.11.0 --hash=sha256:69a7e9b63e2e78304de49ff8a62f622f5087b517826e27c1c8bcee7b8f6210fa`. Use `pytest-pqtls[test]==0.11.0` for a test profile. The manifest’s `validated_dependency_profiles` and `additional_qualified_dependency_profiles` record the exact artifacts. [Audited installation](milestones/m02f2dc0b/release-inventory.md#install-with-the-reviewed-wheel)
 
 The release does not include dependency wheels. Prepare your own copy from the manifest as described above. [Local audit inputs](milestones/m02f2dc0b/release-inventory.md#install-with-the-reviewed-wheel)
 
@@ -75,23 +75,23 @@ Run the commands from the directory containing the project wheel. Replace `pytho
 Linux or WSL2
 
 ```sh
-wheel=pytest_pqtls-0.10.1-py3-none-any.whl
-printf '%s  %s\n' 'e5ca6dbd50cb38561b2794641a956e19664793a38628bce213cd66dd7b903490' "$wheel" | sha256sum --strict -c - &&
-  python3 -m venv .pqtls-0.10 &&
-  .pqtls-0.10/bin/python -m pip install --no-index --only-binary=:all: --require-hashes \
+wheel=pytest_pqtls-0.11.0-py3-none-any.whl
+printf '%s  %s\n' '69a7e9b63e2e78304de49ff8a62f622f5087b517826e27c1c8bcee7b8f6210fa' "$wheel" | sha256sum --strict -c - &&
+  python3 -m venv .pqtls-0.11 &&
+  .pqtls-0.11/bin/python -m pip install --no-index --only-binary=:all: --require-hashes \
     --find-links . --find-links ./wheelhouse -r audited-requirements.txt
 ```
 
 Windows PowerShell
 
 ```powershell
-$wheel = '.\pytest_pqtls-0.10.1-py3-none-any.whl'
-if ((Get-FileHash -LiteralPath $wheel -Algorithm SHA256).Hash -ne 'e5ca6dbd50cb38561b2794641a956e19664793a38628bce213cd66dd7b903490') {
-    throw '0.10.1 wheel checksum mismatch'
+$wheel = '.\pytest_pqtls-0.11.0-py3-none-any.whl'
+if ((Get-FileHash -LiteralPath $wheel -Algorithm SHA256).Hash -ne '69a7e9b63e2e78304de49ff8a62f622f5087b517826e27c1c8bcee7b8f6210fa') {
+    throw '0.11.0 wheel checksum mismatch'
 }
-python -m venv .pqtls-0.10
+python -m venv .pqtls-0.11
 if ($LASTEXITCODE -ne 0) { throw 'Virtual environment creation failed' }
-.\.pqtls-0.10\Scripts\python.exe -m pip install --no-index --only-binary=:all: --require-hashes --find-links . --find-links .\wheelhouse -r audited-requirements.txt
+.\.pqtls-0.11\Scripts\python.exe -m pip install --no-index --only-binary=:all: --require-hashes --find-links . --find-links .\wheelhouse -r audited-requirements.txt
 ```
 
 ## Scan the example service
@@ -118,7 +118,7 @@ async def orders():
         return (await client.get("/orders")).json()
 ```
 
-From the same directory on Linux or WSL2, run `.pqtls-0.10/bin/pqtls-scan --no-progress ./example`. On Windows PowerShell, run `.\.pqtls-0.10\Scripts\pqtls-scan.exe --no-progress .\example`. You can substitute the directory of the repository example.
+From the same directory on Linux or WSL2, run `.pqtls-0.11/bin/pqtls-scan --no-progress ./example`. On Windows PowerShell, run `.\.pqtls-0.11\Scripts\pqtls-scan.exe --no-progress .\example`. You can substitute the directory of the repository example.
 
 In an interactive terminal, a scan pulse runs on stderr and a summary gives the totals. A small scan may finish on the first frame. Use `--no-progress` to disable the display or `NO_COLOR=1` to disable color. stdout remains JSON. [Accessibility and text-based results](../ACCESSIBILITY.md)
 
@@ -141,7 +141,7 @@ When you are ready to check a deployment you operate, use a group-aware TLS runt
 ```sh
 cp pytest-pqtls/discovery/deployment.example.json deployment.json
 # Edit deployment.json for your service
-/path/to/.pqtls-0.10/bin/pqtls-scan-check /path/to/your/repository --config deployment.json > checks.json
+/path/to/.pqtls-0.11/bin/pqtls-scan-check /path/to/your/repository --config deployment.json > checks.json
 ```
 
 For the bundled orders example, scan its directory and set the inbound origin’s `route_roots` to `["."]`. Bind `ORDER_SERVICE_URL` to the actual outbound origin if you want to measure that dependency too. Inspect `endpoint_checks`, `unresolved_findings`, and the links on each finding. A private endpoint may need `--ca-file`. An unsupported TLS runtime produces an explicit inconclusive reason. [Discovery guide and exit codes](../pytest-pqtls/discovery/README.md)

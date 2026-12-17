@@ -8,7 +8,7 @@ El paquete entregado es exactamente la versión revisada. SHA-256: `e5e94b0c9952
 
 ## Método
 
-Cuatro agentes GPT-6.2 Sol, con razonamiento extra alto, recibieron tareas separadas: revisión técnica de TLS, fixtures, colector y evidencia; reintentos, cola y ciclo de vida runner, Prometheus, CI y empaquetado; y dos análisis independientes de estándares y guías oficiales, uno IETF/IANA/NIST y otro NGINX/OpenSSL/operaciones. El responsable verificó rutas de lanzamiento, fuentes, hash del archivo y observaciones seleccionadas, volvió a ejecutar las suites distribuidas y repitió la matriz manual de handshakes. Es una revisión interna del software con observaciones locales reproducibles.
+La revisión se dividió en cuatro tareas separadas: revisión técnica de TLS, fixtures, colector y evidencia; reintentos, cola y ciclo de vida runner, Prometheus, CI y empaquetado; y dos análisis independientes de estándares y guías oficiales, uno IETF/IANA/NIST y otro NGINX/OpenSSL/operaciones. El responsable verificó rutas de lanzamiento, fuentes, hash del archivo y observaciones seleccionadas, volvió a ejecutar las suites distribuidas y repitió la matriz manual de handshakes. Es una revisión interna del software con observaciones locales reproducibles.
 
 **Prioridades.** Alta: éxito falso, sustitución insegura de archivos o proceso no contenido con consecuencia operativa importante. Media: pérdida de evidencia, diagnóstico engañoso o fallo operativo en condiciones más restringidas. Baja: defecto acotado de validación o estado. Describen impacto del despliegue, no puntuaciones formales de vulnerabilidad.
 
