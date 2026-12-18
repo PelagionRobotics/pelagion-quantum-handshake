@@ -18,6 +18,75 @@ hide:
 
 [Read the project philosophy](../philosophy.md)
 
+## New in 0.11.0 { #whats-new }
+
+Released on 2026-12-17. <span class="pq-badge">Tested on loopback</span>
+
+<div class="pq-grid pq-grid--3" markdown>
+<div class="pq-card" markdown>
+### Client certificates
+
+<span class="pq-card__observer">Probe, drift check, runner and pytest</span>
+
+`pqtls-check`, `pqtls-drift check`, `pqtls-scan-check`, the runner and the MCP server can present a client certificate. A server that turns the client away is its own result, `refused`. The `pq_mtls_server` pytest fixture demands a certificate from the client you are testing.
+
+[Client certificates](../../pytest-pqtls/README.md#check-an-endpoint-that-asks-for-a-client-certificate) · [With NGINX](../../pytest-pqtls/nginx/README.md#require-client-certificates-with-nginx)
+{: .pq-card__links }
+</div>
+<div class="pq-card" markdown>
+### Compare two handshakes
+
+<span class="pq-card__observer">Endpoint probe</span>
+
+`pqtls-check --write-handshake` saves what a handshake looked like. A later run with `--baseline-handshake` says what changed, and `--fail-on-drift` exits 4 when the server side did.
+
+[Compare two runs](../../pytest-pqtls/monitoring/README.md#compare-two-runs)
+{: .pq-card__links }
+</div>
+<div class="pq-card" markdown>
+### Hybrid-only offer
+
+<span class="pq-card__observer">Endpoint probe</span>
+
+After a classical result, `--offer-hybrid-only` makes a second handshake that offers only X25519MLKEM768 and reports whether the server accepts it.
+
+[Offer the hybrid group alone](../../pytest-pqtls/monitoring/README.md#after-a-classical-result-offer-the-hybrid-group-alone)
+{: .pq-card__links }
+</div>
+<div class="pq-card" markdown>
+### Fresh and resumed sessions
+
+<span class="pq-card__observer">Collector 0.9.0</span>
+
+With the session log format, the collector counts requests on fresh and on resumed TLS sessions apart. Build it from source.
+
+[Fresh and resumed sessions](../../pytest-pqtls/collector/README.md#fresh-and-resumed-sessions)
+{: .pq-card__links }
+</div>
+<div class="pq-card" markdown>
+### SSH key exchange labels
+
+<span class="pq-card__observer">Protocol checks</span>
+
+The recorded SSH check labels key exchange names as hybrid, post-quantum, classical or unknown.
+
+[Key exchange labels](../../pytest-pqtls/protocols/README.md#key-exchange-labels)
+{: .pq-card__links }
+</div>
+<div class="pq-card" markdown>
+### Readiness audit
+
+<span class="pq-card__observer">Coding-agent skill</span>
+
+The `pqtls-audit` skill guides a readiness audit of your own project. A new page explains the readiness basics.
+
+[Coding-agent workflows](../../AGENTS.md) · [Readiness basics](../readiness-basics.md)
+{: .pq-card__links }
+</div>
+</div>
+
+The new features are tested on loopback. No staging or production deployment has been tested yet. The source scan now names a server only when the file shows just one, and some results change for checks that use none of the new options: [what changes for existing checks](../../pytest-pqtls/README.md#what-changes-for-existing-checks). [Release notes and downloads](https://github.com/PelagionRobotics/pelagion-quantum-handshake/releases/tag/v0.11.0) · [0.11.0 release checks](../../verification/0.11.0.md) · [Roadmap](../../ROADMAP.md)
+
 <div class="pq-langband" markdown>
 <div class="pq-langband__head" markdown>
 <div class="pq-langband__art" aria-hidden="true">
@@ -85,9 +154,9 @@ Each tool observes a different point on the path. A result describes only what t
 
 <span class="pq-card__observer">Observer: one TLS connection</span>
 
-`pqtls-check` records the key exchange group that a real handshake with your endpoint selected. The `pq_tls_server` pytest fixture does the same for your application's own HTTP client.
+`pqtls-check` records the key exchange group that a real handshake with your endpoint selected. The `pq_tls_server` pytest fixture does the same for your application's own HTTP client. For mutual TLS, `pqtls-check` presents a client certificate and the `pq_mtls_server` fixture demands one.
 
-[Probe guide](../../pytest-pqtls/monitoring/README.md) · [Pytest fixture](../../pytest-pqtls/README.md)
+[Probe guide](../../pytest-pqtls/monitoring/README.md) · [Pytest fixture](../../pytest-pqtls/README.md) · [Client certificates](../../pytest-pqtls/README.md#check-an-endpoint-that-asks-for-a-client-certificate)
 {: .pq-card__links }
 </div>
 <div class="pq-card" markdown>
@@ -97,7 +166,7 @@ Each tool observes a different point on the path. A result describes only what t
 
 <span class="pq-card__observer">Observer: one NGINX terminator</span>
 
-The Rust collector counts hybrid and classical requests in NGINX access logs and exports them to Prometheus for dashboards and alerts.
+The Rust collector counts hybrid and classical requests in NGINX access logs and exports them to Prometheus for dashboards and alerts. With the session log format, it counts requests on fresh and on resumed TLS sessions apart.
 
 [Collector guide](../../pytest-pqtls/collector/README.md)
 {: .pq-card__links }
@@ -144,7 +213,7 @@ The offline gate compares the source findings of a baseline and a candidate chec
 
 <span class="pq-card__observer">Evidence: recorded or loopback exchanges</span>
 
-`pqtls-check --protocol` covers SSH from a recorded exchange, and SMTP, IMAP, POP3 and PostgreSQL against loopback peers you own. An offline reader reports TLS and SSH flow evidence from a packet capture.
+`pqtls-check --protocol` covers SSH from a recorded exchange, and SMTP, IMAP, POP3 and PostgreSQL against loopback peers you own. The SSH check labels each key exchange name as hybrid, post-quantum, classical or unknown. An offline reader reports TLS and SSH flow evidence from a packet capture.
 
 [Protocol checks](../../pytest-pqtls/protocols/README.md) · [Packet captures](../../pytest-pqtls/discovery/PCAP.md)
 {: .pq-card__links }
@@ -164,9 +233,9 @@ The offline gate compares the source findings of a baseline and a candidate chec
 
 <span class="pq-card__observer">Evidence: only the files and targets you list</span>
 
-Three local MCP tools let a coding agent scan source, read saved evidence and probe a loopback endpoint. Opt-in known-answer controls compare selected NIST ACVP cases with a local OpenSSL build.
+Three local MCP tools let a coding agent scan source, read saved evidence and probe a loopback endpoint. The `pqtls-audit` skill guides a readiness audit of your own project. Opt-in known-answer controls compare selected NIST ACVP cases with a local OpenSSL build.
 
-[MCP tools](../../pytest-pqtls/discovery/MCP.md) · [Known-answer controls](../../pytest-pqtls/discovery/conformance.md)
+[MCP tools](../../pytest-pqtls/discovery/MCP.md) · [Agent workflows](../../AGENTS.md) · [Known-answer controls](../../pytest-pqtls/discovery/conformance.md)
 {: .pq-card__links }
 </div>
 </div>
