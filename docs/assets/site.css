@@ -698,12 +698,26 @@
 }
 
 .pq-hero__facts li {
-  padding: 0.12rem 0.6rem;
+  padding: 0.18rem 0.6rem;
   border: 1px solid var(--pq-border);
   border-radius: 1rem;
   background: var(--md-default-bg-color);
   color: var(--pq-muted);
   font-size: 0.64rem;
+}
+
+/* The version fact links to the release section; the link fills the pill. */
+.pq-hero__facts li.pq-hero__fact-link {
+  padding: 0;
+  border-color: var(--pq-border-strong);
+}
+
+.pq-hero__fact-link a {
+  display: block;
+  padding: 0.18rem 0.6rem;
+  border-radius: 1rem;
+  color: var(--md-typeset-a-color);
+  font-weight: 650;
 }
 
 .pq-hero__langs {

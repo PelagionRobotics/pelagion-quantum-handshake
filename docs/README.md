@@ -35,6 +35,7 @@ The build currently reports one warning, for a link to the `pytest-pqtls/example
 | Find the relevant implementation, tests or docs | [Repository map](repository.md) |
 | Try a real scan using only bundled example source | [First run](first-run.md) |
 | Assess suitability for your environment | [Limitations](../LIMITATIONS.md) and [roadmap](../ROADMAP.md) |
+| Audit your own project for readiness with a coding agent | [Coding-agent workflows](../AGENTS.md) |
 | Check the 0.11.0 wheel and see what changed | [0.11.0 release checks](../verification/0.11.0.md) |
 | Review the locally verified 0.10.0 wheel | [Reviewer test evidence](milestones/m02f2dc0b/test-evidence.md) and [release inventory](milestones/m02f2dc0b/release-inventory.md) |
 
@@ -45,6 +46,8 @@ The build currently reports one warning, for a link to the `pytest-pqtls/example
 | Map a service directory or an environment key to an origin | [Discovery and combined checks](../pytest-pqtls/discovery/README.md) |
 | Exercise an actual application HTTP client | [Pytest fixture and example](../pytest-pqtls/README.md) |
 | Check a deployed TLS endpoint and export snapshots | [Probe and Prometheus](../pytest-pqtls/monitoring/README.md) |
+| Check an endpoint that asks for a client certificate | [Client certificates](../pytest-pqtls/README.md#check-an-endpoint-that-asks-for-a-client-certificate) and [NGINX with client certificates](../pytest-pqtls/nginx/README.md#require-client-certificates-with-nginx) |
+| Notice when a server's handshake changes, or follow up a classical result | [Compare two runs](../pytest-pqtls/monitoring/README.md#compare-two-runs) and [the hybrid-only offer](../pytest-pqtls/monitoring/README.md#after-a-classical-result-offer-the-hybrid-group-alone) |
 | Enable preferred or required hybrid groups on NGINX | [TLS profiles](../pytest-pqtls/nginx/README.md) |
 | Compare an approved baseline with disk and runtime | [Policy drift](../pytest-pqtls/nginx/DRIFT.md) |
 | Observe request traffic and collector health | [Rust collector](../pytest-pqtls/collector/README.md) |

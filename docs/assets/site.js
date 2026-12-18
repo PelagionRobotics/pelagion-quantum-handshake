@@ -61,6 +61,16 @@
       links: [link("overview.html", "Overview"), link("docs/philosophy.html", "Project philosophy")]
     },
     {
+      id: "new",
+      question: "What is new in 0.11.0?",
+      keywords: ["what is new", "what s new", "whats new", "new in", "new feature", "new features", "news", "latest", "changelog", "release notes", "what changed", "upgrade", "upgrading", "0 11 0", "0 11"],
+      answer: [
+        "Version 0.11.0 can check servers that ask for a client certificate, compare two handshakes with the same server, and follow a classical result with a handshake that offers only the hybrid group. Collector 0.9.0 counts requests on fresh and on resumed TLS sessions apart, the recorded SSH check labels key exchange names, and the pqtls-audit skill guides a readiness audit.",
+        "The new features are tested on loopback. Some results change for existing checks, so read that section before you upgrade."
+      ],
+      links: [link("index.html#whats-new", "New in 0.11.0"), link("pytest-pqtls/index.html#what-changes-for-existing-checks", "What changes for existing checks"), link("verification/0.11.0.html", "0.11.0 release checks")]
+    },
+    {
       id: "hybrid",
       question: "What is hybrid key exchange?",
       keywords: ["hybrid", "post-quantum", "post quantum", "pqc", "quantum", "x25519mlkem768", "mlkem", "ml-kem", "kyber", "key exchange"],
@@ -194,7 +204,7 @@
     }
   ];
 
-  var SUGGESTED = ["start", "proves", "sample", "tested", "languages", "windows"];
+  var SUGGESTED = ["new", "start", "proves", "sample", "tested", "languages", "windows"];
 
   var PAGE_TIPS = [
     { prefix: "editions/", text: "This is an archived 0.8.0 edition. For current commands, use the English documentation." },
