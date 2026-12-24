@@ -63,12 +63,12 @@
     {
       id: "new",
       question: "What is new in 0.11.0?",
-      keywords: ["what is new", "what s new", "whats new", "new in", "new feature", "new features", "news", "latest", "changelog", "release notes", "what changed", "upgrade", "upgrading", "0 11 0", "0 11"],
+      keywords: ["what is new", "what s new", "whats new", "new in", "new feature", "new features", "news", "latest", "changelog", "release notes", "what changed", "upgrade", "upgrading", "0 11 0", "0 11 1", "0 11"],
       answer: [
-        "Version 0.11.0 can check servers that ask for a client certificate, compare two handshakes with the same server, and follow a classical result with a handshake that offers only the hybrid group. Collector 0.9.0 counts requests on fresh and on resumed TLS sessions apart, the recorded SSH check labels key exchange names, and the pqtls-audit skill guides a readiness audit.",
+        "Version 0.11.0 can check servers that ask for a client certificate, compare two handshakes with the same server, and follow a classical result with a handshake that offers only the hybrid group. Collector 0.9.0 counts requests on fresh and on resumed TLS sessions apart, the recorded SSH check labels key exchange names, and the pqtls-audit skill guides a readiness audit. Version 0.11.1 has the same code and adds package details for PyPI.",
         "The new features are tested on loopback. Some results change for existing checks, so read that section before you upgrade."
       ],
-      links: [link("index.html#whats-new", "New in 0.11.0"), link("pytest-pqtls/index.html#what-changes-for-existing-checks", "What changes for existing checks"), link("verification/0.11.0.html", "0.11.0 release checks")]
+      links: [link("index.html#whats-new", "New in 0.11.0"), link("pytest-pqtls/index.html#what-changes-for-existing-checks", "What changes for existing checks"), link("verification/0.11.0.html", "0.11.0 release checks"), link("CHANGELOG.html", "Changelog")]
     },
     {
       id: "hybrid",
@@ -160,10 +160,10 @@
       question: "How is it tested?",
       keywords: ["tested", "test", "tests", "verified", "verification", "ci", "coverage", "passes", "quality", "release", "how many tests", "pull request"],
       answer: [
-        "The installed 0.11.0 wheel passed 1,929 tests in WSL on Python 3.15.1, with six skips for opt-in vectors, and its mutual TLS, policy and drift checks passed against a real NGINX. Windows verification covers offline scans. Live cloud checks are deferred.",
+        "The installed 0.11.0 wheel passed 1,929 tests in WSL on Python 3.15.1, with six skips for opt-in vectors, and its mutual TLS, policy and drift checks passed against a real NGINX. Windows verification covers offline scans. The 0.11.1 wheel holds the same Python modules, byte for byte. Live cloud checks are deferred.",
         "The source of 0.11.0 has 1,935 tests, counted on 2026-12-16. Every pull request runs them on Python 3.10 to 3.15. On the 0.10.1 source, measured on 2026-12-10, they executed 87.9% of the toolkit's lines on Python 3.15.1."
       ],
-      links: [link("verification/0.11.0.html", "0.11.0 release checks"), link("LIMITATIONS.html#validation-status", "Validation status"), link("pytest-pqtls/TESTING.html#what-the-suite-contains", "What the suite contains")]
+      links: [link("verification/0.11.1.html", "0.11.1 release checks"), link("verification/0.11.0.html", "0.11.0 release checks"), link("LIMITATIONS.html#validation-status", "Validation status"), link("pytest-pqtls/TESTING.html#what-the-suite-contains", "What the suite contains")]
     },
     {
       id: "python",

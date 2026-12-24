@@ -36,7 +36,7 @@ The build currently reports one warning, for a link to the `pytest-pqtls/example
 | Try a real scan using only bundled example source | [First run](first-run.md) |
 | Assess suitability for your environment | [Limitations](../LIMITATIONS.md) and [roadmap](../ROADMAP.md) |
 | Audit your own project for readiness with a coding agent | [Coding-agent workflows](../AGENTS.md) |
-| Check the 0.11.0 wheel and see what changed | [0.11.0 release checks](../verification/0.11.0.md) |
+| Check the 0.11.1 wheel and see what changed | [0.11.1 release checks](../verification/0.11.1.md) |
 | Review the locally verified 0.10.0 wheel | [Reviewer test evidence](milestones/m02f2dc0b/test-evidence.md) and [release inventory](milestones/m02f2dc0b/release-inventory.md) |
 
 ## Operate a deployment

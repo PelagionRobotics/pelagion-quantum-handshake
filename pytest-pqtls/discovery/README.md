@@ -1,6 +1,6 @@
 # Repository discovery and TLS checks
 
-Install PQ-TLS 0.11.0 as in the [first-run guide](../../docs/first-run.md), or from the toolkit directory as below. The client certificate fields of a target entry are new in 0.11.0. The 0.10.1 wheel and earlier wheels do not have them. The offline scanner runs on Python 3.10+. For a measured endpoint result use a Python with TLS group reporting, such as Python 3.15 with OpenSSL 3.5.
+Install PQ-TLS 0.11.1 as in the [first-run guide](../../docs/first-run.md), or from the toolkit directory as below. The client certificate fields of a target entry are new in 0.11.0. The 0.10.1 wheel and earlier wheels do not have them. The offline scanner runs on Python 3.10+. For a measured endpoint result use a Python with TLS group reporting, such as Python 3.15 with OpenSSL 3.5.
 
 ```sh
 python -m pip install .
