@@ -213,7 +213,7 @@ def test_candidate_source_metadata_preserves_runtime_boundary(audit):
         metadata = tomllib.load(source)
     project = metadata["project"]
     assert project["name"] == audit["candidate"]["name"] == "pytest-pqtls"
-    assert project["version"] == "0.11.0"
+    assert project["version"] == "0.11.1"
     assert audit["candidate"]["version"] == "0.9.1"
     assert project["license"] == audit["candidate"]["license"] == "MIT"
     assert project["license-files"] == ["LICENSE"]

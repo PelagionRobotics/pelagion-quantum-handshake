@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pytest-pqtls"
-version = "0.11.0"
+version = "0.11.1"
 license = "MIT"
 license-files = ["LICENSE"]
 description = "pytest fixtures and command-line checks that show whether TLS 1.3 connections negotiate the hybrid group X25519MLKEM768"

@@ -4,7 +4,15 @@ What changed for users in each release. Every version has its full notes, files 
 
 ## Unreleased
 
-- The package details and the links in the package README are prepared for PyPI. The package is not published there yet.
+No changes yet.
+
+## 0.11.1 (2026-12-24)
+
+PQ-TLS 0.11.1 has the same code as 0.11.0. It adds package details for PyPI and states the scope of the checks up front. [Release notes](https://github.com/PelagionRobotics/pelagion-quantum-handshake/releases/tag/v0.11.1) · [Release checks](verification/0.11.1.md)
+
+### Changed
+
+- The wheel carries package details for PyPI: a description, keywords, classifiers and project links. The links in the package README are full URLs. No Python module, dependency or command changed.
 - The README and the limitations page say up front that the TLS checks measure key exchange and not signatures, and which groups each tool counts as hybrid.
 
 ## 0.11.0 (2026-12-17)

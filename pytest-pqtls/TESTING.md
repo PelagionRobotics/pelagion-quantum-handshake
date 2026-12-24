@@ -67,7 +67,7 @@ The [Slack integration smoke test](monitoring/slack/README.md#verify-locally) us
 
 ## Run the suites
 
-Start in the `pytest-pqtls` directory. The commands below install this checkout and run its current suite. To validate the released 0.11.0 wheel instead, follow the [0.11.0 release checks](../verification/0.11.0.md#check-the-wheel-yourself). The following commands assume a POSIX shell and a hybrid-capable Python 3.15+ linked to OpenSSL 3.5+. Installing test dependencies may require network access. The TLS verification tests use loopback.
+Start in the `pytest-pqtls` directory. The commands below install this checkout and run its current suite. To validate the released 0.11.1 wheel instead, follow the [0.11.1 release checks](../verification/0.11.1.md#check-the-wheel-yourself). The following commands assume a POSIX shell and a hybrid-capable Python 3.15+ linked to OpenSSL 3.5+. Installing test dependencies may require network access. The TLS verification tests use loopback.
 
 ```sh
 python3.15 -m venv .venv
