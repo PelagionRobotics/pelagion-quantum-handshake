@@ -8,6 +8,8 @@ For an accessibility issue, a plain-text description of the obstacle is enough t
 
 Report security vulnerabilities privately, not in an issue. [Security policy](SECURITY.md)
 
+Everyone who takes part in the project follows the [code of conduct](CODE_OF_CONDUCT.md).
+
 ## Set up the Python toolkit
 
 From the repository root, use a virtual environment. For live TLS tests use a group-aware Python runtime. The release checks use Python 3.15 with OpenSSL 3.5.
