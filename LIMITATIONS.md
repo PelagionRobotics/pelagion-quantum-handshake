@@ -1,5 +1,7 @@
 # Limitations
 
+The TLS checks measure key exchange. They report whether a connection negotiated the hybrid group X25519MLKEM768. They do not measure signatures: a hybrid result says nothing about the certificate's signature algorithm. [Readiness basics](docs/readiness-basics.md)
+
 ## What each success proves
 
 | Result | Scope of the evidence | What still needs separate evidence |
@@ -13,6 +15,8 @@
 | Collector counts | Request-bearing NGINX access-log records at the observed terminator, split into fresh and resumed sessions when the log records session reuse. | Unique handshakes, rejected pre-HTTP handshakes, other terminators, traffic missed during downtime, and whether a client on mutual TLS traffic was accepted or refused. |
 
 **Discovery coverage.** The scanner understands selected FastAPI, Flask, Django, Java/Kotlin Spring, Requests, HTTPX and Spring client patterns. Generated routes, custom wrappers and Spring functional routers can be missed. An outbound call that can go to more than one server stays unresolved, and an address that another file, `exec` or `globals()` changes [is not followed](pytest-pqtls/discovery/README.md#when-a-destination-stays-unresolved). A call through a Python client from another file, or from a list or dictionary, can be missing from the report. Source-only origins require explicit deployment configuration for probing. A green enforcement exit applies to the recognized, mapped inventory in that run. [Full adapter table](pytest-pqtls/discovery/README.md)
+
+**Hybrid groups.** The client fixture, the endpoint probe and the drift check target one hybrid group, X25519MLKEM768. The collector also counts SecP256r1MLKEM768 and SecP384r1MLKEM1024 as hybrid. A server that uses one of those two groups can read as classical in the probe while the collector counts its clients as hybrid. [How to read the three measurements](pytest-pqtls/TESTING.md#how-to-read-the-three-measurements)
 
 **Runtime and output.** Offline scanning supports Python 3.10+. Group-aware probing needs a capable Python/OpenSSL combination. The separate collector is built from source with Rust; its tests and live check ran on Linux x86-64. The visibility Compose example assumes Linux host networking. The combined command defaults to JSON and can export SARIF. Direct ingestion of combined discovery records into the dashboard or deployment report remains open.
 

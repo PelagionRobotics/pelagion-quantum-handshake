@@ -21,6 +21,6 @@ The maintainer will acknowledge the report, agree a disclosure date with you and
 
 ## Supported versions
 
-Fixes go into the latest release, currently 0.10.x. The archived language editions, the cloud examples archive and earlier wheels are kept as historical records and are not updated.
+Fixes go into the latest release, currently 0.11.x. The archived language editions, the cloud examples archive and earlier wheels are kept as historical records and are not updated.
 
 Report vulnerabilities in dependencies, such as pytest, OpenSSL or NGINX, to those projects.

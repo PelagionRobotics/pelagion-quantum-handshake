@@ -178,6 +178,7 @@ nav:
       - How data flows: docs/architecture.md
       - What results prove: LIMITATIONS.md
       - Roadmap: ROADMAP.md
+      - Changelog: CHANGELOG.md
       - Accessibility: ACCESSIBILITY.md
       - Repository map: docs/repository.md
   - Guides:
@@ -218,6 +219,7 @@ nav:
           - Supervisor review: verification/final-supervisor.md
   - Contribute:
       - How to contribute: CONTRIBUTING.md
+      - Code of conduct: CODE_OF_CONDUCT.md
       - Coding-agent workflows: AGENTS.md
       - Runtime requirements: pytest-pqtls/TESTING.md
       - Capability requirements: docs/capability-requirements.md

@@ -24,6 +24,8 @@ PQ-TLS helps a service team answer three questions during a migration to hybrid 
 
 The goal is simple: **every result should name the observer that saw it**, so a developer, an operator and a release reviewer can each check what it proves.
 
+**What it measures.** The TLS checks report key exchange: whether a connection negotiated the hybrid group X25519MLKEM768. They do not measure signatures, so a hybrid result says nothing about the certificate's signature algorithm. [Why key exchange comes first](docs/readiness-basics.md) · [What each result proves](LIMITATIONS.md#what-each-success-proves)
+
 **Contents:** [The toolkit at a glance](#the-toolkit-at-a-glance) · [What is in the toolkit](#what-is-in-the-toolkit) · [Works with](#works-with) · [What a result tells you](#what-a-result-tells-you) · [Try it](#try-it) · [Where it fits](#where-it-fits) · [More in the toolkit](#more-in-the-toolkit) · [How it is tested](#how-it-is-tested) · [Documentation](#documentation) · [Read it in your language](#read-it-in-your-language) · [Support the project](#support-the-project) · [Author](#author)
 
 ## The toolkit at a glance
@@ -62,6 +64,8 @@ A solid outline means the part was checked on a local machine. A dashed outline 
 
 **Packaged sample, not a live measurement.** In the archived loopback example, the endpoint probe negotiated **X25519MLKEM768**. The NGINX collector observed **two hybrid requests and one classical request**. The probe described its own connection. The collector described the traffic that reached that listener. [Example deployment report (PDF, local loopback)](local-example/report/report.pdf) · [Underlying run evidence (JSON)](local-example/report/report.json)
 
+**Which groups count as hybrid.** The client fixture, the endpoint probe and the drift check target one hybrid group, X25519MLKEM768. The collector also counts SecP256r1MLKEM768 and SecP384r1MLKEM1024 as hybrid. A server that uses one of those two groups can therefore read as classical in the probe while the collector counts its clients as hybrid. [How to read the three measurements](pytest-pqtls/TESTING.md#how-to-read-the-three-measurements)
+
 ## Try it
 
 Scan the included orders service offline. You need Python 3.10+ and Git. The scanner reads the source without running it. On Linux or WSL2:
@@ -73,11 +77,13 @@ python3 -m venv .pqtls-0.11 && .pqtls-0.11/bin/python -m pip install ./pytest-pq
 .pqtls-0.11/bin/pqtls-scan --no-progress ./pytest-pqtls/examples/orders
 ```
 
+If `python3 -m venv` stops with "ensurepip is not available", install the venv package first. On Debian or Ubuntu that is `sudo apt install python3-venv`.
+
 The [first-run guide](docs/first-run.md) has the Windows commands, the reviewed wheel and what the inventory should contain.
 
 ## Where it fits
 
-**During development**, scan FastAPI, Flask, Django, or Spring source in Java and Kotlin. Inventory supported HTTPX, Requests, WebClient, RestClient and RestTemplate patterns. A service directory or environment-key mapping connects a finding to its deployed origin. Version 0.10.0 adds opt-in source and infrastructure cryptography inventory, SARIF and CycloneDX CBOM. [Discovery coverage](pytest-pqtls/discovery/README.md)
+**During development**, scan FastAPI, Flask, Django, or Spring source in Java and Kotlin. Inventory supported HTTPX, Requests, WebClient, RestClient and RestTemplate patterns. A service directory or environment-key mapping connects a finding to its deployed origin. Opt-in source and infrastructure cryptography inventory, SARIF and CycloneDX CBOM have been part of the toolkit since 0.10.0. [Discovery coverage](pytest-pqtls/discovery/README.md)
 
 **During deployment**, check the TLS listener or run an application-client test. The supplied NGINX profiles can prefer or require hybrid key exchange. Scheduled checks, GitLab CI, Prometheus and Alertmanager can carry the evidence into existing operations. [Operator guides](docs/README.md#operate-a-deployment)
 
@@ -97,7 +103,7 @@ The five tools above answer the main questions. The toolkit also ships these, ea
 | [Protocol checks](pytest-pqtls/protocols/README.md) | `pqtls-check --protocol` covers SSH, SMTP, IMAP, POP3 and PostgreSQL. | SSH from a recorded exchange; the others against loopback peers you own. |
 | [Packet captures](pytest-pqtls/discovery/PCAP.md) | An offline reader reports TLS and SSH flow evidence from a classic PCAP file. | No decryption and no live capture. |
 | [MCP tools](pytest-pqtls/discovery/MCP.md) | Three local tools let a coding agent scan source, read saved evidence and probe a loopback endpoint. | Only the files and targets you list in a registry. |
-| [Known-answer controls](pytest-pqtls/discovery/conformance.md) | Compares selected NIST ACVP cases for ML-KEM-768, ML-DSA-44 and SLH-DSA-SHA2-128s with a local OpenSSL 3.5.9 build. | Opt-in, with inputs you supply. Not a certification. |
+| [Known-answer controls](pytest-pqtls/discovery/conformance.md) | Compares selected NIST ACVP cases for ML-KEM-768, ML-DSA-44 and SLH-DSA-SHA2-128s with a local OpenSSL 3.5.9 build. | Opt-in, with inputs you supply. It checks the algorithms in that local build. It is not a TLS observation and not a certification. |
 | [Client certificates](pytest-pqtls/README.md#check-an-endpoint-that-asks-for-a-client-certificate) | `pqtls-check` and `pqtls-drift check` can present a client certificate, and the `pq_mtls_server` fixture tests a client against a server that demands one. | A refusal during the TLS handshake is reported as `refused`. A refusal at the HTTP level, as NGINX makes it, is not visible. |
 | [Runner and queue](pytest-pqtls/execution/README.md) | `pqtls-run` triggers test suites, probes and drift checks with retry budgets, batches, streams and a durable queue. | HTTPS probe targets; a local worker runs queued checks. |
 | [Reports](pytest-pqtls/visibility/README.md), [alerts](pytest-pqtls/monitoring/README.md) and dashboard | HTML and JSON deployment reports, Prometheus alert rules with optional Slack delivery, and a Grafana showcase. | The Grafana showcase was checked locally with synthetic data. |
@@ -140,7 +146,8 @@ Continuous integration builds a test NGINX and runs the mutual TLS check, the po
 | [First run](docs/first-run.md) | How to produce and inspect a real inventory from the included service example. |
 | [Cloud examples archive](examples/cloud/README.md) | Earlier AWS, Google Cloud and Azure templates, an offline validator and labeled loopback reports. Live cloud validation is deferred. |
 | [Roadmap](ROADMAP.md) | What ships today and what would qualify the project for a small-team pilot. |
-| [Limitations](LIMITATIONS.md) | Coverage boundaries, unresolved review findings and environments already tested. |
+| [Changelog](CHANGELOG.md) | What changed for users in each release. |
+| [Limitations](LIMITATIONS.md) | What each result proves, coverage boundaries, the state of the reliability review and environments already tested. |
 | [Accessibility](ACCESSIBILITY.md) | How to read results as text, turn off motion and color, and report a barrier. |
 | [Contributing](CONTRIBUTING.md) | How to make a focused change and verify it through the installed entry point. |
 
@@ -250,7 +257,7 @@ To hear about a new version, choose **Watch**, then **Custom**, then **Releases*
 
 ## Author
 
-PQ-TLS is created and maintained by Hirad Emamialagha. To cite the project, use the [citation file](CITATION.cff). [How to contribute](CONTRIBUTING.md) · [Report a security issue](SECURITY.md)
+PQ-TLS is created and maintained by Hirad Emamialagha. To cite the project, use the [citation file](CITATION.cff). [How to contribute](CONTRIBUTING.md) · [Code of conduct](CODE_OF_CONDUCT.md) · [Report a security issue](SECURITY.md)
 
 ---
 
