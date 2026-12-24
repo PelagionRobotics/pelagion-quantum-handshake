@@ -1,0 +1,102 @@
+# Publishes a release wheel to PyPI. It is started by hand from the Actions tab
+# with a release tag. Nothing starts it automatically.
+#
+# The workflow builds nothing. It downloads the wheel attached to that GitHub
+# release, checks it against the release's SHA256SUMS and uploads that exact
+# file. PyPI accepts the upload through trusted publishing, so this repository
+# stores no PyPI token.
+#
+# Before the first run, the project owner adds a trusted publisher for the
+# project "pytest-pqtls" on PyPI: this repository, the workflow file
+# publish.yml and the environment "pypi". Until then PyPI refuses the upload.
+#
+# The wheels up to 0.11.0 were built before the package details and the README
+# links were prepared for PyPI. The first job refuses them.
+
+name: Publish to PyPI
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to publish, for example v0.11.1
+        required: true
+        type: string
+
+permissions: {}
+
+concurrency:
+  group: publish-pypi
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  wheel:
+    name: Fetch and check the release wheel
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Download the wheel and the checksum file from the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          if [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::The tag must look like v0.11.1."
+            exit 1
+          fi
+          wheel="pytest_pqtls-${TAG#v}-py3-none-any.whl"
+          echo "WHEEL=$wheel" >> "$GITHUB_ENV"
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --dir release \
+            --pattern "$wheel" --pattern SHA256SUMS
+
+      - name: Check the wheel against the release checksums
+        working-directory: release
+        run: |
+          awk -v name="$WHEEL" '$2 == name' SHA256SUMS > wheel.sha256
+          if [ "$(wc -l < wheel.sha256)" -ne 1 ]; then
+            echo "::error::SHA256SUMS on the release must list $WHEEL exactly once."
+            exit 1
+          fi
+          sha256sum --check --strict wheel.sha256
+
+      - name: Refuse a wheel that was not prepared for PyPI
+        working-directory: release
+        run: |
+          unzip -p "$WHEEL" '*.dist-info/METADATA' > METADATA
+          if ! grep -q '^Project-URL: ' METADATA; then
+            echo "::error::$WHEEL has no project links in its metadata, so it was built before the package was prepared for PyPI."
+            exit 1
+          fi
+          mkdir ../dist
+          cp -- "$WHEEL" ../dist/
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: wheel
+          path: dist/
+          if-no-files-found: error
+          retention-days: 1
+
+  publish:
+    name: Upload to PyPI
+    needs: wheel
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment:
+      name: pypi
+      url: https://pypi.org/project/pytest-pqtls/
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: wheel
+          path: dist
+
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3

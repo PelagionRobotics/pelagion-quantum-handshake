@@ -19,6 +19,11 @@ Output paths:
 The landing page reads the release version and Python floor from
 pytest-pqtls/pyproject.toml, so it never states a stale version.
 
+The package README (pytest-pqtls/README.md) is also the description shown on
+PyPI, where relative links do not work, so its links to other files are full
+GitHub URLs. For the site they are turned back into links between the site's
+own pages, which MkDocs then checks like any other link.
+
 Archived editions (editions/<code>/...):
 - Their pages get a lower search weight, because they repeat the same terms
   in fifteen languages and the current guides should rank first.
@@ -32,6 +37,7 @@ Archived editions (editions/<code>/...):
 
 import html
 import logging
+import posixpath
 import re
 import tomllib
 from pathlib import Path
@@ -40,6 +46,9 @@ log = logging.getLogger("mkdocs.hooks.pqtls")
 
 LANDING_PAGE = "docs/mkdocs/index.md"
 REPOSITORY_README = "README.md"
+PACKAGE_README = "pytest-pqtls/README.md"
+REPOSITORY_FILES = "https://github.com/PelagionRobotics/pelagion-quantum-handshake/blob/main/"
+REPOSITORY_LINK = re.compile(r"\]\(" + re.escape(REPOSITORY_FILES) + r"([^)#\s]+)(#[^)\s]*)?\)")
 PLAIN_TEXT = ("LICENSE", "pytest-pqtls/LICENSE", "SHA256SUMS", "examples/cloud/SHA256SUMS")
 ARCHIVED_EDITION_SEARCH_BOOST = 0.25
 
@@ -83,8 +92,25 @@ def _edition(config, path):
     return next((e for e in config.extra.get("editions", []) if e["code"] == parts[1]), None)
 
 
+def _site_links(markdown, page, config, files):
+    """Turn the package README's GitHub links back into links within the site."""
+    folder = posixpath.dirname(page.file.src_uri)
+
+    def local(match):
+        target, anchor = match.group(1), match.group(2) or ""
+        if files.get_file_from_path(target) is None:
+            if not (Path(config.docs_dir) / target).exists():
+                log.warning("Link to '%s' in %s: no such file in the repository", target, page.file.src_uri)
+            return match.group(0)
+        return "](" + posixpath.relpath(target, folder) + anchor + ")"
+
+    return REPOSITORY_LINK.sub(local, markdown)
+
+
 def on_page_markdown(markdown, page, config, files):
     path = page.file.src_uri
+    if path == PACKAGE_README:
+        markdown = _site_links(markdown, page, config, files)
     if path.startswith("editions/") and path != "editions/README.md":
         search = page.meta.setdefault("search", {})
         search.setdefault("boost", ARCHIVED_EDITION_SEARCH_BOOST)

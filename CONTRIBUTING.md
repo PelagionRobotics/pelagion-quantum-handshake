@@ -37,13 +37,15 @@ On a runtime without TLS group support, the hybrid TLS tests are skipped with a 
 
 ## Describe the change for review
 
-Include the user-facing behavior, a short example, tests run and any unverified environment. Keep existing JSON and exit-code contracts stable unless the change explicitly revises them. Test both a positive result and the failure case most likely to mislead a user. For packaging changes, build a wheel and exercise its installed command from outside the source tree.
+Include the user-facing behavior, a short example, tests run and any unverified environment. Keep existing JSON and exit-code contracts stable unless the change explicitly revises them. Test both a positive result and the failure case most likely to mislead a user. For packaging changes, build a wheel and exercise its installed command from outside the source tree. For a change users will notice, add a line under Unreleased in the [changelog](CHANGELOG.md).
 
 Project-owned code and documentation are distributed under the [MIT License](LICENSE). Keep applicable third-party notices when incorporating material with separate terms.
 
 ## Documentation and PDFs
 
 Maintain current guides in Markdown and link related guides from the documentation index. Preserve the existing PDFs in place, including the featured loopback deployment report and the cloud and language-edition archives. Routine features, documentation edits, translations and pull requests should create zero new or modified tracked PDFs. A new language edition is the exception: it adds the same twelve PDFs as the English edition, and the [verification record](verification/verification.md#language-editions) says how they were produced and checked.
+
+`pytest-pqtls/README.md` is also the package description on PyPI, where relative links do not work. Write its links to other files as full GitHub URLs. The site build turns them back into links between its own pages and checks them.
 
 After adding or moving a guide, run `mkdocs build` and confirm it reports no new link or anchor warnings. Add frequently used guides to the `nav` list in `mkdocs.yml`. [HTML documentation](docs/README.md#browse-the-documentation-as-html)
 

@@ -178,6 +178,7 @@ nav:
       - How data flows: docs/architecture.md
       - What results prove: LIMITATIONS.md
       - Roadmap: ROADMAP.md
+      - Changelog: CHANGELOG.md
       - Accessibility: ACCESSIBILITY.md
       - Repository map: docs/repository.md
   - Guides:

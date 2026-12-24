@@ -4,7 +4,7 @@ Produce an inventory of two FastAPI routes and one outbound HTTPX call. You need
 
 ## Install PQ-TLS
 
-Install from a clone of this repository, or from the reviewed 0.11.0 wheel attached to the [v0.11.0 release](https://github.com/PelagionRobotics/pelagion-quantum-handshake/releases/tag/v0.11.0). Both create the same `.pqtls-0.11` virtual environment that the later steps use.
+Install from a clone of this repository, or from the reviewed 0.11.0 wheel attached to the [v0.11.0 release](https://github.com/PelagionRobotics/pelagion-quantum-handshake/releases/tag/v0.11.0). Both create the same `.pqtls-0.11` virtual environment that the later steps use. If `python3 -m venv` stops with "ensurepip is not available", install the venv package first. On Debian or Ubuntu that is `sudo apt install python3-venv`.
 
 ### Install from a clone of this repository
 
